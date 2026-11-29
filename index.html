@@ -275,6 +275,7 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 <!-- PÁGINA: INICIO / DASHBOARD -->
 <div id="p-inicio" class="page active">
   <div id="hero-box" class="hero"></div>
+  <div class="card" id="mano-box"></div>
   <div class="g2" id="stats-grid"></div>
   <div class="card">
     <div class="ct"><div class="dot b"></div>Esta semana — día a día</div>
@@ -292,6 +293,8 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
   <div style="font-family:'Bebas Neue';font-size:26px;letter-spacing:.05em;margin-bottom:2px;">Registrar <span style="color:var(--blue)">Venta</span></div>
   <div style="font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--dim2);margin-bottom:16px;">¿Cómo la vendiste?</div>
   
+  <div class="ct" style="margin-bottom:8px;"><div class="dot b"></div>¿Qué producto vendiste?</div>
+  <div class="g2" style="margin-bottom:14px;" id="prod-sel"></div>
   <div class="g2" style="margin-bottom:16px;" id="precio-btns"></div>
   
   <div class="card">
@@ -423,7 +426,7 @@ const LOGROS_DEF=[
   {id:'l8',icon:'🏦',name:'Ahorrador',desc:'Creaste tu primera meta financiera',req:1,tipo:'metas'},
 ];
 
-let S=null, SOC=null, LOCAL=null, myEmpId=null, selPrecio=null, qty=1;
+let S=null, SOC=null, LOCAL=null, myEmpId=null, selPrecio=null, selProd=null, qty=1;
 const LKEY='ab_emp_v3';
 function loadL(){try{return JSON.parse(localStorage.getItem(LKEY))||{metas:[],ventasLocales:[]};}catch(e){return{metas:[],ventasLocales:[]};}}
 function saveL(d){localStorage.setItem(LKEY,JSON.stringify(d));}
@@ -476,7 +479,43 @@ function selectWho(){
 function cambiarVendedor(){document.getElementById('who-screen').style.display='flex';populateWho();}
 
 /* MY EMP */
-function getEmps(){return(((teamData()||{}).empleados)||[]).filter(function(e){return e.name!=='Osman';});}
+/* LIBRO DE UNIDADES POR VENDEDOR (igual en las 3 apps) */
+function normEmp(e){
+  if(!e.ent){
+    e.ven={gel:e.vendidoSemana||0,cera:0};
+    e.dev={gel:e.devuelto||0,cera:0};
+    e.ent={gel:(e.entregado||0)+(e.vendidoSemana||0)+(e.devuelto||0),cera:0};
+  }
+  ['ent','ven','dev'].forEach(function(k){if(!e[k])e[k]={gel:0,cera:0};if(e[k].gel==null)e[k].gel=0;if(e[k].cera==null)e[k].cera=0;});
+  if(!e.ventas)e.ventas=[];if(!e.entregas)e.entregas=[];
+  e.vendidoSemana=e.ven.gel+e.ven.cera;
+  e.devuelto=e.dev.gel+e.dev.cera;
+  e.entregado=(e.ent.gel-e.ven.gel-e.dev.gel)+(e.ent.cera-e.ven.cera-e.dev.cera);
+  return e;
+}
+function enMano(e,p){return (e.ent[p]||0)-(e.ven[p]||0)-(e.dev[p]||0);}
+const COSTO_CH=3500;
+function esSocio(){return TEAM()==='socio';}
+function jefe(){return esSocio()?'Christian':'Joan';}
+function gananciaDe(e){return (e.ventas||[]).reduce(function(a,v){return a+(v.price||0)-COSTO_CH*(v.units||0);},0);}
+function debeA(e){
+  const D=SOC||{};
+  const arch=(D.semanas||[]).reduce(function(a,sem){const m=(sem.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?m.vendido||0:0);},0);
+  const pagado=(D.pagos||[]).filter(function(p){return p.de===e.name;}).reduce(function(a,p){return a+(p.monto||0);},0);
+  return COSTO_CH*(arch+(e.vendidoSemana||0))-pagado;
+}
+function miPlata(e){return esSocio()?gananciaDe(e):calcSal(e.vendidoSemana||0);}
+function misVentas(){const e=getMyEmp();return e&&e.ventas?e.ventas:[];}
+function getVentasHoy(){const hoy=new Date().toLocaleDateString('es-CR');return misVentas().filter(function(v){return new Date(v.fechaISO).toLocaleDateString('es-CR')===hoy;});}
+function reglaSocio(e){
+  const g=Math.max(0,gananciaDe(e)),a=g*.2;
+  return '<div class="prow"><span class="lbl">Ganado esta semana</span><span style="color:var(--gold)">'+fmt(g)+'</span></div>'+
+    '<div class="prow"><span class="lbl">Ahorrás el 20%</span><span style="color:var(--green)">'+fmt(a)+'/sem</span></div>'+
+    '<div class="prow"><span class="lbl">En 1 mes (igual ritmo)</span><span style="color:var(--green)">'+fmt(a*4)+' ahorrados</span></div>'+
+    '<div class="prow"><span class="lbl">En 6 meses</span><span style="color:var(--green);font-weight:700;">'+fmt(a*24)+' ahorrados</span></div>';
+}
+
+function getEmps(){return(((teamData()||{}).empleados)||[]).filter(function(e){return e.name!=='Osman';}).map(normEmp);}
 function getMyEmp(){
   const id=myEmpId||localStorage.getItem('ab_my_id');
   if(!id)return getEmps()[0]||null;
@@ -486,9 +525,6 @@ function getTotalHist(){
   const e=getMyEmp();if(!e)return 0;
   const ant=((teamData()||{}).semanas||[]).reduce((a,sem)=>{const m=(sem.empleados||[]).find(x=>x.name===e.name);return a+(m?m.vendido||0:0);},0);
   return (e.vendidoSemana||0)+ant;
-}
-function getVentasHoy(){
-  return(LOCAL&&LOCAL.ventasLocales||[]).filter(v=>v.fecha&&v.fecha.startsWith(new Date().toLocaleDateString('es-CR')));
 }
 
 /* NIVEL */
@@ -543,7 +579,7 @@ function closeCel(){document.getElementById('cel-box').classList.remove('show');
 function renderInicio(){
   const e=getMyEmp();
   const v=e?e.vendidoSemana||0:0;
-  const sal=calcSal(v);
+  const sal=e?miPlata(e):0;
   const niv=getNivel(v);
   const sig=getSiguienteNivel(v);
   const faltaSig=sig?sig.min-v:0;
@@ -562,8 +598,8 @@ function renderInicio(){
       </div>
     </div>
     <div class="frase" id="frase-txt">${getFrase(v,record)}</div>
-    <div class="hero-sal-lbl">salario proyectado esta semana</div>
-    <div class="hero-sal" style="color:${niv.color}">${fmt(sal)}<span class="proyectado">proyectado</span></div>
+    <div class="hero-sal-lbl">${esSocio()?'ganado esta semana':'salario proyectado esta semana'}</div>
+    <div class="hero-sal" style="color:${niv.color}">${fmt(sal)}<span class="proyectado">${esSocio()?'':'proyectado'}</span></div>
     <div style="height:14px;"></div>
     <div class="week-prog">
       <div class="week-header">
@@ -573,7 +609,7 @@ function renderInicio(){
       <div class="prog-track">
         <div class="prog-fill" style="width:${Math.min(100,Math.round(v/180*100))}%;background:linear-gradient(90deg,${niv.color},${sig?sig.color:niv.color})"></div>
       </div>
-      <div class="prog-markers" style="position:relative;height:16px;"><span class="prog-marker" style="position:absolute;left:0;">0</span><span class="prog-marker" style="position:absolute;left:33.3%;transform:translateX(-50%);color:var(--gold)">60 🎯 ₡100k</span><span class="prog-marker" style="position:absolute;right:0;color:var(--green)">180 💎 ₡250k</span></div>
+      <div class="prog-markers" style="position:relative;height:16px;"><span class="prog-marker" style="position:absolute;left:0;">0</span><span class="prog-marker" style="position:absolute;left:33.3%;transform:translateX(-50%);color:var(--gold)">60 🎯${esSocio()?'':' ₡100k'}</span><span class="prog-marker" style="position:absolute;right:0;color:var(--green)">180 💎${esSocio()?'':' ₡250k'}</span></div>
     </div>
     ${sig?`<div style="margin-top:10px;font-size:12px;color:var(--dim2);">Próxima meta: <strong style="color:${sig.color}">${sig.emoji} ${sig.nombre}</strong> — faltan <strong style="color:${niv.color}">${faltaSig} unidades</strong></div>`:''}
   `;
@@ -583,7 +619,7 @@ function renderInicio(){
   if(sg)sg.innerHTML=`
     <div class="sc blue"><div class="sc-lbl">Vendido hoy</div><div class="sc-val blue">${unidadesHoy}</div><div class="sc-sub">${unidadesHoy>=10?'✅ Meta diaria cumplida':'Mínimo: 10 unidades'}</div></div>
     <div class="sc green"><div class="sc-lbl">Esta semana</div><div class="sc-val green">${v}</div><div class="sc-sub">de 180 meta máxima</div></div>
-    <div class="sc gold"><div class="sc-lbl">Falta para tu meta</div><div class="sc-val gold">${sig?faltaSig:0}</div><div class="sc-sub">${sig?'unidades para '+fmt(sig.pago):'¡Meta máxima lograda!'}</div></div>
+    <div class="sc gold"><div class="sc-lbl">Falta para tu meta</div><div class="sc-val gold">${sig?faltaSig:0}</div><div class="sc-sub">${sig?(esSocio()?'unidades para '+sig.nombre:'unidades para '+fmt(sig.pago)):'¡Meta máxima lograda!'}</div></div>
     <div class="sc purple"><div class="sc-lbl">Récord personal</div><div class="sc-val purple">${record||'—'}</div><div class="sc-sub">mejor semana</div></div>
   `;
 
@@ -591,8 +627,8 @@ function renderInicio(){
   const dias=document.getElementById('dias-grid');
   if(dias){
     const hoy=new Date().getDay();const hoyIdx=hoy===0?6:hoy-1;
-    const ventasPorDia=(LOCAL&&LOCAL.ventasLocales||[]).reduce((acc,v)=>{
-      if(!v.fecha)return acc;
+    const ventasPorDia=misVentas().reduce((acc,v)=>{
+      if(!v.fechaISO)return acc;
       const d=new Date(v.fechaISO||v.fecha);const idx=d.getDay()===0?6:d.getDay()-1;
       if(!acc[idx])acc[idx]=0;acc[idx]+=v.units;return acc;
     },{});
@@ -627,13 +663,42 @@ function renderRankMini(){
         <div class="ri-name" style="${isMe?'color:var(--blue);font-weight:700;':''}">${e.name}${isMe?' (vos)':''}</div>
         <div class="ri-bar"><div class="ri-bar-fill" style="width:${p}%;background:${i===0?'var(--gold)':'var(--blue)'}"></div></div>
       </div>
-      <div><div class="ri-val" style="color:${i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0}</div><div class="ri-sal">${fmt(calcSal(e.vendidoSemana||0))}</div></div>
+      <div><div class="ri-val" style="color:${i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0}</div><div class="ri-sal">${(esSocio()?'':fmt(calcSal(e.vendidoSemana||0)))}</div></div>
     </div>`;
   }).join('');
 }
 
 /* RENDER VENDER */
+function renderMano(){
+  const el=document.getElementById('mano-box');if(!el)return;
+  const e=getMyEmp();if(!e){el.innerHTML='';return;}
+  const ult=(e.entregas||[])[0];
+  let h='<div class="ct"><div class="dot b"></div>Producto que tenés en mano</div>'+
+    '<div class="g2" style="margin-bottom:8px;"><div class="sc blue"><div class="sc-lbl">Gel</div><div class="sc-val blue">'+enMano(e,'gel')+'</div></div>'+
+    '<div class="sc purple"><div class="sc-lbl">Cera</div><div class="sc-val purple">'+enMano(e,'cera')+'</div></div></div>'+
+    '<div class="prow"><span class="lbl">Recibido esta semana</span><span>'+((e.ent.gel||0)+(e.ent.cera||0))+'</span></div>'+
+    '<div class="prow"><span class="lbl">Vendido</span><span style="color:var(--green)">'+e.vendidoSemana+'</span></div>'+
+    '<div class="prow"><span class="lbl">Devuelto a '+jefe()+'</span><span>'+e.devuelto+'</span></div>';
+  if(ult)h+='<div class="prow"><span class="lbl">Última entrega de '+jefe()+'</span><span>'+ult.qty+' '+(ult.prod==='gel'?'Gel':'Cera')+' · '+new Date(ult.fechaISO).toLocaleDateString('es-CR')+'</span></div>';
+  if(esSocio()){h+='<div class="sep"></div><div class="prow"><span class="lbl">Ganado esta semana</span><span style="color:var(--green)">'+fmt(gananciaDe(e))+'</span></div>'+
+    '<div class="prow"><span class="lbl">Le debés a Christian</span><span style="color:var(--gold);font-weight:700;">'+fmt(debeA(e))+'</span></div>';}
+  el.innerHTML=h;
+}
+
+function renderProdSel(){
+  const el=document.getElementById('prod-sel');if(!el)return;
+  const e=getMyEmp();if(!e){el.innerHTML='';return;}
+  const g=enMano(e,'gel'),ce=enMano(e,'cera');
+  if(!selProd||enMano(e,selProd)<=0)selProd=g>0?'gel':(ce>0?'cera':(selProd||'gel'));
+  el.innerHTML=['gel','cera'].map(function(p){const m=enMano(e,p);
+    return '<div class="precio-btn'+(selProd===p?' selected':'')+'" onclick="selProdFn(\''+p+'\')"><div class="pb-title">'+(p==='gel'?'Gel':'Cera')+'</div><div class="pb-price" style="color:'+(m>0?'var(--green)':'var(--red)')+'">'+m+'</div><div class="pb-sub">en mano</div></div>';}).join('')+
+    ((g+ce)<=0?'<div class="alert warn" style="grid-column:1/-1;margin:0;">No tenés producto en mano. Pedile la entrega a '+jefe()+'.</div>':'');
+}
+function selProdFn(p){selProd=p;qty=1;renderVender();}
+function maxQty(){const p=PRECIOS.find(function(x){return x.id===selPrecio;});const e=getMyEmp();if(!p||!e)return 1;return Math.max(1,Math.floor(enMano(e,selProd)/p.units));}
+
 function renderVender(){
+  renderProdSel();
   const pb=document.getElementById('precio-btns');
   if(pb)pb.innerHTML=PRECIOS.map(p=>`
     <div class="precio-btn${selPrecio===p.id?' selected':''}" style="${p.id==='suelto5'?'grid-column:1/-1;':''}" onclick="selPrecioFn('${p.id}')">
@@ -641,7 +706,7 @@ function renderVender(){
       <div class="pb-title">${p.title}</div>
       <div class="pb-price" style="color:${p.color}">${fmt(p.price)}</div>
       <div class="pb-sub">${p.sub}</div>
-      <div class="pb-margin" style="color:${p.color}">${p.marginLbl}</div>
+      <div class="pb-margin" style="color:${p.color}">${esSocio()?('Tu ganancia '+fmt(p.price-COSTO_CH*p.units)):p.marginLbl}</div>
     </div>
   `).join('');
   document.getElementById('qty-display').textContent=qty;
@@ -654,7 +719,7 @@ function selPrecioFn(id){
   renderVender();
 }
 function cambiarQty(d){
-  qty=Math.max(1,qty+d);
+  qty=Math.min(Math.max(1,qty+d),maxQty());
   document.getElementById('qty-display').textContent=qty;
   updateVentaPreview();
 }
@@ -662,11 +727,12 @@ function updateVentaPreview(){
   const el=document.getElementById('venta-preview');if(!el)return;
   const p=PRECIOS.find(x=>x.id===selPrecio);
   if(!p){el.innerHTML='';return;}
-  const totalUnits=p.units*qty;const totalMargin=p.margin*qty;const totalPrice=p.price*qty;
+  const totalUnits=p.units*qty;const totalPrice=p.price*qty;const eP=getMyEmp();const quedan=(eP?enMano(eP,selProd):0)-totalUnits;
   el.innerHTML=`<div class="venta-preview">
     <div class="venta-preview-title">Resumen de esta venta</div>
     <div class="prow"><span class="lbl">Precio cobrado</span><span>${fmt(totalPrice)}</span></div>
     <div class="prow"><span class="lbl">Unidades contabilizadas</span><span>${totalUnits}</span></div>
+    <div class="prow"><span class="lbl">Te quedan en mano</span><span style="color:${quedan<0?'var(--red)':'var(--white)'}">${quedan}</span></div>
     <div class="prow"><span class="lbl">Total semana después</span><span style="color:var(--green);font-weight:700;">${((getMyEmp()||{}).vendidoSemana||0)+totalUnits} unidades</span></div>
   </div>`;
 }
@@ -676,7 +742,7 @@ function renderVentasHoy(){
   const vh=getVentasHoy();
   if(!vh.length){el.innerHTML='<div style="color:var(--dim2);font-size:13px;">Aún no registraste ninguna venta hoy.</div>';return;}
   const totalU=vh.reduce((a,v)=>a+v.units,0);
-  el.innerHTML=vh.map(v=>`<div class="prow"><span class="lbl">${v.tipo} × ${v.qty}</span><span style="color:var(--green)">+${v.units} uds</span></div>`).join('')+
+  el.innerHTML=vh.map(v=>`<div class="prow"><span class="lbl">${v.tipo} × ${v.qty} · ${v.prod==='cera'?'Cera':'Gel'}</span><span style="color:var(--green)">+${v.units} uds${esSocio()?' · '+fmt(v.price-COSTO_CH*v.units):''}</span></div>`).join('')+
     `<div class="sep"></div><div class="prow"><span class="lbl" style="font-weight:700;">Total hoy</span><span><strong>${totalU} unidades</strong></span></div>`;
 }
 
@@ -687,18 +753,19 @@ async function confirmarVenta(){
   const e=getMyEmp();
   if(!e){toast('No se encontró tu perfil. Avisale al admin.','error');return;}
 
-  const totalUnits=p.units*qty;const totalMargin=p.margin*qty;
+  const totalUnits=p.units*qty;
   const prevSem=e.vendidoSemana||0;
-  e.vendidoSemana=(e.vendidoSemana||0)+totalUnits;
+  if(totalUnits>enMano(e,selProd)){toast('Solo tenés '+enMano(e,selProd)+' '+(selProd==='gel'?'Gel':'Cera')+' en mano. Pedile la entrega a '+jefe()+'.','error');return;}
+  e.ven[selProd]=(e.ven[selProd]||0)+totalUnits;
+  if(!e.ventas)e.ventas=[];
+  e.ventas.unshift({fechaISO:new Date().toISOString(),prod:selProd,id:p.id,tipo:p.title,units:totalUnits,qty:qty,price:p.price*qty});
+  if(e.ventas.length>300)e.ventas.length=300;
+  normEmp(e);
   if(!e.histDiario)e.histDiario=[];
   e.histDiario.unshift({fecha:new Date().toLocaleString('es-CR',{hour12:false}),tipo:'liquidacion',vendido:totalUnits,devuelto:0});
   if((e.vendidoSemana)>(e.recordSemana||0))e.recordSemana=e.vendidoSemana;
   const D=teamData();if(!D.log)D.log=[];
   D.log.unshift({msg:`${e.name} vendió ${totalUnits} uds (${p.title})`,c:'blue',time:new Date().toLocaleString('es-CR',{hour12:false})});
-
-  if(!LOCAL.ventasLocales)LOCAL.ventasLocales=[];
-  LOCAL.ventasLocales.unshift({tipo:p.title,id:p.id,units:totalUnits,qty,margin:totalMargin,price:p.price*qty,fecha:new Date().toLocaleDateString('es-CR'),fechaISO:new Date().toISOString()});
-  saveL(LOCAL);
 
   const prevNiv=getNivel(prevSem);const newNiv=getNivel(e.vendidoSemana);
   const subioNivel=newNiv.nombre!==prevNiv.nombre;
@@ -731,7 +798,7 @@ function renderProgreso(){
         <div class="nivel-name" style="color:${n.color}">${n.nombre}</div>
         <div class="nivel-range">${n.min} unidades en la semana (te faltan ${Math.max(0,n.min-v)})</div>
       </div>
-      <div class="nivel-pago" style="color:${n.color}">${fmt(n.pago)}</div>
+      <div class="nivel-pago" style="color:${n.color}">${esSocio()?'':fmt(n.pago)}</div>
       <div class="nivel-check">${done?'✅':current?'👉':'🔒'}</div>
     </div>`;
   }).join('')+'</div>';
@@ -760,10 +827,10 @@ function renderProgreso(){
 
 /* RENDER METAS */
 function renderMetas(){
-  const e=getMyEmp();const v=e?e.vendidoSemana||0:0;const sal=calcSal(v);
+  const e=getMyEmp();const v=e?e.vendidoSemana||0:0;const sal=e?miPlata(e):0;
   const fh=document.getElementById('fin-hero');
   if(fh)fh.innerHTML=`
-    <div style="font-family:'Rajdhani';font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim2);margin-bottom:4px;">Salario proyectado esta semana</div>
+    <div style="font-family:'Rajdhani';font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim2);margin-bottom:4px;">${esSocio()?'Ganado esta semana':'Salario proyectado esta semana'}</div>
     <div class="fin-sal">${fmt(sal)}</div>
     <div class="fin-lbl">basado en ${v} unidades vendidas</div>
     <div class="fin-3">
@@ -773,12 +840,12 @@ function renderMetas(){
     </div>
   `;
   const ft=document.getElementById('fin-tabla');
-  if(ft)ft.innerHTML=[{u:60,label:'🎯 Meta 60',pago:100000},{u:180,label:'💎 Diamond 180',pago:250000}].map(n=>{
+  if(ft)ft.innerHTML=esSocio()?PRECIOS.map(function(p){return '<div class="prow"><span class="lbl">'+p.emoji+' '+p.title+' · '+fmt(p.price)+'</span><span style="color:var(--green);font-weight:700;">ganás '+fmt(p.price-COSTO_CH*p.units)+'</span></div>';}).join(''):[{u:60,label:'🎯 Meta 60',pago:100000},{u:180,label:'💎 Diamond 180',pago:250000}].map(n=>{
     const done=v>=n.u;
     return `<div class="prow"><span class="lbl">${n.label} · ${n.u} unidades</span><span style="color:var(--gold);font-weight:700;">${fmt(n.pago)}${done?' ✅':''}</span></div>`;
   }).join('');
   const fr=document.getElementById('fin-regla');
-  if(fr)fr.innerHTML=`
+  if(fr)fr.innerHTML=esSocio()?reglaSocio(e):`
     <div class="prow"><span class="lbl">Ganás ₡100,000/semana</span><span style="color:var(--green)">Ahorrás ₡20,000/sem</span></div>
     <div class="prow"><span class="lbl">En 1 mes</span><span style="color:var(--green)">₡80,000 ahorrados</span></div>
     <div class="prow"><span class="lbl">Si llegás a Diamond (₡250k)</span><span style="color:var(--gold)">Ahorrás ₡50,000/sem</span></div>
@@ -791,7 +858,7 @@ function renderMetas(){
     if(!metas.length){fm.innerHTML='<div style="color:var(--dim2);font-size:13px;padding:4px 0;">Agregá tu primera meta. ¿Qué querés comprar o lograr?</div>';}
     else fm.innerHTML=metas.map((m,i)=>{
       const p=Math.min(100,Math.round((m.ahorro/m.total)*100));
-      const falta=Math.max(0,m.total-m.ahorro);const sems=Math.ceil(falta/(calcSal(60)*.2));
+      const falta=Math.max(0,m.total-m.ahorro);const ah=esSocio()?gananciaDe(e)*.2:calcSal(60)*.2;const sems=ah>1?Math.ceil(falta/ah):'?';
       return `<div class="meta-fin">
         <div class="meta-fin-top"><span>🎯 ${m.name}</span><span class="meta-fin-pct">${p}%</span></div>
         <div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;"><div style="height:100%;width:${p}%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:3px;"></div></div>
@@ -821,7 +888,7 @@ function renderRanking(){
           <div style="font-size:10px;color:${niv.color};margin-bottom:3px;">${niv.emoji} ${niv.nombre}</div>
           <div class="ri-bar"><div class="ri-bar-fill" style="width:${p}%;background:${niv.color}"></div></div>
         </div>
-        <div><div class="ri-val" style="color:${isMe?'var(--blue)':i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0} uds</div><div class="ri-sal">${fmt(calcSal(e.vendidoSemana||0))}</div></div>
+        <div><div class="ri-val" style="color:${isMe?'var(--blue)':i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0} uds</div><div class="ri-sal">${(esSocio()?'':fmt(calcSal(e.vendidoSemana||0)))}</div></div>
       </div>`;
     }).join('');
 }
@@ -839,7 +906,7 @@ function addMeta(){
 }
 
 function renderAll(){
-  renderInicio();renderVender();renderProgreso();renderMetas();renderRanking();
+  renderInicio();renderMano();renderVender();renderProgreso();renderMetas();renderRanking();
 }
 
 /* INIT */
