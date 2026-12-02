@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Abasha CR · Reinicio de datos</title>
+<meta name="theme-color" content="#07090D">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:#07090D;color:#EEF2FF;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:20px 16px 60px;}
+h1{font-size:26px;letter-spacing:.04em;margin-bottom:4px;}
+h1 span{color:#E8192C;}
+.sub{font-size:12px;color:rgba(238,242,255,.45);margin-bottom:18px;letter-spacing:.12em;text-transform:uppercase;}
+.card{background:#0C0F16;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:16px;margin-bottom:12px;}
+.t{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(238,242,255,.4);margin-bottom:10px;}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.row:last-child{border-bottom:none;}
+.row span:first-child{color:rgba(238,242,255,.55);}
+input{width:100%;background:#131820;border:1px solid rgba(255,255,255,.12);border-radius:9px;color:#EEF2FF;font-size:16px;padding:12px;margin:6px 0 12px;outline:none;}
+label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(238,242,255,.45);}
+button{width:100%;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;margin-bottom:9px;}
+.rojo{background:#E8192C;color:#fff;}
+.gris{background:transparent;color:#EEF2FF;border:1px solid rgba(255,255,255,.18);}
+.msg{padding:11px 13px;border-radius:9px;font-size:13px;margin-bottom:10px;line-height:1.45;}
+.ok{background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.3);color:#00E676;}
+.mal{background:rgba(232,25,44,.08);border:1px solid rgba(232,25,44,.3);color:#ff5a68;}
+.info{background:rgba(0,191,255,.07);border:1px solid rgba(0,191,255,.2);color:#00BFFF;}
+.dim{color:rgba(238,242,255,.45);font-size:12px;line-height:1.5;}
+</style>
+</head>
+<body>
+<h1>ABASHA <span>CR</span></h1>
+<div class="sub">Reinicio de datos de prueba</div>
+
+<div id="estado" class="msg info">Probando conexión con la base de datos...</div>
+
+<div class="card"><div class="t">Lo que hay guardado ahora</div><div id="resumen" class="dim">Cargando...</div></div>
+
+<div class="card">
+  <div class="t">Borrar</div>
+  <label for="pw">Contraseña del Admin</label>
+  <input type="password" id="pw" placeholder="••••••••" autocomplete="off">
+  <label for="conf">Escribí BORRAR para confirmar</label>
+  <input type="text" id="conf" placeholder="BORRAR" autocomplete="off" autocapitalize="characters">
+  <button class="rojo" onclick="reiniciar('ambos')">Borrar TODO (Joan y Christian)</button>
+  <button class="gris" onclick="reiniciar('joan')">Borrar solo lo de Joan</button>
+  <button class="gris" onclick="reiniciar('christian')">Borrar solo lo de Christian</button>
+  <div class="dim">Se borran inventario, entregas, ventas, devoluciones y pagos. Quedan los vendedores (Jordán, Allison, Pablo y Moisés) con todo en cero. No se pueden recuperar los datos borrados.</div>
+</div>
+
+<div id="resultado"></div>
+
+<script>
+const SBU='https://jabyzohcabmabgvctarq.supabase.co';
+const SBK='sb_publishable_OnSKgU_VU8leCmpz9NWWQg_TPJW882u';
+const H={'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'};
+const PASS='abasha2024';
+
+function emp(id,name,role){return {id:id,name:name,role:role,entregado:0,vendidoSemana:0,devuelto:0,recordSemana:0,histDiario:[],active:true,ent:{gel:0,cera:0},ven:{gel:0,cera:0},dev:{gel:0,cera:0},ventas:[],entregas:[]};}
+function dataJoan(){return {inv:{gel:{recibido:0,entregado:0,vendidoAcum:0},cera:{recibido:0,entregado:0,vendidoAcum:0}},empleados:[emp(1000002,'Jordán','Vendedor'),emp(1000003,'Allison','Vendedora')],vp:[],log:[],semanas:[],cfg:{md:10}};}
+function dataChristian(){return {inv:{gel:{ingreso:0,aDueno:0,aEmp:0,vendidoAcum:0},cera:{ingreso:0,aDueno:0,aEmp:0,vendidoAcum:0}},empleados:[emp(2000001,'Pablo','Vendedor'),emp(2000002,'Moisés','Vendedor')],entregasDueno:[],log:[],semanas:[],pagos:[]};}
+
+async function leer(id){
+  try{const r=await fetch(SBU+'/rest/v1/sistema?id=eq.'+id,{headers:H});
+    if(!r.ok)return {error:true,status:r.status};
+    const d=await r.json();return {data:(d&&d.length&&d[0].data&&Object.keys(d[0].data).length)?d[0].data:null};
+  }catch(e){return {error:true,status:0};}
+}
+async function escribir(id,data){
+  try{const r=await fetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},H,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:id,data:data,updated_at:new Date().toISOString()}])});
+    return r.ok;}catch(e){return false;}
+}
+function sum(o,k){return o?((o.gel&&o.gel[k])||0)+((o.cera&&o.cera[k])||0):0;}
+function limpioJoan(d){
+  return !!d&&sum(d.inv,'recibido')===0&&sum(d.inv,'entregado')===0&&(d.vp||[]).length===0&&(d.empleados||[]).every(function(e){return (e.vendidoSemana||0)===0&&(e.entregado||0)===0&&(e.ventas||[]).length===0;});
+}
+function limpioChristian(d){
+  return !!d&&sum(d.inv,'ingreso')===0&&sum(d.inv,'aDueno')===0&&sum(d.inv,'aEmp')===0&&(d.pagos||[]).length===0&&(d.entregasDueno||[]).length===0&&(d.empleados||[]).every(function(e){return (e.vendidoSemana||0)===0&&(e.entregado||0)===0;});
+}
+async function resumen(){
+  const j=await leer('main'),c=await leer('socio'),est=document.getElementById('estado'),res=document.getElementById('resumen');
+  if(j.error||c.error){
+    est.className='msg mal';
+    est.textContent='No hay conexión con la base de datos (error '+(j.status||c.status||'de red')+'). Probablemente Supabase está pausado: entrá a supabase.com, abrí el proyecto y tocá "Resume project". Después recargá esta página.';
+    res.textContent='Sin datos: no hay conexión.';return false;
+  }
+  est.className='msg ok';est.textContent='Conectado a la base de datos ✓';
+  let h='';
+  if(j.data){const d=j.data;h+='<div class="t" style="margin-top:2px">Joan</div>'+
+    fila('Producto recibido (gel / cera)',sum(d.inv,'recibido')+' / '+((d.inv&&d.inv.cera&&d.inv.cera.recibido)||0))+
+    fila('Entregado a vendedores',sum(d.inv,'entregado'))+
+    fila('Ventas personales registradas',(d.vp||[]).length)+
+    fila('Vendedores',(d.empleados||[]).map(function(e){return e.name+' ('+(e.vendidoSemana||0)+' vendidas)';}).join(', ')||'—');}
+  else h+='<div class="dim">Joan: no hay datos guardados.</div>';
+  if(c.data){const d=c.data;h+='<div class="t" style="margin-top:12px">Christian</div>'+
+    fila('Ingresos de producto',sum(d.inv,'ingreso'))+
+    fila('Entregado a Joan',sum(d.inv,'aDueno'))+
+    fila('Entregado a sus vendedores',sum(d.inv,'aEmp'))+
+    fila('Pagos registrados',(d.pagos||[]).length)+
+    fila('Vendedores',(d.empleados||[]).map(function(e){return e.name+' ('+(e.vendidoSemana||0)+' vendidas)';}).join(', ')||'—');}
+  else h+='<div class="dim" style="margin-top:10px">Christian: no hay datos guardados.</div>';
+  res.innerHTML=h;return true;
+}
+function fila(a,b){return '<div class="row"><span>'+a+'</span><span>'+b+'</span></div>';}
+
+function limpiarEsteTelefono(){
+  const quedan=['ab_users','ab_sess','ab_socio_sess'];
+  Object.keys(localStorage).forEach(function(k){
+    if((k.indexOf('ab_')===0||k.indexOf('abasha')===0)&&quedan.indexOf(k)<0)localStorage.removeItem(k);
+  });
+}
+async function reiniciar(que){
+  const out=document.getElementById('resultado');
+  if(document.getElementById('pw').value!==PASS){out.innerHTML='<div class="msg mal">Contraseña incorrecta.</div>';return;}
+  if(document.getElementById('conf').value.trim().toUpperCase()!=='BORRAR'){out.innerHTML='<div class="msg mal">Escribí la palabra BORRAR para confirmar.</div>';return;}
+  out.innerHTML='<div class="msg info">Borrando...</div>';
+  let ok=true;
+  if(que==='ambos'||que==='joan'){ok=await escribir('main',dataJoan())&&ok;}
+  if(que==='ambos'||que==='christian'){ok=await escribir('socio',dataChristian())&&ok;}
+  if(!ok){out.innerHTML='<div class="msg mal">No se pudo borrar: no hay conexión con la base de datos. Revisá que Supabase no esté pausado y probá de nuevo.</div>';return;}
+  // verificar leyendo de nuevo
+  const j=await leer('main'),c=await leer('socio');
+  const bienJ=(que==='christian')||limpioJoan(j.data),bienC=(que==='joan')||limpioChristian(c.data);
+  if(bienJ&&bienC){
+    limpiarEsteTelefono();
+    out.innerHTML='<div class="msg ok"><b>Listo, todo en cero ✓</b><br>Verifiqué que los datos quedaron borrados en la base de datos. Ahora cerrá y volvé a abrir las apps en todos los teléfonos (Admin, vendedores y Christian).</div>';
+  }else{
+    out.innerHTML='<div class="msg mal">Se envió el borrado pero al revisar todavía quedan datos. Tocá el botón otra vez; si sigue igual, avisame.</div>';
+  }
+  document.getElementById('conf').value='';
+  resumen();
+}
+resumen();
+</script>
+</body>
+</html>
