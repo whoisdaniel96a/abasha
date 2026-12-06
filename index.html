@@ -296,6 +296,8 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
   <div class="ct" style="margin-bottom:8px;"><div class="dot b"></div>¿Qué producto vendiste?</div>
   <div class="g2" style="margin-bottom:14px;" id="prod-sel"></div>
   <div class="g2" style="margin-bottom:16px;" id="precio-btns"></div>
+  <div class="ct" style="margin-bottom:8px;"><div class="dot gr"></div>¿Cómo te pagaron?</div>
+  <div class="g2" style="margin-bottom:16px;" id="pago-sel"></div>
   
   <div class="card">
     <div class="ct"><div class="dot b"></div>¿Cuántas vendiste así?</div>
@@ -426,7 +428,7 @@ const LOGROS_DEF=[
   {id:'l8',icon:'🏦',name:'Ahorrador',desc:'Creaste tu primera meta financiera',req:1,tipo:'metas'},
 ];
 
-let S=null, SOC=null, LOCAL=null, myEmpId=null, selPrecio=null, selProd=null, qty=1;
+let S=null, SOC=null, LOCAL=null, myEmpId=null, selPrecio=null, selProd=null, selPago='efectivo', qty=1;
 const LKEY='ab_emp_v3';
 function loadL(){try{return JSON.parse(localStorage.getItem(LKEY))||{metas:[],ventasLocales:[]};}catch(e){return{metas:[],ventasLocales:[]};}}
 function saveL(d){localStorage.setItem(LKEY,JSON.stringify(d));}
@@ -498,11 +500,19 @@ const COSTO_CH=3500;
 function esSocio(){return TEAM()==='socio';}
 function jefe(){return esSocio()?'Christian':'Joan';}
 function gananciaDe(e){return (e.ventas||[]).reduce(function(a,v){return a+(v.price||0)-COSTO_CH*(v.units||0);},0);}
+/* MÉTODO DE PAGO: solo el efectivo se liquida; lo cobrado por SINPE no */
+function pagoDe(v){return v.pago==='sinpe'?'sinpe':'efectivo';}
+function cobrado(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.price||0);},0);}
+function unidadesPago(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.units||0);},0);}
+function efectivoPorLiquidar(e){
+  const liq=(e.liquidaciones||[]).reduce(function(a,l){return a+(l.monto||0);},0);
+  return (e.efvoArrastre||0)+cobrado(e,'efectivo')-liq;
+}
 function debeA(e){
   const D=SOC||{};
-  const arch=(D.semanas||[]).reduce(function(a,sem){const m=(sem.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?m.vendido||0:0);},0);
+  const arch=(D.semanas||[]).reduce(function(a,sem){const m=(sem.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?(m.efectivo!=null?m.efectivo:(m.vendido||0)):0);},0);
   const pagado=(D.pagos||[]).filter(function(p){return p.de===e.name;}).reduce(function(a,p){return a+(p.monto||0);},0);
-  return COSTO_CH*(arch+(e.vendidoSemana||0))-pagado;
+  return COSTO_CH*(arch+unidadesPago(e,'efectivo'))-pagado;
 }
 function miPlata(e){return esSocio()?gananciaDe(e):calcSal(e.vendidoSemana||0);}
 function misVentas(){const e=getMyEmp();return e&&e.ventas?e.ventas:[];}
@@ -680,8 +690,11 @@ function renderMano(){
     '<div class="prow"><span class="lbl">Vendido</span><span style="color:var(--green)">'+e.vendidoSemana+'</span></div>'+
     '<div class="prow"><span class="lbl">Devuelto a '+jefe()+'</span><span>'+e.devuelto+'</span></div>';
   if(ult)h+='<div class="prow"><span class="lbl">Última entrega de '+jefe()+'</span><span>'+ult.qty+' '+(ult.prod==='gel'?'Gel':'Cera')+' · '+new Date(ult.fechaISO).toLocaleDateString('es-CR')+'</span></div>';
-  if(esSocio()){h+='<div class="sep"></div><div class="prow"><span class="lbl">Ganado esta semana</span><span style="color:var(--green)">'+fmt(gananciaDe(e))+'</span></div>'+
-    '<div class="prow"><span class="lbl">Le debés a Christian</span><span style="color:var(--gold);font-weight:700;">'+fmt(debeA(e))+'</span></div>';}
+  h+='<div class="sep"></div>';
+  if(esSocio()){h+='<div class="prow"><span class="lbl">Ganado esta semana</span><span style="color:var(--green)">'+fmt(gananciaDe(e))+'</span></div>'+
+    '<div class="prow"><span class="lbl">Efectivo por liquidar a Christian</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.max(0,debeA(e)))+'</span></div>';}
+  else{h+='<div class="prow"><span class="lbl">Efectivo por liquidar a Joan</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.max(0,efectivoPorLiquidar(e)))+'</span></div>';}
+  h+='<div class="prow"><span class="lbl">Cobrado por SINPE (no se liquida)</span><span style="color:var(--blue)">'+fmt(cobrado(e,'sinpe'))+'</span></div>';
   el.innerHTML=h;
 }
 
@@ -697,8 +710,14 @@ function renderProdSel(){
 function selProdFn(p){selProd=p;qty=1;renderVender();}
 function maxQty(){const p=PRECIOS.find(function(x){return x.id===selPrecio;});const e=getMyEmp();if(!p||!e)return 1;return Math.max(1,Math.floor(enMano(e,selProd)/p.units));}
 
+function renderPagoSel(){
+  const el=document.getElementById('pago-sel');if(!el)return;
+  el.innerHTML=[['efectivo','💵','Efectivo','se liquida'],['sinpe','📲','SINPE','no se liquida']].map(function(o){
+    return '<div class="precio-btn'+(selPago===o[0]?' selected':'')+'" onclick="selPagoFn(\''+o[0]+'\')"><div class="pb-emoji">'+o[1]+'</div><div class="pb-title">'+o[2]+'</div><div class="pb-sub">'+o[3]+'</div></div>';}).join('');
+}
+function selPagoFn(m){selPago=m;renderVender();}
 function renderVender(){
-  renderProdSel();
+  renderProdSel();renderPagoSel();
   const pb=document.getElementById('precio-btns');
   if(pb)pb.innerHTML=PRECIOS.map(p=>`
     <div class="precio-btn${selPrecio===p.id?' selected':''}" style="${p.id==='suelto5'?'grid-column:1/-1;':''}" onclick="selPrecioFn('${p.id}')">
@@ -732,6 +751,7 @@ function updateVentaPreview(){
     <div class="venta-preview-title">Resumen de esta venta</div>
     <div class="prow"><span class="lbl">Precio cobrado</span><span>${fmt(totalPrice)}</span></div>
     <div class="prow"><span class="lbl">Unidades contabilizadas</span><span>${totalUnits}</span></div>
+    <div class="prow"><span class="lbl">Pago</span><span>${selPago==='sinpe'?'📲 SINPE (no se liquida)':'💵 Efectivo (lo entregás al liquidar)'}</span></div>
     <div class="prow"><span class="lbl">Te quedan en mano</span><span style="color:${quedan<0?'var(--red)':'var(--white)'}">${quedan}</span></div>
     <div class="prow"><span class="lbl">Total semana después</span><span style="color:var(--green);font-weight:700;">${((getMyEmp()||{}).vendidoSemana||0)+totalUnits} unidades</span></div>
   </div>`;
@@ -742,7 +762,7 @@ function renderVentasHoy(){
   const vh=getVentasHoy();
   if(!vh.length){el.innerHTML='<div style="color:var(--dim2);font-size:13px;">Aún no registraste ninguna venta hoy.</div>';return;}
   const totalU=vh.reduce((a,v)=>a+v.units,0);
-  el.innerHTML=vh.map(v=>`<div class="prow"><span class="lbl">${v.tipo} × ${v.qty} · ${v.prod==='cera'?'Cera':'Gel'}</span><span style="color:var(--green)">+${v.units} uds${esSocio()?' · '+fmt(v.price-COSTO_CH*v.units):''}</span></div>`).join('')+
+  el.innerHTML=vh.map(v=>`<div class="prow"><span class="lbl">${v.tipo} × ${v.qty} · ${v.prod==='cera'?'Cera':'Gel'} · ${v.pago==='sinpe'?'📲':'💵'}</span><span style="color:var(--green)">+${v.units} uds${esSocio()?' · '+fmt(v.price-COSTO_CH*v.units):''}</span></div>`).join('')+
     `<div class="sep"></div><div class="prow"><span class="lbl" style="font-weight:700;">Total hoy</span><span><strong>${totalU} unidades</strong></span></div>`;
 }
 
@@ -758,14 +778,14 @@ async function confirmarVenta(){
   if(totalUnits>enMano(e,selProd)){toast('Solo tenés '+enMano(e,selProd)+' '+(selProd==='gel'?'Gel':'Cera')+' en mano. Pedile la entrega a '+jefe()+'.','error');return;}
   e.ven[selProd]=(e.ven[selProd]||0)+totalUnits;
   if(!e.ventas)e.ventas=[];
-  e.ventas.unshift({fechaISO:new Date().toISOString(),prod:selProd,id:p.id,tipo:p.title,units:totalUnits,qty:qty,price:p.price*qty});
+  e.ventas.unshift({fechaISO:new Date().toISOString(),prod:selProd,id:p.id,tipo:p.title,units:totalUnits,qty:qty,price:p.price*qty,pago:selPago});
   if(e.ventas.length>300)e.ventas.length=300;
   normEmp(e);
   if(!e.histDiario)e.histDiario=[];
   e.histDiario.unshift({fecha:new Date().toLocaleString('es-CR',{hour12:false}),tipo:'liquidacion',vendido:totalUnits,devuelto:0});
   if((e.vendidoSemana)>(e.recordSemana||0))e.recordSemana=e.vendidoSemana;
   const D=teamData();if(!D.log)D.log=[];
-  D.log.unshift({msg:`${e.name} vendió ${totalUnits} uds (${p.title})`,c:'blue',time:new Date().toLocaleString('es-CR',{hour12:false})});
+  D.log.unshift({msg:`${e.name} vendió ${totalUnits} uds (${p.title}) · ${selPago==='sinpe'?'SINPE':'efectivo'}`,c:'blue',time:new Date().toLocaleString('es-CR',{hour12:false})});
 
   const prevNiv=getNivel(prevSem);const newNiv=getNivel(e.vendidoSemana);
   const subioNivel=newNiv.nombre!==prevNiv.nombre;

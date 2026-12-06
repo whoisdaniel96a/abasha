@@ -326,6 +326,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
           <option value="descuento">Con descuento — ₡5,000 · Ganás ₡1,500</option>
           <option value="internet">Internet — ₡8,000 · Ganás ₡4,000</option>
         </select></div>
+      <div class="fg"><label class="flabel">¿Cómo te pagaron?</label><select id="pvpago"><option value="efectivo">💵 Efectivo</option><option value="sinpe">📲 SINPE</option></select></div>
       <div class="fg"><label class="flabel">Unidades</label><input type="number" id="pvqty" min="1" value="1" oninput="upPVP()" style="width:100px;"></div>
       <div id="pvprev"></div>
       <button class="btn btn-blue" style="margin-top:12px;" onclick="regVentaPersonal()">Registrar Venta</button>
@@ -354,7 +355,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="mc gold"><div class="mc-label">Entregado total</div><div class="mc-val gold" id="gel-entregado">0</div></div>
       <div class="mc green"><div class="mc-label">Disponible ahora</div><div class="mc-val green" id="gel-disp">0</div></div>
     </div>
-    <div class="alert info" style="margin:0;"><span>ℹ</span>El producto entra solo cuando Christian te lo entrega.</div>
+    <div class="alert info" style="margin:0;"><span>ℹ</span>El producto entra solo cuando Christian te lo entrega (en su app: Inventario → + Ingreso → Entregar a Joan).</div>
   </div>
 
   <div class="card">
@@ -364,7 +365,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="mc gold"><div class="mc-label">Entregado total</div><div class="mc-val gold" id="cera-entregado">0</div></div>
       <div class="mc green"><div class="mc-label">Disponible ahora</div><div class="mc-val green" id="cera-disp">0</div></div>
     </div>
-    <div class="alert info" style="margin:0;"><span>ℹ</span>El producto entra solo cuando Christian te lo entrega.</div>
+    <div class="alert info" style="margin:0;"><span>ℹ</span>El producto entra solo cuando Christian te lo entrega (en su app: Inventario → + Ingreso → Entregar a Joan).</div>
   </div>
 
   <div class="card"><div class="card-title"><div class="dot g"></div>Últimos Movimientos</div><div id="ilog" style="max-height:240px;overflow-y:auto;"></div></div>
@@ -378,7 +379,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
   <div style="display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap;">
     <button class="btn btn-red btn-sm" onclick="openM('m-aemp')">+ Empleado</button>
     <button class="btn btn-blue btn-sm" onclick="openM('m-ent')">Entregar Producto</button>
-    <button class="btn btn-gold btn-sm" onclick="openM('m-liq')">Recibir devolución</button>
+    <button class="btn btn-gold btn-sm" onclick="openM('m-liq')">Liquidar día</button>
     <button class="btn btn-ghost btn-sm" onclick="openM('m-csem')">Cerrar Semana</button>
   </div>
   <div id="empgrid" class="emp-grid"></div>
@@ -481,12 +482,13 @@ tr:hover td{background:rgba(255,255,255,.02);}
 </div>
 <div class="modal-bg" id="m-liq">
   <div class="modal"><button class="modal-close" onclick="closeM('m-liq')">✕</button>
-    <div class="modal-title">Recibir <span style="color:var(--gold)">devolución</span></div><div class="modal-sub">Producto que el vendedor te devuelve sin vender</div>
-    <div class="fg"><label class="flabel">Vendedor</label><select id="lsel" onchange="upLiqPrev()"></select></div>
-    <div class="fg"><label class="flabel">Producto</label><select id="lprod" onchange="upLiqPrev()"><option value="gel">Gel Desengrasador</option><option value="cera">Cera Smart Wax</option></select></div>
-    <div class="fg"><label class="flabel">Unidades devueltas</label><input type="number" id="ldev" min="1" value="1" oninput="upLiqPrev()"></div>
+    <div class="modal-title">Liquidar <span style="color:var(--gold)">día</span></div><div class="modal-sub">Efectivo y producto que te entrega el vendedor. Lo cobrado por SINPE no se liquida.</div>
+    <div class="fg"><label class="flabel">Vendedor</label><select id="lsel" onchange="prefillLiq()"></select></div>
+    <div class="fg"><label class="flabel">Efectivo recibido (₡)</label><input type="number" id="lefe" min="0" value="0" oninput="upLiqPrev()"></div>
+    <div class="fg"><label class="flabel">Producto devuelto sin vender</label><select id="lprod" onchange="upLiqPrev()"><option value="gel">Gel Desengrasador</option><option value="cera">Cera Smart Wax</option></select></div>
+    <div class="fg"><label class="flabel">Unidades devueltas (0 si no devuelve)</label><input type="number" id="ldev" min="0" value="0" oninput="upLiqPrev()"></div>
     <div id="lprev" style="margin-bottom:11px;"></div>
-    <button class="btn btn-gold btn-full" onclick="devolver()">Registrar devolución</button>
+    <button class="btn btn-gold btn-full" onclick="devolver()">Registrar liquidación</button>
   </div>
 </div>
 <div class="modal-bg" id="m-csem">
@@ -581,10 +583,33 @@ function restoreB(ev){
     }catch(e){toast('Error al leer archivo','error');}
   };r.readAsText(f);ev.target.value='';
 }
-function resetAll(){
-  if(!confirm('⚠️ ¿Querés hacer un respaldo antes?'))dlBackup();
-  if(!confirm('¿BORRAR TODOS LOS DATOS y empezar desde cero?'))return;
-  S=defState();save(S);renderAll();toast('Sistema reiniciado','info');
+function defSocData(){
+  const emp=function(id,name){return {id:id,name:name,role:'Vendedor',entregado:0,vendidoSemana:0,devuelto:0,recordSemana:0,histDiario:[],active:true,ent:{gel:0,cera:0},ven:{gel:0,cera:0},dev:{gel:0,cera:0},ventas:[],entregas:[]};};
+  return {inv:{gel:{ingreso:0,aDueno:0,aEmp:0,vendidoAcum:0},cera:{ingreso:0,aDueno:0,aEmp:0,vendidoAcum:0}},empleados:[emp(2000001,'Pablo'),emp(2000002,'Moisés')],entregasDueno:[],log:[],semanas:[],pagos:[]};
+}
+async function resetAll(){
+  if(confirm('¿Querés bajar un respaldo antes de borrar?'))dlBackup();
+  if(!confirm('¿BORRAR todos los datos de prueba y empezar desde cero?'))return;
+  const tambien=confirm('¿Borrar también los datos de Christian (su inventario mayor, entregas, pagos y las ventas de Pablo y Moisés)?\n\nAceptar = sí, borrar todo\nCancelar = borrar solo lo mío');
+  setSS('syncing');
+  try{
+    const nuevo=defState();
+    let r=await fetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},SBH,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:'main',data:nuevo,updated_at:new Date().toISOString()}])});
+    if(!r.ok)throw new Error('main');
+    if(tambien){
+      const soc=defSocData();
+      r=await fetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},SBH,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:'socio',data:soc,updated_at:new Date().toISOString()}])});
+      if(!r.ok)throw new Error('socio');
+      SOC=soc;
+    }
+    S=nuevo;fixEmps();saveL(S);
+    await refreshS();
+    renderAll();setSS('ok');
+    toast(tambien?'Todo en cero (Joan y Christian) ✓':'Tus datos quedaron en cero ✓','success');
+  }catch(e){
+    setSS('offline');
+    toast('No se pudo borrar: no hay conexión con la base de datos. Revisá que Supabase no esté pausado.','error');
+  }
 }
 
 /* UTILS */
@@ -623,6 +648,14 @@ function debeChristian(){
   return eq*COSTO_CH+pers;
 }
 function pagadoChristian(){return ((SOC&&SOC.pagos)||[]).filter(function(p){return p.de==='Joan';}).reduce(function(a,p){return a+(p.monto||0);},0);}
+/* MÉTODO DE PAGO: solo el efectivo se liquida; lo cobrado por SINPE no */
+function pagoDe(v){return v.pago==='sinpe'?'sinpe':'efectivo';}
+function cobrado(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.price||0);},0);}
+function unidadesPago(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.units||0);},0);}
+function efectivoPorLiquidar(e){
+  const liq=(e.liquidaciones||[]).reduce(function(a,l){return a+(l.monto||0);},0);
+  return (e.efvoArrastre||0)+cobrado(e,'efectivo')-liq;
+}
 async function refreshS(){
   try{
     const r=await sbGet('sistema','?id=eq.main');
@@ -633,7 +666,7 @@ async function refreshS(){
 }
 function calcSal(v){if(v>=180)return 250000;if(v>=60)return 100000;return 0;}
 function toast(msg,type='success'){const d=document.createElement('div');d.className='toast-item '+type;d.textContent=msg;document.getElementById('toast').appendChild(d);setTimeout(()=>d.remove(),3500);}
-function openM(id){document.getElementById(id).classList.add('open');popSelects();renderCsemPrev();}
+function openM(id){document.getElementById(id).classList.add('open');popSelects();renderCsemPrev();if(id==='m-liq')prefillLiq();}
 function closeM(id){document.getElementById(id).classList.remove('open');}
 function showPage(id,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -679,7 +712,7 @@ async function regVentaPersonal(){
   if(qty>disp){toast(`Solo tenés ${disp} de ${PRODS[prod]} en bodega`,'error');return;}
   const cd=PV_DATA[canal];
   if(!S.vp)S.vp=[];
-  S.vp.unshift({fecha:ts(),prod,prodName:PRODS[prod],canal,canalLabel:cd.label,price:cd.price,ganancia:cd.ganancia,qty,total:cd.ganancia*qty});
+  S.vp.unshift({fecha:ts(),prod,prodName:PRODS[prod],canal,canalLabel:cd.label,price:cd.price,ganancia:cd.ganancia,qty,total:cd.ganancia*qty,pago:document.getElementById('pvpago').value});
   addLog(`Venta personal: ${qty}× ${PRODS[prod]} vía ${cd.label}`,'blue');
   save(S);renderAll();
   document.getElementById('pvqty').value='1';document.getElementById('pvprev').innerHTML='';
@@ -720,31 +753,48 @@ async function entregarProd(){
   addLog(`Entrega: ${qty}× ${PRODS[prod]} a ${emp.name}`,'blue');save(S);
   closeM('m-ent');renderAll();toast(`${qty} unidades entregadas a ${emp.name}`);
 }
+function prefillLiq(){
+  const emp=(S.empleados||[]).find(e=>e.id===parseInt(document.getElementById('lsel').value));
+  document.getElementById('lefe').value=emp?Math.max(0,efectivoPorLiquidar(emp)):0;
+  document.getElementById('ldev').value=0;
+  upLiqPrev();
+}
 function upLiqPrev(){
   const eid=parseInt(document.getElementById('lsel').value);
   const prod=document.getElementById('lprod').value;
   const dev=parseInt(document.getElementById('ldev').value)||0;
+  const efe=parseInt(document.getElementById('lefe').value)||0;
   const emp=S.empleados?.find(e=>e.id===eid);if(!emp)return;
-  const m=enMano(emp,prod);
-  document.getElementById('lprev').innerHTML=`<div class="pbox"><div class="ptitle">Resumen</div>
-    <div class="prow"><span class="lbl">${emp.name} tiene en mano</span><span>${m} ${PRODS[prod]}</span></div>
-    <div class="prow"><span class="lbl">Te devuelve</span><span style="color:var(--gold)">${dev}</span></div>
-    <div class="prow"><span class="lbl">Le quedan</span><span style="color:${m-dev<0?'var(--red)':'var(--green)'}">${m-dev}</span></div>
+  const m=enMano(emp,prod),pend=efectivoPorLiquidar(emp);
+  document.getElementById('lprev').innerHTML=`<div class="pbox"><div class="ptitle">Resumen de ${emp.name}</div>
+    <div class="prow"><span class="lbl">Efectivo por liquidar</span><span style="color:var(--gold)">${fmt(Math.max(0,pend))}</span></div>
+    <div class="prow"><span class="lbl">Cobrado por SINPE (no se liquida)</span><span style="color:var(--blue)">${fmt(cobrado(emp,'sinpe'))}</span></div>
+    <div class="prow"><span class="lbl">Te entrega ahora</span><span>${fmt(efe)}</span></div>
+    <div class="prow"><span class="lbl">Quedaría pendiente</span><span style="color:${pend-efe>0?'var(--red)':'var(--green)'}">${fmt(Math.max(0,pend-efe))}</span></div>
+    <div class="prow"><span class="lbl">Producto en mano (${PRODS[prod]})</span><span>${m} → ${m-dev}</span></div>
   </div>`;
 }
 async function devolver(){
   const eid=parseInt(document.getElementById('lsel').value);
   const prod=document.getElementById('lprod').value;
   const qty=parseInt(document.getElementById('ldev').value)||0;
-  if(qty<=0){toast('Cantidad inválida','error');return;}
+  const efe=parseInt(document.getElementById('lefe').value)||0;
+  if(qty<=0&&efe<=0){toast('Poné el efectivo recibido o las unidades devueltas','error');return;}
   if(!(await refreshS())){toast('Sin conexión. No se guardó.','error');return;}
   const emp=S.empleados?.find(e=>e.id===eid);if(!emp){toast('No encontrado','error');return;}
   if(qty>enMano(emp,prod)){toast(`${emp.name} solo tiene ${enMano(emp,prod)} de ${PRODS[prod]} en mano`,'error');return;}
-  emp.dev[prod]=(emp.dev[prod]||0)+qty;
-  S.inv[prod].entregado=Math.max(0,(S.inv[prod].entregado||0)-qty);
-  normEmp(emp);
-  addLog(`Devolución: ${emp.name} devolvió ${qty}× ${PRODS[prod]}`,'gold');save(S);
-  closeM('m-liq');renderAll();toast(`${qty} unidades devueltas a tu bodega`);
+  if(efe>0){
+    if(!emp.liquidaciones)emp.liquidaciones=[];
+    emp.liquidaciones.unshift({fechaISO:new Date().toISOString(),monto:efe});
+    addLog(`Liquidación: ${emp.name} entregó ${fmt(efe)} en efectivo`,'green');
+  }
+  if(qty>0){
+    emp.dev[prod]=(emp.dev[prod]||0)+qty;
+    S.inv[prod].entregado=Math.max(0,(S.inv[prod].entregado||0)-qty);
+    normEmp(emp);
+    addLog(`Devolución: ${emp.name} devolvió ${qty}× ${PRODS[prod]}`,'gold');
+  }
+  save(S);closeM('m-liq');renderAll();toast('Liquidación registrada');
 }
 function renderCsemPrev(){
   const el=document.getElementById('csemprev');if(!el)return;
@@ -756,11 +806,11 @@ function renderCsemPrev(){
 }
 async function cerrarSemana(){
   if(!(await refreshS())){toast('Sin conexión. No se guardó.','error');return;}
-  const res=(S.empleados||[]).map(e=>({name:e.name,vendido:e.vendidoSemana,salario:calcSal(e.vendidoSemana),ingresos:(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0)}));
+  const res=(S.empleados||[]).map(e=>({name:e.name,vendido:e.vendidoSemana,salario:calcSal(e.vendidoSemana),efectivo:unidadesPago(e,'efectivo'),sinpe:cobrado(e,'sinpe'),ingresos:(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0)}));
   if(!S.semanas)S.semanas=[];
   S.semanas.push({fecha:ts(),empleados:res});
   ['gel','cera'].forEach(p=>{S.inv[p].vendidoAcum=(S.inv[p].vendidoAcum||0)+S.empleados.reduce((a,e)=>a+(e.ven[p]||0),0);});
-  S.empleados.forEach(e=>{['gel','cera'].forEach(p=>{const m=enMano(e,p);e.ent[p]=m;e.ven[p]=0;e.dev[p]=0;});e.ventas=[];e.histDiario=[];normEmp(e);});
+  S.empleados.forEach(e=>{['gel','cera'].forEach(p=>{const m=enMano(e,p);e.ent[p]=m;e.ven[p]=0;e.dev[p]=0;});e.efvoArrastre=efectivoPorLiquidar(e);e.liquidaciones=[];e.ventas=[];e.histDiario=[];normEmp(e);});
   addLog('Semana cerrada y archivada (lo que sigue en mano pasa a la nueva semana)','gold');save(S);
   closeM('m-csem');renderAll();toast('Semana cerrada correctamente');
 }
@@ -858,9 +908,11 @@ function renderPers(){
       <div class="prow"><span class="lbl">Total</span><span style="color:var(--green);font-size:15px;">${fmt(tg)}</span></div>
     `;
   }
+  if(pr){const ef=vp.filter(v=>pagoDe(v)==='efectivo').reduce((a,v)=>a+(v.price||0)*(v.qty||0),0),sp=vp.filter(v=>pagoDe(v)==='sinpe').reduce((a,v)=>a+(v.price||0)*(v.qty||0),0);
+    pr.innerHTML+=`<div class="sep"></div><div class="prow"><span class="lbl">Cobrado en efectivo</span><span>${fmt(ef)}</span></div><div class="prow"><span class="lbl">Cobrado por SINPE</span><span style="color:var(--blue)">${fmt(sp)}</span></div>`;}
   const tbl=document.getElementById('pvtbl');if(tbl){
     if(!vp.length){tbl.innerHTML='<tr><td colspan="6" style="color:var(--dim2);text-align:center;padding:14px;">Sin ventas aún.</td></tr>';return;}
-    tbl.innerHTML=vp.slice(0,50).map(v=>`<tr><td>${v.fecha}</td><td>${v.prodName}</td><td>${v.canalLabel}</td><td class="td-n">${fmt(v.price)}</td><td class="td-n">${v.qty}</td><td class="td-n td-gr">${fmt(v.total)}</td></tr>`).join('');
+    tbl.innerHTML=vp.slice(0,50).map(v=>`<tr><td>${v.fecha}</td><td>${v.prodName}</td><td>${v.canalLabel} · ${pagoDe(v)==='sinpe'?'SINPE':'Efectivo'}</td><td class="td-n">${fmt(v.price)}</td><td class="td-n">${v.qty}</td><td class="td-n td-gr">${fmt(v.total)}</td></tr>`).join('');
   }
 }
 
@@ -922,6 +974,8 @@ function renderEmps(){
       <div class="emp-row"><span class="l">Recibido / Devuelto</span><span class="v">${e.ent.gel+e.ent.cera} / ${e.devuelto}</span></div>
       <div class="emp-row"><span class="l">A ₡6,000 / ₡5,000 / Combos</span><span class="v">${pp.suelto6} / ${pp.suelto5} / ${pp.promo2}</span></div>
       <div class="emp-row"><span class="l">Cobrado esta semana</span><span class="v" style="color:var(--gold)">${fmt(ing)}</span></div>
+      <div class="emp-row"><span class="l">Efectivo por liquidar</span><span class="v" style="color:var(--gold)">${fmt(Math.max(0,efectivoPorLiquidar(e)))}</span></div>
+      <div class="emp-row"><span class="l">SINPE (no se liquida)</span><span class="v" style="color:var(--blue)">${fmt(cobrado(e,'sinpe'))}</span></div>
       ${ult}
       <div class="emp-sal"><div class="emp-sal-lbl">Salario proyectado</div><div class="emp-sal-val">${fmt(sal)}</div></div>
     </div>`;
@@ -950,7 +1004,7 @@ function renderRGE(){
   const rd=document.getElementById('rge-desglose');
   if(rd){
     const prom=T.u?T.ing/T.u:0, necesario=(30000+calcSal(60))/60+COSTO_CH, dif=T.real-T.regla;
-    rd.innerHTML=`<div class="prow"><span class="lbl">Regla: cada 60 unidades de un vendedor</span><span style="color:var(--green);font-weight:700;">${fmt(30000)} para vos</span></div>`+
+    rd.innerHTML=`<div class="prow"><span class="lbl">Cobrado en efectivo (equipo)</span><span>${fmt(emps.reduce((a,e)=>a+cobrado(e,'efectivo'),0))}</span></div><div class="prow"><span class="lbl">Cobrado por SINPE (equipo)</span><span style="color:var(--blue)">${fmt(emps.reduce((a,e)=>a+cobrado(e,'sinpe'),0))}</span></div><div class="sep"></div><div class="prow"><span class="lbl">Regla: cada 60 unidades de un vendedor</span><span style="color:var(--green);font-weight:700;">${fmt(30000)} para vos</span></div>`+
       `<div class="prow"><span class="lbl">Por unidad</span><span>${fmt(GAN_UNIT)}</span></div>`+
       `<div class="prow"><span class="lbl">Precio promedio cobrado esta semana</span><span>${T.u?fmt(prom):'—'}</span></div>`+
       `<div class="prow"><span class="lbl">Promedio que hace falta para que sobren ₡30,000 a las 60</span><span>${fmt(necesario)}</span></div>`+
