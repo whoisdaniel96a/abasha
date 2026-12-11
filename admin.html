@@ -613,6 +613,10 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
   <div id="inv-ch">
   <div id="ia"></div>
   <div class="metrics" id="im"></div>
+  <div class="fin-actions" style="grid-template-columns:1fr 1fr;">
+    <button class="btn btn-green" onclick="stockAbrir('sumar')">＋ Sumar producto</button>
+    <button class="btn btn-red" onclick="stockAbrir('restar')">－ Restar producto</button>
+  </div>
   <div id="cuenta-box"></div>
 
   <div class="card">
@@ -622,7 +626,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
       <div class="mc gold"><div class="mc-label">Entregado total</div><div class="mc-val gold" id="gel-entregado">0</div></div>
       <div class="mc green"><div class="mc-label">Disponible ahora</div><div class="mc-val green" id="gel-disp">0</div></div>
     </div>
-    <div class="alert info" style="margin:0;"><span>ℹ</span>El producto entra solo cuando Christian te lo entrega (en su app: Inventario → + Ingreso → Entregar a Joan).</div>
+    <div class="alert info" style="margin:0;"><span>ℹ</span>Entra cuando Christian te lo entrega, o cuando vos sumás lo que fabricás (botón ＋ Sumar). Es el mismo stock general: Christian lo ve en su app.</div>
   </div>
 
   <div class="card">
@@ -632,7 +636,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
       <div class="mc gold"><div class="mc-label">Entregado total</div><div class="mc-val gold" id="cera-entregado">0</div></div>
       <div class="mc green"><div class="mc-label">Disponible ahora</div><div class="mc-val green" id="cera-disp">0</div></div>
     </div>
-    <div class="alert info" style="margin:0;"><span>ℹ</span>El producto entra solo cuando Christian te lo entrega (en su app: Inventario → + Ingreso → Entregar a Joan).</div>
+    <div class="alert info" style="margin:0;"><span>ℹ</span>Entra cuando Christian te lo entrega, o cuando vos sumás lo que fabricás (botón ＋ Sumar). Es el mismo stock general: Christian lo ve en su app.</div>
   </div>
 
   <div class="card"><div class="card-title"><div class="dot g"></div>Últimos Movimientos</div><div id="ilog" style="max-height:240px;overflow-y:auto;"></div></div>
@@ -752,6 +756,9 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
     <div class="fg"><label class="flabel">Zona / Descripción</label><input type="text" id="ez" placeholder="Zona Norte..."></div>
     <button class="btn btn-red btn-full" onclick="addEmp()">Agregar Empleado</button>
   </div>
+</div>
+<div class="modal-bg" id="m-stock">
+  <div class="modal" style="max-width:460px;"><button class="modal-close" onclick="closeM('m-stock')">✕</button><div id="stock-body"></div></div>
 </div>
 <div class="modal-bg" id="m-tema">
   <div class="modal" style="max-width:480px;"><button class="modal-close" onclick="closeM('m-tema')">✕</button><div id="tema-body"></div></div>
@@ -978,6 +985,64 @@ function recibirStock(prod){
   addLog(`+${qty} ${PRODS[prod]} recibidos`,'blue');save(S);
   document.getElementById(prod+'-recv-qty').value='';
   renderAll();toast(`+${qty} ${PRODS[prod]} registrados`);
+}
+
+
+/* ===== SUMAR / RESTAR PRODUCTO DEL INVENTARIO GENERAL =====
+   Es UN solo stock (el de Christian). Lo que fabricás vos entra al inventario mayor y pasa a tu inventario de entrega,
+   así el total general (producido, entregado a Joan, disponible) siempre cuadra en las dos apps. */
+const STK_MOT=[['dev','Se lo devolví a Christian','vuelve al stock de Christian'],['merma','Se dañó o se perdió','sale del stock general']];
+async function stockGeneral(p,q,modo,nota){
+  let row=null;
+  try{const r=await sbGet('sistema','?id=eq.socio');row=(r&&r.length&&r[0].data&&r[0].data.inv)?r[0].data:null;}catch(e){return false;}
+  const D=row||defSocData();
+  if(!D.inv)D.inv={};if(!D.inv[p])D.inv[p]={ingreso:0,aDueno:0,aEmp:0};
+  if(!D.entregasDueno)D.entregasDueno=[];if(!D.log)D.log=[];
+  const i=D.inv[p],name=PRODS[p],ahora=ts();
+  if(modo==='sumar'){
+    i.ingreso=(i.ingreso||0)+q;i.aDueno=(i.aDueno||0)+q;
+    D.entregasDueno.unshift({fecha:ahora,prod:p,qty:q,nota:nota||'Fabricado por Joan',origen:'joan'});
+    D.log.unshift({msg:'Joan fabricó y sumó '+q+' '+name+' (entra al inventario mayor y a su inventario)',c:'green',time:ahora});
+  }else{
+    if((i.aDueno||0)<q)return false;
+    i.aDueno-=q;
+    if(modo==='merma'){i.ingreso=Math.max(0,(i.ingreso||0)-q);}
+    D.entregasDueno.unshift({fecha:ahora,prod:p,qty:-q,nota:nota||(modo==='dev'?'Devuelto a Christian':'Dañado o perdido'),origen:'joan'});
+    D.log.unshift({msg:'Joan restó '+q+' '+name+(modo==='dev'?' (devuelto al stock de Christian)':' (dañado o perdido)'),c:modo==='dev'?'blue':'red',time:ahora});
+  }
+  if(D.log.length>200)D.log.length=200;
+  try{await sbUp('sistema',[{id:'socio',data:D,updated_at:new Date().toISOString()}]);}catch(e){return false;}
+  SOC=D;return true;
+}
+function stockAbrir(kind,prodPre){
+  const s=kind==='sumar',b=document.getElementById('stock-body');
+  b.innerHTML='<div class="modal-title">'+(s?'Sumar <span style="color:var(--green)">producto</span>':'Restar <span style="color:var(--red)">producto</span>')+'</div>'+
+    '<div class="modal-sub">'+(s?'Lo que fabricaste vos. Entra al stock general y queda listo para entregar.':'Producto que sale de tu inventario.')+'</div>'+
+    fFg('Producto','<select id="sk-prod" onchange="stockPrev()"><option value="gel"'+(prodPre==='gel'?' selected':'')+'>Gel Desengrasador</option><option value="cera"'+(prodPre==='cera'?' selected':'')+'>Cera Smart Wax</option></select>')+
+    fFg('Unidades',fNum('sk-q','','0').replace('<input','<input oninput="stockPrev()"'))+
+    (s?'':fFg('¿Por qué?','<select id="sk-mot">'+STK_MOT.map(function(m){return '<option value="'+m[0]+'">'+m[1]+' ('+m[2]+')</option>';}).join('')+'</select>'))+
+    fFg('Nota (opcional)','<input type="text" id="sk-nota" placeholder="'+(s?'Ej: lote de hoy':'Ej: 3 frascos rotos')+'">')+
+    '<div id="sk-prev" style="margin-bottom:12px;"></div>'+
+    '<button class="btn '+(s?'btn-green':'btn-red')+' btn-full" onclick="stockGuardar(\''+kind+'\')">'+(s?'Sumar al inventario':'Restar del inventario')+'</button>';
+  b.setAttribute('data-kind',kind);openM('m-stock');stockPrev();
+}
+function stockPrev(){
+  const el=document.getElementById('sk-prev');if(!el)return;
+  const kind=document.getElementById('stock-body').getAttribute('data-kind'),p=fv('sk-prod'),q=Math.round(parseFloat(fv('sk-q'))||0);
+  const d=disponible(p),nd=kind==='sumar'?d+q:d-q;
+  el.innerHTML='<div class="pbox"><div class="ptitle">Cómo queda</div>'+
+    '<div class="prow"><span class="lbl">Tu inventario de '+PRODS[p]+' (para entregar)</span><span style="color:'+(nd<0?'var(--red)':'var(--green)')+'">'+d+' → '+nd+'</span></div>'+
+    (SOC&&SOC.inv&&SOC.inv[p]?'<div class="prow"><span class="lbl">Total producido (inventario general)</span><span>'+((SOC.inv[p].ingreso||0))+' → '+((SOC.inv[p].ingreso||0)+(kind==='sumar'?q:(fv('sk-mot')==='merma'?-q:0)))+'</span></div>':'')+'</div>';
+}
+async function stockGuardar(kind){
+  const p=fv('sk-prod'),q=Math.round(parseFloat(fv('sk-q'))||0),nota=(fv('sk-nota')||'').trim();
+  if(q<=0){toast('Poné las unidades','error');return;}
+  const modo=kind==='sumar'?'sumar':fv('sk-mot');
+  if(kind==='restar'&&q>disponible(p)){toast('Solo tenés '+disponible(p)+' de '+PRODS[p]+' disponibles','error');return;}
+  const ok=await stockGeneral(p,q,modo,nota);
+  if(!ok){toast('No se pudo guardar. Revisá la conexión e intentá de nuevo.','error');return;}
+  addLog((kind==='sumar'?'+':'−')+q+' '+PRODS[p]+(kind==='sumar'?' (fabricado por vos)':(modo==='dev'?' (devuelto a Christian)':' (dañado o perdido)')),kind==='sumar'?'green':'red');save(S);
+  closeM('m-stock');renderAll();toast((kind==='sumar'?'+':'−')+q+' '+PRODS[p]+(kind==='sumar'?' sumados al inventario':' restados'));
 }
 
 /* VENTAS PERSONALES */
@@ -2022,7 +2087,7 @@ async function reactivarEmp(id){
 }
 
 /* ===== DICCIONARIO ESPAÑOL → INGLÉS (pantalla del Admin) ===== */
-const EN={"Temas":"Themes","Elegí cómo se ve tu panel. Se guarda en este teléfono.":"Choose how your panel looks. Saved on this phone.","Modo":"Mode","Oscuro":"Dark","Claro":"Light","Automático":"Automatic","Paleta":"Palette","La original":"The original","Océano":"Ocean","Azul profundo":"Deep blue","Esmeralda":"Emerald","Verde fresco":"Fresh green","Oro":"Gold","Elegante, de lujo":"Elegant, luxury","Púrpura":"Purple","Moderno y creativo":"Modern & creative","Atardecer":"Sunset","Cálido, con energía":"Warm & energetic","Grafito":"Graphite","Minimalista, sobrio":"Minimal & clean","Sigue el modo de tu teléfono":"Follows your phone's mode","aplicado":"applied","Tema":"Theme","Extra de ₡1,000 por cada venta a ₡6,000":"₡1,000 bonus per ₡6,000 sale","Te hicieron ganar (total)":"They made you (total)","Se lo quedaron ellos":"Kept by them","te hizo ganar en total":"made you in total","¿Cómo liquida?":"How do they settle?","Completo":"Full","te entrega todo":"hands over everything","Sin los ₡1,000":"Without the ₡1,000","se queda ₡1,000 por venta a ₡6,000":"keeps ₡1,000 per ₡6,000 sale","Todavía sin liquidar":"Not settled yet","Se quedó él (liquidado sin los ₡1,000)":"He kept it (settled without the ₡1,000)","Producto de Christian":"Christian's product","Mi fabricación":"My production","Lo que te da y entregás":"What he gives you & you deliver","Lo que hacés vos":"What you make","Producto de Christian · Tu fabricación":"Christian's product · Your production",
+const EN={"Sumar producto":"Add product","Restar producto":"Subtract product","＋ Sumar producto":"＋ Add product","－ Restar producto":"－ Subtract product","Lo que fabricaste vos. Entra al stock general y queda listo para entregar.":"What you made. It goes into the general stock, ready to deliver.","Producto que sale de tu inventario.":"Product leaving your inventory.","¿Por qué?":"Why?","Se lo devolví a Christian":"I gave it back to Christian","Se dañó o se perdió":"Damaged or lost","vuelve al stock de Christian":"goes back to Christian's stock","sale del stock general":"leaves the general stock","Cómo queda":"How it ends up","Total producido (inventario general)":"Total produced (general inventory)","Sumar al inventario":"Add to inventory","Restar del inventario":"Subtract from inventory","Pasado al inventario de entrega":"Moved to delivery inventory","Pasarlo también al inventario de entrega (stock general)":"Also move it to the delivery inventory (general stock)","Temas":"Themes","Elegí cómo se ve tu panel. Se guarda en este teléfono.":"Choose how your panel looks. Saved on this phone.","Modo":"Mode","Oscuro":"Dark","Claro":"Light","Automático":"Automatic","Paleta":"Palette","La original":"The original","Océano":"Ocean","Azul profundo":"Deep blue","Esmeralda":"Emerald","Verde fresco":"Fresh green","Oro":"Gold","Elegante, de lujo":"Elegant, luxury","Púrpura":"Purple","Moderno y creativo":"Modern & creative","Atardecer":"Sunset","Cálido, con energía":"Warm & energetic","Grafito":"Graphite","Minimalista, sobrio":"Minimal & clean","Sigue el modo de tu teléfono":"Follows your phone's mode","aplicado":"applied","Tema":"Theme","Extra de ₡1,000 por cada venta a ₡6,000":"₡1,000 bonus per ₡6,000 sale","Te hicieron ganar (total)":"They made you (total)","Se lo quedaron ellos":"Kept by them","te hizo ganar en total":"made you in total","¿Cómo liquida?":"How do they settle?","Completo":"Full","te entrega todo":"hands over everything","Sin los ₡1,000":"Without the ₡1,000","se queda ₡1,000 por venta a ₡6,000":"keeps ₡1,000 per ₡6,000 sale","Todavía sin liquidar":"Not settled yet","Se quedó él (liquidado sin los ₡1,000)":"He kept it (settled without the ₡1,000)","Producto de Christian":"Christian's product","Mi fabricación":"My production","Lo que te da y entregás":"What he gives you & you deliver","Lo que hacés vos":"What you make","Producto de Christian · Tu fabricación":"Christian's product · Your production",
 "Sumar":"Add","Restar":"Subtract","Producir":"Produce","Artículo":"Item","Artículos":"Items","Producto terminado":"Finished product","Materia prima":"Raw material","Empaque / cajas":"Packaging / boxes","Fabricado hoy":"Made today","Bajo mínimo":"Below minimum","Agotado":"Out of stock","Bajo":"Low",
 "Fabricación":"Production","Compra":"Purchase","Devolución":"Return","Uso en producción":"Used in production","Venta":"Sale","Muestra / regalo":"Sample / gift","Dañado / merma":"Damaged / waste","Conteo real":"Real count","Inventario inicial":"Opening stock","Cajas":"Boxes","Frascos":"Bottles","Tapas":"Caps","Etiquetas":"Labels","mínimo":"minimum","tiene receta":"has recipe","lote":"batch",
 "Tu inventario propio (lo que fabricás, cajas y materiales). No se mezcla con el producto de Christian. Vos lo editás; Christian solo lo puede ver.":"Your own inventory (what you make, boxes and materials). It's not mixed with Christian's product. You edit it; Christian can only view it.",
@@ -2101,7 +2166,7 @@ const EN={"Temas":"Themes","Elegí cómo se ve tu panel. Se guarda en este telé
 /* inventario */
 "Gel Desengrasador":"Degreaser Gel","Gel Desengrasador Multiusos":"Multi-purpose Degreaser Gel","Cera Smart Wax":"Smart Wax","Recibido":"Received","Recibido total":"Total received","Entregado":"Delivered","Entregado total":"Total delivered","Total recibido":"Total received","Total entregado":"Total delivered",
 "En bodega":"In storage","Con vendedores":"With sellers","Vendido":"Sold","Cuadre":"Check","cuadra":"balanced","Gel recibido total":"Total gel received","Cera recibida total":"Total wax received","Gel disponible":"Gel available","Cera disponible":"Wax available",
-"El producto entra solo cuando Christian te lo entrega (en su app: Inventario → + Ingreso → Entregar a Joan).":"Stock only comes in when Christian delivers it (in his app: Inventory → + Intake → Deliver to Joan).",
+"Entra cuando Christian te lo entrega, o cuando vos sumás lo que fabricás (botón ＋ Sumar). Es el mismo stock general: Christian lo ve en su app.":"Stock only comes in when Christian delivers it (in his app: Inventory → + Intake → Deliver to Joan).",
 "Recibido = bodega + con vendedores + vendido. Si dice \"Dif.\", hay unidades sin explicar: revisá entregas y devoluciones.":"Received = storage + with sellers + sold. If it says \"Diff.\", some units are unaccounted for: check deliveries and returns.",
 "Componente":"Component","Estado":"Status",
 /* empleados */
@@ -2150,6 +2215,10 @@ const FBKEY='ab_fab_v1';
 const FBCAT={producto:['🧴','Producto terminado'],material:['🧪','Materia prima'],empaque:['📦','Empaque / cajas'],otro:['•','Otro']};
 const FB_MOT_IN=['Fabricación','Compra','Devolución','Otro'];
 const FB_MOT_OUT=['Uso en producción','Venta','Muestra / regalo','Dañado / merma','Otro'];
+const FB_PASAR='Pasado al inventario de entrega';
+let FB_KIND='';
+function fbMotList(itemId){const base=FB_MOT_OUT.slice();return (itemId==='gel'||itemId==='cera')?[FB_PASAR].concat(base):base;}
+function fabMotRefresh(){const m=document.getElementById('fb-mot');if(!m||FB_KIND!=='restar')return;const cur=m.value;m.innerHTML=fbMotList(fv('fb-item')).map(function(x){return '<option'+(x===cur?' selected':'')+'>'+x+'</option>';}).join('');}
 let FB=null,FBFILT='todos',INVTAB='christian';
 function defFab(){return {items:[
   {id:'gel',name:'Gel desengrasador',cat:'producto',u:'uds',min:20,receta:[{id:'frascos',q:1},{id:'tapas',q:1},{id:'etiquetas',q:1}]},
@@ -2213,19 +2282,20 @@ function renderFab(){
 function fbOpts(sel,filtro){return FB.items.filter(filtro||function(){return true;}).map(function(i){return '<option value="'+i.id+'"'+(i.id===sel?' selected':'')+'>'+i.name+' · hay '+fbStock(i.id)+'</option>';}).join('');}
 function fabAbrir(kind,arg){
   if(!FB){fixFab();}
-  const b=document.getElementById('fab-mbody');let h='';
+  const b=document.getElementById('fab-mbody');let h='';FB_KIND=kind;
   if(kind==='sumar'||kind==='restar'){
     const s=kind==='sumar';
     h='<div class="modal-title">'+(s?'Sumar al <span style="color:var(--green)">inventario</span>':'Restar del <span style="color:var(--red)">inventario</span>')+'</div><div class="modal-sub">'+(s?'Lo que entra: fabricaste, compraste o te devolvieron':'Lo que sale: lo usaste, lo vendiste o se dañó')+'</div>'+
-      fFg('Artículo','<select id="fb-item" onchange="fabPrev()">'+fbOpts(arg)+'</select>')+fFg('Cantidad',fNum('fb-q','','0').replace('<input','<input oninput="fabPrev()"'))+
-      fFg('Motivo','<select id="fb-mot">'+(s?FB_MOT_IN:FB_MOT_OUT).map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>')+
+      fFg('Artículo','<select id="fb-item" onchange="fabMotRefresh();fabPrev()">'+fbOpts(arg)+'</select>')+fFg('Cantidad',fNum('fb-q','','0').replace('<input','<input oninput="fabPrev()"'))+
+      fFg('Motivo','<select id="fb-mot" onchange="fabPrev()">'+(s?FB_MOT_IN:fbMotList(arg||(FB.items[0]||{}).id)).map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>')+
       fFg('Nota (opcional)','<input type="text" id="fb-nota" placeholder="'+(s?'Ej: lote de la mañana':'Ej: cajas para la entrega de Jordán')+'">')+
       '<div id="fb-prev" class="fin-hint"></div><button class="btn '+(s?'btn-green':'btn-red')+' btn-full" onclick="fabGuardar(\''+kind+'\')">'+(s?'Sumar':'Restar')+'</button>';
   }else if(kind==='producir'){
     const prods=FB.items.filter(function(i){return i.cat==='producto';});
     h='<div class="modal-title">🏭 <span style="color:var(--blue)">Producir</span></div><div class="modal-sub">Suma producto terminado y resta solo los materiales de su receta</div>'+
       (prods.length?fFg('¿Qué fabricaste?','<select id="fb-item" onchange="fabPrev()">'+fbOpts(arg,function(i){return i.cat==='producto';})+'</select>')+fFg('Cantidad fabricada',fNum('fb-q','','0').replace('<input','<input oninput="fabPrev()"'))+
-      fFg('Nota (opcional)','<input type="text" id="fb-nota" placeholder="Ej: lote 12">')+'<div id="fb-prev"></div><button class="btn btn-blue btn-full" onclick="fabGuardar(\'producir\')">Registrar producción</button>':
+      fFg('Nota (opcional)','<input type="text" id="fb-nota" placeholder="Ej: lote 12">')+
+      '<label id="fb-pasar-w" style="display:none;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;cursor:pointer;"><input type="checkbox" id="fb-pasar" checked style="width:auto;"> Pasarlo también al inventario de entrega (stock general)</label><div id="fb-prev"></div><button class="btn btn-blue btn-full" onclick="fabGuardar(\'producir\')">Registrar producción</button>':
       '<div class="alert info">Primero creá un artículo de tipo "Producto terminado".</div>');
   }else if(kind==='item'){
     const it=arg?fbItem(arg):null;
@@ -2244,6 +2314,7 @@ function fabAbrir(kind,arg){
   b.innerHTML=h;openM('m-fab');fabPrev();
 }
 function fabPrev(){
+  const pw=document.getElementById('fb-pasar-w');if(pw){const gc=fv('fb-item');pw.style.display=(gc==='gel'||gc==='cera')?'flex':'none';}
   const p=document.getElementById('fb-prev');if(!p)return;
   const id=fv('fb-item'),q=parseFloat(fv('fb-q'))||0,it=fbItem(id);if(!it){p.innerHTML='';return;}
   const s=fbStock(id);
@@ -2261,6 +2332,13 @@ async function fabGuardar(kind,arg){
   let ok=false;
   if(kind==='sumar'||kind==='restar'){
     const id=fv('fb-item');if(q<=0){toast('Poné una cantidad','error');return;}
+    const pasar=kind==='restar'&&fv('fb-mot')===FB_PASAR;
+    if(pasar){
+      if(id!=='gel'&&id!=='cera'){toast('Solo el Gel y la Cera se pasan al inventario de entrega','error');return;}
+      if(q>fbStock(id)){toast('Solo hay '+fbStock(id)+' de '+fbItem(id).name,'error');return;}
+      if(!(await stockGeneral(id,q,'sumar','Fabricado por Joan'))){toast('No se pudo pasar al inventario de entrega. Revisá la conexión.','error');return;}
+      addLog('+'+q+' '+PRODS[id]+' (fabricado por vos)','green');save(S);renderAll();
+    }
     ok=await fabMutar(function(D){
       if(kind==='restar'&&q>fbStock(id)){toast('Solo hay '+fbStock(id)+' de '+fbItem(id).name,'error');return false;}
       D.movs.unshift({id:fid(),item:id,tipo:kind==='sumar'?'entrada':'salida',q:q,mot:fv('fb-mot'),nota:nota,f:iso});if(D.movs.length>1500)D.movs.length=1500;
@@ -2276,6 +2354,12 @@ async function fabGuardar(kind,arg){
       rec.forEach(function(r){D.movs.unshift({id:fid(),item:r.id,tipo:'salida',q:Math.round(r.q*q*100)/100,mot:'Uso en producción',nota:'Para '+q+' '+it.name,lote:lote,f:iso});});
       D.movs.unshift({id:fid(),item:id,tipo:'entrada',q:q,mot:'Fabricación',nota:nota,lote:lote,f:iso});
     },'Producción registrada: '+q);
+    if(ok&&document.getElementById('fb-pasar')&&document.getElementById('fb-pasar').checked&&(id==='gel'||id==='cera')){
+      const pasado=await stockGeneral(id,q,'sumar','Fabricado por Joan');
+      if(pasado){addLog('+'+q+' '+PRODS[id]+' (fabricado por vos)','green');save(S);renderAll();
+        await fabMutar(function(D){D.movs.unshift({id:fid(),item:id,tipo:'salida',q:q,mot:FB_PASAR,nota:'Lote '+(D.movs[0]&&D.movs[0].lote||''),f:new Date().toISOString()});},q+' '+PRODS[id]+' pasados al inventario de entrega');}
+      else toast('La producción quedó guardada, pero no se pudo pasar al inventario de entrega. Usá ＋ Sumar producto.','error');
+    }
   }else if(kind==='item'){
     const name=fv('fb-name').trim();if(!name){toast('Poné un nombre','error');return;}
     const cat=fv('fb-cat'),min=Math.max(0,parseInt(fv('fb-min'))||0);

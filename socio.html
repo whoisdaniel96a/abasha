@@ -501,7 +501,7 @@ function renderInv(){
       '<div><b class="'+(d<=0?'c-r':'c-p')+'">'+d+'</b><span>Disponible</span></div></div></div>';
   }).join('');
   document.getElementById('inv-entregas').innerHTML=SOC.entregasDueno.length?SOC.entregasDueno.slice(0,15).map(function(x){
-    return '<div class="prow"><span class="l">'+x.fecha+'</span><span class="c-y">'+x.qty+' × '+PRODS[x.prod]+'</span></div>';
+    return '<div class="prow"><span class="l">'+x.fecha+(x.nota?' · '+x.nota:'')+'</span><span class="'+(x.qty<0?'c-r':'c-y')+'">'+x.qty+' × '+PRODS[x.prod]+'</span></div>';
   }).join(''):'<div style="color:var(--dim2);font-size:13px;">Aún no le entregaste producto a Joan.</div>';
   document.getElementById('inv-log').innerHTML=SOC.log.length?SOC.log.slice(0,30).map(function(l){
     return '<div class="log"><span>'+l.msg+'</span><i>'+l.time+'</i></div>';}).join(''):'<div style="color:var(--dim2);font-size:12px;">Sin movimientos.</div>';

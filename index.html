@@ -49,6 +49,28 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 .who-btn{width:100%;font-family:'Rajdhani';font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:14px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--blue),rgba(0,191,255,.7));color:#000;box-shadow:0 4px 24px rgba(0,191,255,.3);}
 .who-err{color:var(--red);font-size:13px;text-align:center;margin-top:10px;min-height:18px;}
 
+
+/* ===== TAMAÑO DE LETRA / ACCESIBILIDAD ===== */
+html[data-hc="1"]{--dim:rgba(238,242,255,.95);--dim2:rgba(238,242,255,.72);}
+html[data-hc="1"] body{font-weight:500;}
+.fs-btn{font-family:'Rajdhani';font-size:14px;font-weight:700;color:var(--white);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:3px 9px;cursor:pointer;line-height:1.2;}
+.fs-btn small{font-size:10px;}
+#who-fs{position:absolute;top:14px;right:14px;font-size:16px;padding:7px 13px;}
+#fs-menu{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.88);align-items:flex-end;justify-content:center;}
+#fs-menu.open{display:flex;}
+#fs-menu .fs-box{width:100%;max-width:480px;background:#0C0F16;border-radius:20px 20px 0 0;padding:22px 20px 26px;border-top:1px solid rgba(255,255,255,.1);max-height:92vh;overflow-y:auto;}
+#fs-menu .fs-t{font-family:'Bebas Neue';font-size:30px;letter-spacing:.04em;margin-bottom:4px;}
+#fs-menu .fs-s{font-size:14px;color:rgba(238,242,255,.7);margin-bottom:16px;}
+.fs-opt{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;margin-bottom:9px;padding:12px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#EEF2FF;cursor:pointer;font-family:'Exo 2';}
+.fs-opt.on{border-color:#00BFFF;background:rgba(0,191,255,.1);}
+.fs-opt b{font-weight:700;}
+.fs-opt small{display:block;font-size:12px;color:rgba(238,242,255,.6);font-weight:400;}
+.fs-opt .fs-chk{color:#00BFFF;font-size:22px;}
+.fs-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.12);margin:4px 0 14px;cursor:pointer;font-size:15px;}
+.fs-sw.on{border-color:#00BFFF;background:rgba(0,191,255,.1);}
+.fs-sw i{font-style:normal;font-weight:700;color:#00BFFF;font-size:15px;}
+.fs-done{width:100%;font-family:'Rajdhani';font-size:16px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:15px;border:none;border-radius:12px;cursor:pointer;background:linear-gradient(135deg,#00BFFF,#0090d0);color:#05121a;}
+
 /* TOPBAR */
 .topbar{background:rgba(5,7,12,.97);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.05);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
 .tlogo{font-family:'Bebas Neue';font-size:17px;letter-spacing:.1em;}
@@ -262,6 +284,7 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 .xl-sub{font-size:11px;color:var(--dim2);margin:3px 0 10px 2px;}
 .xl-add{width:100%;padding:11px;border-radius:9px;border:1px dashed rgba(0,191,255,.45);background:rgba(0,191,255,.05);color:var(--blue);font-family:'Rajdhani';font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;cursor:pointer;margin:2px 0 12px;}
 </style>
+<script>try{var _z=parseFloat(localStorage.getItem("ab_fs"))||1;if(_z>1)document.documentElement.style.zoom=_z;if(localStorage.getItem("ab_hc")==="1")document.documentElement.setAttribute("data-hc","1");}catch(e){}</script>
 <link rel="manifest" href="manifest-vendedor.json">
 <link rel="icon" href="vendedor-192.png">
 <link rel="apple-touch-icon" href="vendedor-192.png">
@@ -270,7 +293,15 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 <body>
 
 <!-- WHO SCREEN -->
+<div id="fs-menu" onclick="if(event.target===this)cerrarFs()"><div class="fs-box">
+  <div class="fs-t">Tamaño de letra</div>
+  <div class="fs-s">Elegí el que te quede más cómodo. Se guarda en este teléfono.</div>
+  <div id="fs-list"></div>
+  <div class="fs-sw" id="fs-hc" onclick="toggleHc()"><span>Letra más clara y fuerte<br><span style="font-size:12px;color:rgba(238,242,255,.6);">Más contraste, se lee mejor con sol</span></span><i id="fs-hc-i">NO</i></div>
+  <button class="fs-done" onclick="cerrarFs()">Listo</button>
+</div></div>
 <div id="who-screen">
+  <button class="fs-btn" id="who-fs" onclick="abrirFs()">A<small>A</small>+ Letra grande</button>
   <div class="who-box">
     <div class="who-logo">ABASHA <span>CR</span></div>
     <div class="who-sub">Abasha Pro · Plataforma de ventas</div>
@@ -314,6 +345,7 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
   <div class="tlogo">ABASHA <span>CR</span></div>
   <div class="topbar-right">
     <div class="sdot" id="sdot"></div>
+    <button class="fs-btn" onclick="abrirFs()" aria-label="Tamaño de letra">A<small>A</small>+</button>
     <span class="tuser" id="tuser">VENDEDOR</span>
     <button class="cambiar-btn" onclick="cambiarVendedor()">salir</button>
   </div>
@@ -623,6 +655,30 @@ function chkSesion(){
   if(!emp){populateWho();wsPaso('ws-who');return;}
   if(!sesionValida(emp))mostrarPass(emp);
 }
+
+
+/* ===== TAMAÑO DE LETRA ===== */
+const FS_OPTS=[[1,'Normal','Como viene de fábrica',15],[1.2,'Grande','Un poco más grande',18],[1.4,'Muy grande','Recomendado para leer fácil',21],[1.6,'Gigante','El más grande',24]];
+function getFs(){try{return parseFloat(localStorage.getItem('ab_fs'))||1;}catch(e){return 1;}}
+function aplicarFs(z){
+  document.documentElement.style.zoom=z>1?z:'';
+  try{localStorage.setItem('ab_fs',String(z));}catch(e){}
+  renderFs();
+}
+function toggleHc(){
+  const on=document.documentElement.getAttribute('data-hc')!=='1';
+  if(on)document.documentElement.setAttribute('data-hc','1');else document.documentElement.removeAttribute('data-hc');
+  try{localStorage.setItem('ab_hc',on?'1':'0');}catch(e){}
+  renderFs();
+}
+function renderFs(){
+  const z=getFs(),hc=document.documentElement.getAttribute('data-hc')==='1';
+  const l=document.getElementById('fs-list');if(!l)return;
+  l.innerHTML=FS_OPTS.map(function(o){return '<button class="fs-opt'+(Math.abs(z-o[0])<.01?' on':'')+'" onclick="aplicarFs('+o[0]+')"><span><b style="font-size:'+o[3]+'px;">'+o[1]+'</b><small>'+o[2]+'</small></span><span style="font-size:'+o[3]+'px;">Aa</span>'+(Math.abs(z-o[0])<.01?'<span class="fs-chk">✓</span>':'')+'</button>';}).join('');
+  document.getElementById('fs-hc').classList.toggle('on',hc);document.getElementById('fs-hc-i').textContent=hc?'SÍ':'NO';
+}
+function abrirFs(){renderFs();document.getElementById('fs-menu').classList.add('open');}
+function cerrarFs(){document.getElementById('fs-menu').classList.remove('open');}
 
 /* MY EMP */
 /* LIBRO DE UNIDADES POR VENDEDOR (igual en las 3 apps) */
