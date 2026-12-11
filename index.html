@@ -19,6 +19,22 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 ::-webkit-scrollbar{width:2px;}::-webkit-scrollbar-thumb{background:var(--blue);}
 
 /* WHO SCREEN */
+/* bienvenida */
+.ws-hi{font-size:34px;text-align:center;margin-bottom:6px;animation:wsWave 1.6s ease-in-out 2;transform-origin:70% 70%;}
+@keyframes wsWave{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(14deg)}80%{transform:rotate(-4deg)}}
+.ws-t{font-family:'Bebas Neue';font-size:30px;letter-spacing:.04em;text-align:center;line-height:1.05;margin-bottom:6px;}
+.ws-t span{color:var(--blue);}
+.ws-p{font-size:14px;color:var(--dim);text-align:center;line-height:1.5;margin-bottom:18px;}
+.ws-f{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px;}
+.ws-f:last-of-type{border-bottom:none;margin-bottom:16px;}
+.ws-f i{font-style:normal;font-size:19px;width:34px;height:34px;border-radius:10px;background:rgba(0,191,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ws-f small{display:block;color:var(--dim2);font-size:12px;}
+.ws-in{position:relative;}
+.ws-eye{position:absolute;right:10px;top:11px;background:transparent;border:none;color:var(--dim2);font-size:16px;cursor:pointer;}
+.ws-link{display:block;text-align:center;font-size:12px;color:var(--dim2);margin-top:12px;line-height:1.4;}
+.ws-back{background:transparent;border:none;color:var(--dim2);font-size:12px;cursor:pointer;margin-top:10px;width:100%;}
+.ws-pp{font-size:13px;color:var(--dim);line-height:1.5;margin-bottom:16px;}
+
 #who-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;padding:24px;
   background-image:radial-gradient(ellipse at 50% 0%,rgba(0,191,255,.08) 0%,transparent 70%);}
 .who-box{width:100%;max-width:340px;}
@@ -238,9 +254,16 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 .ti.info{border-color:rgba(0,191,255,.3);color:var(--blue);}
 .ti.error{border-color:rgba(232,25,44,.3);color:var(--red);}
 @keyframes tin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.xl-head,.xl-row{display:grid;grid-template-columns:1.5fr 1fr 54px 1.05fr 26px;gap:6px;align-items:center;}
+.xl-head{font-family:'Rajdhani';font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim2);margin-bottom:6px;}
+.xl-row select,.xl-row input{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,.12);border-radius:7px;color:var(--white);font-family:'Exo 2';font-size:12px;padding:8px 4px;outline:none;margin:0;}
+.xl-row input{text-align:center;font-size:15px;font-weight:600;}
+.xl-del{background:transparent;border:none;color:var(--red);font-size:16px;cursor:pointer;padding:0;}
+.xl-sub{font-size:11px;color:var(--dim2);margin:3px 0 10px 2px;}
+.xl-add{width:100%;padding:11px;border-radius:9px;border:1px dashed rgba(0,191,255,.45);background:rgba(0,191,255,.05);color:var(--blue);font-family:'Rajdhani';font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px;cursor:pointer;margin:2px 0 12px;}
 </style>
 <link rel="manifest" href="manifest-vendedor.json">
-<link rel="icon" type="image/png" href="vendedor-192.png">
+<link rel="icon" href="vendedor-192.png">
 <link rel="apple-touch-icon" href="vendedor-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -250,14 +273,38 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 <div id="who-screen">
   <div class="who-box">
     <div class="who-logo">ABASHA <span>CR</span></div>
-    <div class="who-sub">App del Vendedor</div>
-    <div class="who-card">
-      <label class="who-label">¿Quién eres?</label>
+    <div class="who-sub">Abasha Pro · Plataforma de ventas</div>
+
+    <div class="who-card" id="ws-welcome" style="display:none">
+      <div class="ws-hi">👋</div>
+      <div class="ws-t">¡Hola! Bienvenido a<br><span>Abasha Pro</span></div>
+      <div class="ws-p">La plataforma oficial de ventas de Abasha CR. Todo tu trabajo, en un solo lugar.</div>
+      <div class="ws-f"><i>⚡</i><div>Registrá ventas en segundos<small>Efectivo o SINPE, sueltos o combos</small></div></div>
+      <div class="ws-f"><i>📈</i><div>Tu progreso en vivo<small>Unidades, nivel y lo que vas ganando</small></div></div>
+      <div class="ws-f"><i>🎯</i><div>Metas y ahorro<small>Planificá lo que querés lograr</small></div></div>
+      <button class="who-btn" onclick="wsComenzar()">Comenzar →</button>
+    </div>
+
+    <div class="who-card" id="ws-who" style="display:none">
+      <label class="who-label">¿Quién sos?</label>
       <select id="who-sel" class="who-select">
         <option value="">Cargando vendedores...</option>
       </select>
-      <button class="who-btn" onclick="selectWho()">Entrar →</button>
+      <button class="who-btn" onclick="selectWho()">Continuar →</button>
       <div class="who-err" id="who-err"></div>
+    </div>
+
+    <div class="who-card" id="ws-pass" style="display:none">
+      <div class="ws-t" id="ws-ptit" style="font-size:26px;">Por favor, creá tu contraseña</div>
+      <div class="ws-pp" id="ws-psub"></div>
+      <label class="who-label">Contraseña</label>
+      <div class="ws-in"><input type="password" id="ws-p1" class="who-select" autocomplete="current-password" placeholder="••••••" onkeydown="if(event.key==='Enter')wsPass()"><button class="ws-eye" type="button" onclick="wsVer()">👁</button></div>
+      <div id="ws-p2wrap"><label class="who-label">Repetí la contraseña</label>
+      <input type="password" id="ws-p2" class="who-select" autocomplete="new-password" placeholder="••••••" onkeydown="if(event.key==='Enter')wsPass()"></div>
+      <button class="who-btn" id="ws-pbtn" onclick="wsPass()">Entrar →</button>
+      <div class="who-err" id="ws-perr"></div>
+      <div class="ws-link" id="ws-olvido"></div>
+      <button class="ws-back" onclick="populateWho();wsPaso('ws-who')">← No soy yo</button>
     </div>
   </div>
 </div>
@@ -268,13 +315,15 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
   <div class="topbar-right">
     <div class="sdot" id="sdot"></div>
     <span class="tuser" id="tuser">VENDEDOR</span>
-    <button class="cambiar-btn" onclick="cambiarVendedor()">cambiar</button>
+    <button class="cambiar-btn" onclick="cambiarVendedor()">salir</button>
   </div>
 </div>
 
 <!-- PÁGINA: INICIO / DASHBOARD -->
 <div id="p-inicio" class="page active">
   <div id="hero-box" class="hero"></div>
+  <div class="card" id="modo-box" style="display:none"></div>
+  <div class="card" id="hoy-box"></div>
   <div class="card" id="mano-box"></div>
   <div class="g2" id="stats-grid"></div>
   <div class="card">
@@ -293,6 +342,11 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
   <div style="font-family:'Bebas Neue';font-size:26px;letter-spacing:.05em;margin-bottom:2px;">Registrar <span style="color:var(--blue)">Venta</span></div>
   <div style="font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--dim2);margin-bottom:16px;">¿Cómo la vendiste?</div>
   
+  <div class="card" id="xl-card">
+    <div class="ct"><div class="dot gr"></div>Venta por líneas · agregá todas las que quieras</div>
+    <div id="xl-box"></div>
+  </div>
+  <div class="ct" style="margin:8px 0 10px;"><div class="dot b"></div>O venta rápida (una sola)</div>
   <div class="ct" style="margin-bottom:8px;"><div class="dot b"></div>¿Qué producto vendiste?</div>
   <div class="g2" style="margin-bottom:14px;" id="prod-sel"></div>
   <div class="g2" style="margin-bottom:16px;" id="precio-btns"></div>
@@ -348,7 +402,7 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
     <div class="ct"><div class="dot b"></div>Mis metas personales</div>
     <div id="fin-metas-list"></div>
     <div style="margin-top:10px;">
-      <button class="btn-ghost" onclick="openM('m-meta')">+ Nueva meta</button>
+      <button class="btn-ghost" onclick="abrirMeta()">+ Nueva meta</button>
     </div>
   </div>
 
@@ -380,15 +434,31 @@ body{background:var(--bg);color:var(--white);font-family:'Exo 2',sans-serif;min-
 <div class="modal-bg" id="m-meta">
   <div class="modal">
     <button class="modal-close" onclick="closeM('m-meta')">✕</button>
-    <div class="modal-title">Nueva <span style="color:var(--gold)">Meta</span></div>
+    <div class="modal-title" id="mt-titulo">Nueva <span style="color:var(--gold)">Meta</span></div>
     <div class="modal-sub">¿Qué querés lograr con tu plata?</div>
     <label class="flabel">¿Qué es?</label>
     <input class="finput" type="text" id="mt-name" placeholder="Ej: Comprar una moto">
     <label class="flabel">¿Cuánto cuesta? (₡)</label>
-    <input class="finput" type="number" id="mt-total" placeholder="500000">
-    <label class="flabel">¿Cuánto tenés ahorrado ya? (₡)</label>
-    <input class="finput" type="number" id="mt-ahorro" placeholder="0">
+    <input class="finput" type="number" inputmode="numeric" id="mt-total" placeholder="500000">
+    <label class="flabel">¿Para cuándo? (opcional)</label>
+    <input class="finput" type="date" id="mt-fecha">
+    <div id="mt-ahorro-wrap"><label class="flabel">¿Cuánto tenés ahorrado ya? (₡)</label>
+    <input class="finput" type="number" inputmode="numeric" id="mt-ahorro" placeholder="0"></div>
     <button class="btn-primary" style="width:100%;justify-content:center;" onclick="addMeta()">Guardar Meta</button>
+    <button class="btn-ghost" id="mt-del" style="width:100%;margin-top:8px;display:none;" onclick="borrarMeta()">Eliminar meta</button>
+  </div>
+</div>
+<div class="modal-bg" id="m-metamov">
+  <div class="modal">
+    <button class="modal-close" onclick="closeM('m-metamov')">✕</button>
+    <div class="modal-title" id="mm-titulo">Aportar</div>
+    <div class="modal-sub" id="mm-sub"></div>
+    <label class="flabel">Monto (₡)</label>
+    <input class="finput" type="number" inputmode="numeric" id="mm-monto" placeholder="0">
+    <label id="mm-emerg-wrap" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;cursor:pointer;"><input type="checkbox" id="mm-emerg" checked> Fue por una emergencia</label>
+    <label class="flabel">Nota (opcional)</label>
+    <input class="finput" type="text" id="mm-nota" placeholder="Ej: ahorro de la semana">
+    <button class="btn-primary" id="mm-btn" style="width:100%;justify-content:center;" onclick="guardarMov()">Aportar</button>
   </div>
 </div>
 
@@ -413,8 +483,9 @@ const FRASES={"inicio": ["Vende. Mejora. Sube de nivel.", "Cada venta te acerca 
 
 const PRECIOS=[
   {id:'suelto6',emoji:'💰',title:'Suelto',price:6000,units:1,margin:2500,color:'var(--blue)',sub:'1 producto a ₡6,000',marginLbl:'Cuenta 1 unidad'},
-  {id:'promo2', emoji:'🔥',title:'Combo x2',price:10000,units:2,margin:3000,color:'var(--orange)',sub:'2 productos a ₡10,000',marginLbl:'Cuenta 2 unidades'},
+  {id:'promo2', emoji:'🔥',title:'Combo x2',price:10000,units:2,margin:3000,color:'var(--orange)',sub:'2 iguales a ₡10,000',marginLbl:'Cuenta 2 unidades'},
   {id:'suelto5',emoji:'🤝',title:'Precio amigo',price:5000,units:1,margin:1500,color:'var(--purple)',sub:'1 producto a ₡5,000',marginLbl:'Cuenta 1 unidad'},
+  {id:'mix',emoji:'🎁',title:'Pulidor + Cera',price:10000,units:2,margin:3000,color:'var(--green)',sub:'1 pulidor + 1 cera a ₡10,000',marginLbl:'Cuenta 2 unidades',split:{gel:1,cera:1}},
 ];
 const DIAS_SEM=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const LOGROS_DEF=[
@@ -459,14 +530,34 @@ async function saveCloud(){
 /* WHO */
 function populateWho(){
   const sel=document.getElementById('who-sel');if(!sel)return;
-  const d=((S&&S.empleados)||[]).filter(function(e){return e.name!=='Osman';}).map(function(e){return {v:'d:'+e.id,n:e.name};});
-  const s=((SOC&&SOC.empleados)||[]).map(function(e){return {v:'s:'+e.id,n:e.name};});
+  const d=((S&&S.empleados)||[]).filter(function(e){return e.name!=='Osman'&&e.active!==false;}).map(function(e){return {v:'d:'+e.id,n:e.name};});
+  const s=((SOC&&SOC.empleados)||[]).filter(function(e){return e.active!==false;}).map(function(e){return {v:'s:'+e.id,n:e.name};});
   const all=d.concat(s);
   if(!all.length){sel.innerHTML='<option value="">No hay vendedores creados aún</option>';return;}
   sel.innerHTML='<option value="">Seleccioná tu nombre...</option>'+all.map(function(o){return '<option value="'+o.v+'">'+o.n+'</option>';}).join('');
   const saved=localStorage.getItem('ab_my_id');
   if(saved)sel.value=(TEAM()==='socio'?'s:':'d:')+saved;
 }
+
+/* ===== BIENVENIDA + CONTRASEÑA DEL VENDEDOR ===== */
+let NUBE_OK=true,WS_EMP=null;
+async function hashPwd(id,p){
+  const t=String(id)+':'+p+':abasha-pro';
+  try{if(window.crypto&&crypto.subtle&&window.TextEncoder){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}}catch(e){}
+  let h=5381,h2=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=((h<<5)+h+c)|0;h2=((h2<<5)+h2^c)|0;}
+  return 'h'+(h>>>0).toString(16)+(h2>>>0).toString(16);
+}
+function sesionValida(e){
+  if(!e)return false;
+  if(!NUBE_OK)return !!localStorage.getItem('ab_vpass');
+  return !!e.pwd&&localStorage.getItem('ab_vpass')===e.pwd;
+}
+function wsPaso(p){
+  ['ws-welcome','ws-who','ws-pass'].forEach(function(id){const d=document.getElementById(id);if(d)d.style.display=id===p?'block':'none';});
+  document.getElementById('who-screen').style.display='flex';
+  ['who-err','ws-perr'].forEach(function(id){const d=document.getElementById(id);if(d)d.textContent='';});
+}
+function wsComenzar(){try{localStorage.setItem('ab_welcomed','1');}catch(e){}populateWho();wsPaso('ws-who');}
 function selectWho(){
   const v=document.getElementById('who-sel').value;
   if(!v){document.getElementById('who-err').textContent='Seleccioná tu nombre.';return;}
@@ -474,11 +565,64 @@ function selectWho(){
   localStorage.setItem('ab_my_team',parts[0]==='s'?'socio':'dueno');
   localStorage.setItem('ab_my_id',parts[1]);myEmpId=parts[1];
   const emp=getMyEmp();
+  if(!emp){document.getElementById('who-err').textContent='No se encontró ese vendedor.';return;}
+  if(sesionValida(emp)){entrarApp();return;}
+  mostrarPass(emp);
+}
+function mostrarPass(emp){
+  WS_EMP=emp;const nueva=!emp.pwd;const j=esSocio()?'Christian':'Joan';
+  document.getElementById('ws-ptit').innerHTML=nueva?'Por favor, <span style="color:var(--blue)">creá tu contraseña</span>':'Ingresá tu <span style="color:var(--blue)">contraseña</span>';
+  document.getElementById('ws-psub').innerHTML=nueva?('Hola <b>'+emp.name+'</b> 👋 Esta contraseña protege tu cuenta y tus ventas. La vas a usar cada vez que entres desde un teléfono nuevo.'):('Hola de nuevo, <b>'+emp.name+'</b> 👋');
+  document.getElementById('ws-p2wrap').style.display=nueva?'block':'none';
+  document.getElementById('ws-pbtn').textContent=nueva?'Crear contraseña y entrar →':'Entrar →';
+  document.getElementById('ws-olvido').innerHTML=nueva?'Mínimo 4 caracteres. Que solo vos la sepas.':('¿Se te olvidó? Pedile a '+j+' que la restablezca desde su app.');
+  document.getElementById('ws-p1').value='';document.getElementById('ws-p2').value='';
+  wsPaso('ws-pass');
+  setTimeout(function(){const i=document.getElementById('ws-p1');if(i)i.focus();},80);
+}
+function wsVer(){const t=document.getElementById('ws-p1').type==='password'?'text':'password';document.getElementById('ws-p1').type=t;document.getElementById('ws-p2').type=t;}
+async function wsPass(){
+  const err=document.getElementById('ws-perr');err.textContent='';
+  const p1=document.getElementById('ws-p1').value,p2=document.getElementById('ws-p2').value;
+  const emp=WS_EMP;if(!emp)return;
+  if(!emp.pwd){
+    if(p1.length<4){err.textContent='La contraseña necesita al menos 4 caracteres.';return;}
+    if(p1!==p2){err.textContent='Las dos contraseñas no coinciden.';return;}
+    if(!(await syncTeam())){err.textContent='Necesitás internet para crear tu contraseña.';return;}
+    const me=getMyEmp();if(!me){err.textContent='No se encontró tu perfil.';return;}
+    if(me.pwd){err.textContent='Ya tenés contraseña. Ingresala.';mostrarPass(me);return;}
+    const h=await hashPwd(me.id,p1);
+    me.pwd=h;me.pwdISO=new Date().toISOString();
+    const D=teamData();if(!D.log)D.log=[];
+    D.log.unshift({msg:me.name+' creó su contraseña',c:'blue',time:new Date().toLocaleString('es-CR',{hour12:false})});
+    await saveCloud();
+    localStorage.setItem('ab_vpass',h);
+    entrarApp();toast('¡Contraseña creada! Bienvenido a Abasha Pro 🚀');
+  }else{
+    const h=await hashPwd(emp.id,p1);
+    if(h!==emp.pwd){err.textContent='Contraseña incorrecta.';return;}
+    localStorage.setItem('ab_vpass',h);
+    entrarApp();toast('¡Bienvenido, '+emp.name.split(' ')[0]+'! 💪');
+  }
+}
+function entrarApp(){
+  const emp=getMyEmp();
   document.getElementById('who-screen').style.display='none';
   document.getElementById('tuser').textContent=emp?emp.name.split(' ')[0].toUpperCase():'VEND';
-  renderAll();
+  renderAll();setTimeout(migrarMetas,300);
 }
-function cambiarVendedor(){document.getElementById('who-screen').style.display='flex';populateWho();}
+function cambiarVendedor(){
+  if(!confirm('¿Cerrar tu sesión en este teléfono?'))return;
+  localStorage.removeItem('ab_vpass');
+  populateWho();wsPaso('ws-who');
+}
+/* al abrir o cuando la nube cambia: si la contraseña ya no es válida, la pide */
+function chkSesion(){
+  if(document.getElementById('who-screen').style.display==='flex')return;
+  const emp=getMyEmp();
+  if(!emp){populateWho();wsPaso('ws-who');return;}
+  if(!sesionValida(emp))mostrarPass(emp);
+}
 
 /* MY EMP */
 /* LIBRO DE UNIDADES POR VENDEDOR (igual en las 3 apps) */
@@ -509,12 +653,12 @@ function efectivoPorLiquidar(e){
   return (e.efvoArrastre||0)+cobrado(e,'efectivo')-liq;
 }
 function debeA(e){
-  const D=SOC||{};
-  const arch=(D.semanas||[]).reduce(function(a,sem){const m=(sem.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?(m.efectivo!=null?m.efectivo:(m.vendido||0)):0);},0);
+  const D=SOC||{};let u=0,sp=0;
+  (D.semanas||[]).forEach(function(sem){const m=(sem.empleados||[]).find(function(x){return x.name===e.name;});if(m){u+=(m.deuda!=null?m.deuda:COSTO_CH*(m.vendido||0));sp+=m.sinpe||0;}});
   const pagado=(D.pagos||[]).filter(function(p){return p.de===e.name;}).reduce(function(a,p){return a+(p.monto||0);},0);
-  return COSTO_CH*(arch+unidadesPago(e,'efectivo'))-pagado;
+  return u+deudaSemV(e)-(sp+cobrado(e,'sinpe'))-pagado;
 }
-function miPlata(e){return esSocio()?gananciaDe(e):calcSal(e.vendidoSemana||0);}
+function miPlata(e){return porCom()?gananciaDe(e):calcSal(e.vendidoSemana||0);}
 function misVentas(){const e=getMyEmp();return e&&e.ventas?e.ventas:[];}
 function getVentasHoy(){const hoy=new Date().toLocaleDateString('es-CR');return misVentas().filter(function(v){return new Date(v.fechaISO).toLocaleDateString('es-CR')===hoy;});}
 function reglaSocio(e){
@@ -525,11 +669,11 @@ function reglaSocio(e){
     '<div class="prow"><span class="lbl">En 6 meses</span><span style="color:var(--green);font-weight:700;">'+fmt(a*24)+' ahorrados</span></div>';
 }
 
-function getEmps(){return(((teamData()||{}).empleados)||[]).filter(function(e){return e.name!=='Osman';}).map(normEmp);}
+function getEmps(){return(((teamData()||{}).empleados)||[]).filter(function(e){return e.name!=='Osman'&&e.active!==false;}).map(normEmp);}
 function getMyEmp(){
   const id=myEmpId||localStorage.getItem('ab_my_id');
   if(!id)return getEmps()[0]||null;
-  return getEmps().find(e=>String(e.id)===String(id))||getEmps()[0]||null;
+  return getEmps().find(e=>String(e.id)===String(id))||null;
 }
 function getTotalHist(){
   const e=getMyEmp();if(!e)return 0;
@@ -608,8 +752,8 @@ function renderInicio(){
       </div>
     </div>
     <div class="frase" id="frase-txt">${getFrase(v,record)}</div>
-    <div class="hero-sal-lbl">${esSocio()?'ganado esta semana':'salario proyectado esta semana'}</div>
-    <div class="hero-sal" style="color:${niv.color}">${fmt(sal)}<span class="proyectado">${esSocio()?'':'proyectado'}</span></div>
+    <div class="hero-sal-lbl">${porCom()?'ganado esta semana':'salario proyectado esta semana'}</div>
+    <div class="hero-sal" style="color:${niv.color}">${fmt(sal)}<span class="proyectado">${porCom()?'':'proyectado'}</span></div>
     <div style="height:14px;"></div>
     <div class="week-prog">
       <div class="week-header">
@@ -619,7 +763,7 @@ function renderInicio(){
       <div class="prog-track">
         <div class="prog-fill" style="width:${Math.min(100,Math.round(v/180*100))}%;background:linear-gradient(90deg,${niv.color},${sig?sig.color:niv.color})"></div>
       </div>
-      <div class="prog-markers" style="position:relative;height:16px;"><span class="prog-marker" style="position:absolute;left:0;">0</span><span class="prog-marker" style="position:absolute;left:33.3%;transform:translateX(-50%);color:var(--gold)">60 🎯${esSocio()?'':' ₡100k'}</span><span class="prog-marker" style="position:absolute;right:0;color:var(--green)">180 💎${esSocio()?'':' ₡250k'}</span></div>
+      <div class="prog-markers" style="position:relative;height:16px;"><span class="prog-marker" style="position:absolute;left:0;">0</span><span class="prog-marker" style="position:absolute;left:33.3%;transform:translateX(-50%);color:var(--gold)">60 🎯${porCom()?'':' ₡100k'}</span><span class="prog-marker" style="position:absolute;right:0;color:var(--green)">180 💎${porCom()?'':' ₡250k'}</span></div>
     </div>
     ${sig?`<div style="margin-top:10px;font-size:12px;color:var(--dim2);">Próxima meta: <strong style="color:${sig.color}">${sig.emoji} ${sig.nombre}</strong> — faltan <strong style="color:${niv.color}">${faltaSig} unidades</strong></div>`:''}
   `;
@@ -629,7 +773,7 @@ function renderInicio(){
   if(sg)sg.innerHTML=`
     <div class="sc blue"><div class="sc-lbl">Vendido hoy</div><div class="sc-val blue">${unidadesHoy}</div><div class="sc-sub">${unidadesHoy>=10?'✅ Meta diaria cumplida':'Mínimo: 10 unidades'}</div></div>
     <div class="sc green"><div class="sc-lbl">Esta semana</div><div class="sc-val green">${v}</div><div class="sc-sub">de 180 meta máxima</div></div>
-    <div class="sc gold"><div class="sc-lbl">Falta para tu meta</div><div class="sc-val gold">${sig?faltaSig:0}</div><div class="sc-sub">${sig?(esSocio()?'unidades para '+sig.nombre:'unidades para '+fmt(sig.pago)):'¡Meta máxima lograda!'}</div></div>
+    <div class="sc gold"><div class="sc-lbl">Falta para tu meta</div><div class="sc-val gold">${sig?faltaSig:0}</div><div class="sc-sub">${sig?(porCom()?'unidades para '+sig.nombre:'unidades para '+fmt(sig.pago)):'¡Meta máxima lograda!'}</div></div>
     <div class="sc purple"><div class="sc-lbl">Récord personal</div><div class="sc-val purple">${record||'—'}</div><div class="sc-sub">mejor semana</div></div>
   `;
 
@@ -673,12 +817,35 @@ function renderRankMini(){
         <div class="ri-name" style="${isMe?'color:var(--blue);font-weight:700;':''}">${e.name}${isMe?' (vos)':''}</div>
         <div class="ri-bar"><div class="ri-bar-fill" style="width:${p}%;background:${i===0?'var(--gold)':'var(--blue)'}"></div></div>
       </div>
-      <div><div class="ri-val" style="color:${i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0}</div><div class="ri-sal">${(esSocio()?'':fmt(calcSal(e.vendidoSemana||0)))}</div></div>
+      <div><div class="ri-val" style="color:${i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0}</div><div class="ri-sal">${(porCom()?'':fmt(calcSal(e.vendidoSemana||0)))}</div></div>
     </div>`;
   }).join('');
 }
 
 /* RENDER VENDER */
+function resumenVentas(list){
+  const ef=list.filter(function(v){return pagoDe(v)==='efectivo';}).reduce(function(a,v){return a+(v.price||0);},0);
+  const sp=list.filter(function(v){return pagoDe(v)==='sinpe';}).reduce(function(a,v){return a+(v.price||0);},0);
+  const u=list.reduce(function(a,v){return a+(v.units||0);},0);
+  return {u:u,ef:ef,sp:sp,tot:ef+sp,gan:ef+sp-COSTO_CH*u,nsp:list.filter(function(v){return pagoDe(v)==='sinpe';}).length};
+}
+function renderHoyVend(){
+  const el=document.getElementById('hoy-box');if(!el)return;
+  const e=getMyEmp();if(!e){el.innerHTML='';return;}
+  const H=resumenVentas(getVentasHoy()),G=resumenVentas(e.ventas||[]),pct=Math.min(100,Math.round(H.u/10*100));
+  let h='<div class="ct"><div class="dot gr"></div>Hoy · en vivo</div>'+
+    '<div class="prow"><span class="lbl">Vendido hoy</span><span style="color:var(--green);font-weight:700;">'+H.u+' uds'+(H.u>=10?' ✅':' (mínimo 10)')+'</span></div>'+
+    '<div class="prog-track" style="margin:6px 0 8px;"><div class="prog-fill" style="width:'+pct+'%"></div></div>'+
+    '<div class="prow"><span class="lbl">Cobrado hoy</span><span>'+fmt(H.tot)+'</span></div>'+
+    '<div class="prow"><span class="lbl">💵 Efectivo / 📲 SINPE</span><span>'+fmt(H.ef)+' / '+fmt(H.sp)+' ('+H.nsp+')</span></div>';
+  if(porCom())h+='<div class="prow"><span class="lbl">Ganado hoy</span><span style="color:var(--green);font-weight:700;">'+fmt(H.gan)+'</span></div>';
+  h+='<div class="sep"></div><div class="ct" style="margin-bottom:8px;"><div class="dot b"></div>General · esta semana</div>'+
+    '<div class="prow"><span class="lbl">Vendido en la semana</span><span style="color:var(--green)">'+(e.vendidoSemana||0)+' uds</span></div>'+
+    '<div class="prow"><span class="lbl">Cobrado en la semana</span><span>'+fmt(G.tot)+'</span></div>'+
+    '<div class="prow"><span class="lbl">💵 Efectivo / 📲 SINPE</span><span>'+fmt(G.ef)+' / '+fmt(G.sp)+'</span></div>';
+  if(porCom())h+='<div class="prow"><span class="lbl">Ganado en la semana</span><span style="color:var(--green)">'+fmt(G.gan)+'</span></div>';
+  el.innerHTML=h;
+}
 function renderMano(){
   const el=document.getElementById('mano-box');if(!el)return;
   const e=getMyEmp();if(!e){el.innerHTML='';return;}
@@ -691,10 +858,10 @@ function renderMano(){
     '<div class="prow"><span class="lbl">Devuelto a '+jefe()+'</span><span>'+e.devuelto+'</span></div>';
   if(ult)h+='<div class="prow"><span class="lbl">Última entrega de '+jefe()+'</span><span>'+ult.qty+' '+(ult.prod==='gel'?'Gel':'Cera')+' · '+new Date(ult.fechaISO).toLocaleDateString('es-CR')+'</span></div>';
   h+='<div class="sep"></div>';
-  if(esSocio()){h+='<div class="prow"><span class="lbl">Ganado esta semana</span><span style="color:var(--green)">'+fmt(gananciaDe(e))+'</span></div>'+
-    '<div class="prow"><span class="lbl">Efectivo por liquidar a Christian</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.max(0,debeA(e)))+'</span></div>';}
+  if(esSocio()){h+='<div class="prow"><span class="lbl">'+(porCom()?'Ganado esta semana':'Salario por meta (proyectado)')+'</span><span style="color:var(--green)">'+fmt(miPlata(e))+'</span></div>'+
+    (function(){const s=debeA(e);return '<div class="prow"><span class="lbl">'+(s>=0?'Efectivo que le das a Christian':'Christian te debe')+'</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.abs(s))+'</span></div>';})();}
   else{h+='<div class="prow"><span class="lbl">Efectivo por liquidar a Joan</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.max(0,efectivoPorLiquidar(e)))+'</span></div>';}
-  h+='<div class="prow"><span class="lbl">Cobrado por SINPE (no se liquida)</span><span style="color:var(--blue)">'+fmt(cobrado(e,'sinpe'))+'</span></div>';
+  h+='<div class="prow"><span class="lbl">'+(esSocio()?'Cobrado por SINPE (lo recibe Christian, se descuenta)':'Cobrado por SINPE (no se entrega)')+'</span><span style="color:var(--blue)">'+fmt(cobrado(e,'sinpe'))+'</span></div>';
   el.innerHTML=h;
 }
 
@@ -704,11 +871,16 @@ function renderProdSel(){
   const g=enMano(e,'gel'),ce=enMano(e,'cera');
   if(!selProd||enMano(e,selProd)<=0)selProd=g>0?'gel':(ce>0?'cera':(selProd||'gel'));
   el.innerHTML=['gel','cera'].map(function(p){const m=enMano(e,p);
-    return '<div class="precio-btn'+(selProd===p?' selected':'')+'" onclick="selProdFn(\''+p+'\')"><div class="pb-title">'+(p==='gel'?'Gel':'Cera')+'</div><div class="pb-price" style="color:'+(m>0?'var(--green)':'var(--red)')+'">'+m+'</div><div class="pb-sub">en mano</div></div>';}).join('')+
+    return '<div class="precio-btn'+(selProd===p?' selected':'')+'" onclick="selProdFn(\''+p+'\')"><div class="pb-title">'+(p==='gel'?'Pulidor (Gel)':'Cera')+'</div><div class="pb-price" style="color:'+(m>0?'var(--green)':'var(--red)')+'">'+m+'</div><div class="pb-sub">en mano</div></div>';}).join('')+
     ((g+ce)<=0?'<div class="alert warn" style="grid-column:1/-1;margin:0;">No tenés producto en mano. Pedile la entrega a '+jefe()+'.</div>':'');
 }
 function selProdFn(p){selProd=p;qty=1;renderVender();}
-function maxQty(){const p=PRECIOS.find(function(x){return x.id===selPrecio;});const e=getMyEmp();if(!p||!e)return 1;return Math.max(1,Math.floor(enMano(e,selProd)/p.units));}
+function tituloVenta(p){return p.id==='promo2'?('2 '+(selProd==='cera'?'Ceras':'Pulidores')):p.title;}
+function maxQty(){
+  const p=PRECIOS.find(function(x){return x.id===selPrecio;});const e=getMyEmp();if(!p||!e)return 1;
+  if(p.split){return Math.max(1,Math.min.apply(null,Object.keys(p.split).map(function(k){return Math.floor(enMano(e,k)/p.split[k]);})));}
+  return Math.max(1,Math.floor(enMano(e,selProd)/p.units));
+}
 
 function renderPagoSel(){
   const el=document.getElementById('pago-sel');if(!el)return;
@@ -716,16 +888,97 @@ function renderPagoSel(){
     return '<div class="precio-btn'+(selPago===o[0]?' selected':'')+'" onclick="selPagoFn(\''+o[0]+'\')"><div class="pb-emoji">'+o[1]+'</div><div class="pb-title">'+o[2]+'</div><div class="pb-sub">'+o[3]+'</div></div>';}).join('');
 }
 function selPagoFn(m){selPago=m;renderVender();}
+/* VENTA POR LÍNEAS (tipo Excel) */
+const LINEA0=function(){return {tipo:'suelto6',prod:'gel',qty:1,pago:'efectivo'};};
+let LINEAS=[LINEA0()];
+const TIPO_LBL={suelto6:'Suelto ₡6,000',suelto5:'Amigo ₡5,000',promo2:'Combo 2 ₡10,000',mix:'Pulidor+Cera ₡10,000'};
+function lineaInfo(l){
+  const p=PRECIOS.find(function(x){return x.id===l.tipo;})||PRECIOS[0];
+  const q=Math.max(0,parseInt(l.qty)||0),split={gel:0,cera:0};
+  if(p.split){split.gel=p.split.gel*q;split.cera=p.split.cera*q;}else{split[l.prod]=p.units*q;}
+  return {p:p,q:q,split:split,units:p.units*q,price:p.price*q};
+}
+function subLinea(l){const i=lineaInfo(l);
+  return '= '+(l.tipo==='mix'?(i.q+' Pulidor + '+i.q+' Cera'):(i.units+' '+(l.prod==='cera'?'Cera':'Pulidor')))+' · '+fmt(i.price)+(l.pago==='sinpe'?' · 📲 SINPE':' · 💵');
+}
+function renderLineas(){
+  const el=document.getElementById('xl-box');if(!el)return;
+  const opt=function(v,cur,lbl){return '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+lbl+'</option>';};
+  let h='<div class="xl-head"><span>Tipo</span><span>Producto</span><span>Cant.</span><span>Pago</span><span></span></div>';
+  LINEAS.forEach(function(l,i){
+    h+='<div class="xl-row">'+
+      '<select onchange="setLinea('+i+',\'tipo\',this.value)">'+PRECIOS.map(function(p){return opt(p.id,l.tipo,TIPO_LBL[p.id]||p.title);}).join('')+'</select>'+
+      (l.tipo==='mix'?'<select disabled><option>1 + 1</option></select>':'<select onchange="setLinea('+i+',\'prod\',this.value)">'+opt('gel',l.prod,'Pulidor')+opt('cera',l.prod,'Cera')+'</select>')+
+      '<input type="number" inputmode="numeric" min="1" value="'+l.qty+'" oninput="LINEAS['+i+'].qty=this.value;updLineas()">'+
+      '<select onchange="setLinea('+i+',\'pago\',this.value)">'+opt('efectivo',l.pago,'💵 Efectivo')+opt('sinpe',l.pago,'📲 SINPE')+'</select>'+
+      '<button class="xl-del" onclick="delLinea('+i+')" aria-label="Quitar línea">✕</button></div>'+
+      '<div class="xl-sub" id="xl-sub-'+i+'">'+subLinea(l)+'</div>';
+  });
+  h+='<button class="xl-add" onclick="addLinea()">+ Agregar línea</button><div id="xl-tot"></div>'+
+     '<button class="confirm-btn" onclick="guardarLineas()">Guardar venta</button>';
+  el.innerHTML=h;updLineas();
+}
+function updLineas(){
+  LINEAS.forEach(function(l,i){const s=document.getElementById('xl-sub-'+i);if(s)s.textContent=subLinea(l);});
+  const el=document.getElementById('xl-tot');if(!el)return;
+  const t={gel:0,cera:0,u:0,ef:0,sp:0,n:0};
+  LINEAS.forEach(function(l){const i=lineaInfo(l);t.gel+=i.split.gel;t.cera+=i.split.cera;t.u+=i.units;if(l.pago==='sinpe'){t.sp+=i.price;if(i.q)t.n++;}else t.ef+=i.price;});
+  const e=getMyEmp(),mg=e?enMano(e,'gel'):0,mc=e?enMano(e,'cera'):0;
+  el.innerHTML='<div class="venta-preview"><div class="venta-preview-title">Total de esta venta</div>'+
+    '<div class="prow"><span class="lbl">Unidades</span><span style="color:var(--green);font-weight:700;">'+t.u+'</span></div>'+
+    '<div class="prow"><span class="lbl">💵 Efectivo</span><span>'+fmt(t.ef)+'</span></div>'+
+    '<div class="prow"><span class="lbl">📲 SINPE ('+t.n+')</span><span>'+fmt(t.sp)+'</span></div>'+
+    '<div class="prow"><span class="lbl">Total cobrado</span><span style="font-weight:700;">'+fmt(t.ef+t.sp)+'</span></div>'+
+    '<div class="prow"><span class="lbl">Pulidor: usás / tenés</span><span style="color:'+(t.gel>mg?'var(--red)':'var(--white)')+'">'+t.gel+' / '+mg+'</span></div>'+
+    '<div class="prow"><span class="lbl">Cera: usás / tenés</span><span style="color:'+(t.cera>mc?'var(--red)':'var(--white)')+'">'+t.cera+' / '+mc+'</span></div></div>';
+}
+function setLinea(i,k,v){LINEAS[i][k]=v;renderLineas();}
+function addLinea(){const u=LINEAS[LINEAS.length-1]||LINEA0();LINEAS.push({tipo:u.tipo,prod:u.prod,qty:1,pago:u.pago});renderLineas();}
+function delLinea(i){LINEAS.splice(i,1);if(!LINEAS.length)LINEAS.push(LINEA0());renderLineas();}
+function celebrar(prevSem,e){
+  const prevNiv=getNivel(prevSem),newNiv=getNivel(e.vendidoSemana),nueva=e.vendidoSemana;
+  if(newNiv.nombre!==prevNiv.nombre)setTimeout(function(){showCel(newNiv.emoji,'¡META ALCANZADA!','Llegaste a '+newNiv.nombre+' '+newNiv.emoji+'. Seguí por la siguiente.');},400);
+  else if(nueva>=180&&prevSem<180)setTimeout(function(){showCel('💎','¡DIAMOND!','180 unidades en la semana. Sos lo mejor del equipo.');},400);
+  else if(nueva===e.recordSemana&&prevSem<nueva)setTimeout(function(){showCel('👑','¡NUEVO RÉCORD!','Superaste tu mejor semana anterior. Imparable.');},400);
+}
+async function guardarLineas(){
+  const val=LINEAS.filter(function(l){return lineaInfo(l).q>0;});
+  if(!val.length){toast('Poné la cantidad en al menos una línea','error');return;}
+  if(!(await syncTeam())){toast('Sin conexión. No se guardó, intentá de nuevo.','error');return;}
+  const e=getMyEmp();if(!e){toast('No se encontró tu perfil. Avisale al admin.','error');return;}
+  const t={gel:0,cera:0};val.forEach(function(l){const i=lineaInfo(l);t.gel+=i.split.gel;t.cera+=i.split.cera;});
+  const k=['gel','cera'].find(function(p){return t[p]>enMano(e,p);});
+  if(k){toast('Esta venta usa '+t[k]+' '+(k==='gel'?'Pulidor':'Cera')+' y tenés '+enMano(e,k)+' en mano. Pedile la entrega a '+jefe()+'.','error');return;}
+  const prevSem=e.vendidoSemana||0,iso=new Date().toISOString();let tot=0;
+  if(!e.ventas)e.ventas=[];
+  val.forEach(function(l){const i=lineaInfo(l);
+    e.ven.gel+=i.split.gel;e.ven.cera+=i.split.cera;tot+=i.units;
+    e.ventas.unshift({fechaISO:iso,prod:i.p.split?'mix':l.prod,id:i.p.id,tipo:(l.tipo==='promo2'?('2 '+(l.prod==='cera'?'Ceras':'Pulidores')):i.p.title),units:i.units,qty:i.q,price:i.price,pago:l.pago==='sinpe'?'sinpe':'efectivo'});
+  });
+  if(e.ventas.length>300)e.ventas.length=300;
+  normEmp(e);
+  if(!e.histDiario)e.histDiario=[];
+  e.histDiario.unshift({fecha:new Date().toLocaleString('es-CR',{hour12:false}),tipo:'liquidacion',vendido:tot,devuelto:0});
+  if(e.vendidoSemana>(e.recordSemana||0))e.recordSemana=e.vendidoSemana;
+  const D=teamData();if(!D.log)D.log=[];
+  D.log.unshift({msg:e.name+' vendió '+tot+' uds en '+val.length+' línea(s)',c:'blue',time:new Date().toLocaleString('es-CR',{hour12:false})});
+  LINEAS=[LINEA0()];
+  renderAll();toast('¡+'+tot+' unidades registradas! 🔥','success');
+  await saveCloud();
+  celebrar(prevSem,e);
+}
+
 function renderVender(){
+  renderLineas();
   renderProdSel();renderPagoSel();
   const pb=document.getElementById('precio-btns');
   if(pb)pb.innerHTML=PRECIOS.map(p=>`
-    <div class="precio-btn${selPrecio===p.id?' selected':''}" style="${p.id==='suelto5'?'grid-column:1/-1;':''}" onclick="selPrecioFn('${p.id}')">
+    <div class="precio-btn${selPrecio===p.id?' selected':''}" onclick="selPrecioFn('${p.id}')">
       <div class="pb-emoji">${p.emoji}</div>
-      <div class="pb-title">${p.title}</div>
+      <div class="pb-title">${tituloVenta(p)}</div>
       <div class="pb-price" style="color:${p.color}">${fmt(p.price)}</div>
-      <div class="pb-sub">${p.sub}</div>
-      <div class="pb-margin" style="color:${p.color}">${esSocio()?('Tu ganancia '+fmt(p.price-COSTO_CH*p.units)):p.marginLbl}</div>
+      <div class="pb-sub">${p.id==='promo2'?('2 '+(selProd==='cera'?'Ceras':'Pulidores')+' a ₡10,000'):p.sub}</div>
+      <div class="pb-margin" style="color:${p.color}">${porCom()?('Tu ganancia '+fmt(p.price-COSTO_CH*p.units)):p.marginLbl}</div>
     </div>
   `).join('');
   document.getElementById('qty-display').textContent=qty;
@@ -746,7 +999,7 @@ function updateVentaPreview(){
   const el=document.getElementById('venta-preview');if(!el)return;
   const p=PRECIOS.find(x=>x.id===selPrecio);
   if(!p){el.innerHTML='';return;}
-  const totalUnits=p.units*qty;const totalPrice=p.price*qty;const eP=getMyEmp();const quedan=(eP?enMano(eP,selProd):0)-totalUnits;
+  const totalUnits=p.units*qty;const totalPrice=p.price*qty;const eP=getMyEmp();const quedan=p.split?Math.min.apply(null,Object.keys(p.split).map(function(k){return (eP?enMano(eP,k):0)-p.split[k]*qty;})):((eP?enMano(eP,selProd):0)-totalUnits);
   el.innerHTML=`<div class="venta-preview">
     <div class="venta-preview-title">Resumen de esta venta</div>
     <div class="prow"><span class="lbl">Precio cobrado</span><span>${fmt(totalPrice)}</span></div>
@@ -762,7 +1015,7 @@ function renderVentasHoy(){
   const vh=getVentasHoy();
   if(!vh.length){el.innerHTML='<div style="color:var(--dim2);font-size:13px;">Aún no registraste ninguna venta hoy.</div>';return;}
   const totalU=vh.reduce((a,v)=>a+v.units,0);
-  el.innerHTML=vh.map(v=>`<div class="prow"><span class="lbl">${v.tipo} × ${v.qty} · ${v.prod==='cera'?'Cera':'Gel'} · ${v.pago==='sinpe'?'📲':'💵'}</span><span style="color:var(--green)">+${v.units} uds${esSocio()?' · '+fmt(v.price-COSTO_CH*v.units):''}</span></div>`).join('')+
+  el.innerHTML=vh.map(v=>`<div class="prow"><span class="lbl">${v.tipo} × ${v.qty} · ${v.prod==='mix'?'Pulidor + Cera':(v.prod==='cera'?'Cera':'Pulidor')} · ${v.pago==='sinpe'?'📲':'💵'}</span><span style="color:var(--green)">+${v.units} uds${porCom()?' · '+fmt(v.price-COSTO_CH*v.units):''}</span></div>`).join('')+
     `<div class="sep"></div><div class="prow"><span class="lbl" style="font-weight:700;">Total hoy</span><span><strong>${totalU} unidades</strong></span></div>`;
 }
 
@@ -775,10 +1028,12 @@ async function confirmarVenta(){
 
   const totalUnits=p.units*qty;
   const prevSem=e.vendidoSemana||0;
-  if(totalUnits>enMano(e,selProd)){toast('Solo tenés '+enMano(e,selProd)+' '+(selProd==='gel'?'Gel':'Cera')+' en mano. Pedile la entrega a '+jefe()+'.','error');return;}
-  e.ven[selProd]=(e.ven[selProd]||0)+totalUnits;
+  const split=p.split||(function(){const o={};o[selProd]=p.units;return o;})();
+  const faltan=Object.keys(split).filter(function(k){return split[k]*qty>enMano(e,k);});
+  if(faltan.length){const k=faltan[0];toast('Solo tenés '+enMano(e,k)+' '+(k==='gel'?'Pulidor':'Cera')+' en mano. Pedile la entrega a '+jefe()+'.','error');return;}
+  Object.keys(split).forEach(function(k){e.ven[k]=(e.ven[k]||0)+split[k]*qty;});
   if(!e.ventas)e.ventas=[];
-  e.ventas.unshift({fechaISO:new Date().toISOString(),prod:selProd,id:p.id,tipo:p.title,units:totalUnits,qty:qty,price:p.price*qty,pago:selPago});
+  e.ventas.unshift({fechaISO:new Date().toISOString(),prod:p.split?'mix':selProd,id:p.id,tipo:tituloVenta(p),units:totalUnits,qty:qty,price:p.price*qty,pago:selPago});
   if(e.ventas.length>300)e.ventas.length=300;
   normEmp(e);
   if(!e.histDiario)e.histDiario=[];
@@ -818,12 +1073,12 @@ function renderProgreso(){
         <div class="nivel-name" style="color:${n.color}">${n.nombre}</div>
         <div class="nivel-range">${n.min} unidades en la semana (te faltan ${Math.max(0,n.min-v)})</div>
       </div>
-      <div class="nivel-pago" style="color:${n.color}">${esSocio()?'':fmt(n.pago)}</div>
+      <div class="nivel-pago" style="color:${n.color}">${porCom()?'':fmt(n.pago)}</div>
       <div class="nivel-check">${done?'✅':current?'👉':'🔒'}</div>
     </div>`;
   }).join('')+'</div>';
 
-  const vh=getVentasHoy();const combosHoy=vh.filter(x=>x.id==='promo2').reduce((a,x)=>a+x.qty,0);
+  const vh=getVentasHoy();const combosHoy=vh.filter(x=>(x.id==='promo2'||x.id==='mix')).reduce((a,x)=>a+x.qty,0);
   const record=e?e.recordSemana||0:0;
   const lg=document.getElementById('logros-grid');
   if(lg)lg.innerHTML=LOGROS_DEF.map(l=>{
@@ -834,7 +1089,7 @@ function renderProgreso(){
     else if(l.tipo==='combos')val=combosHoy;
     else if(l.tipo==='total_hist')val=total;
     else if(l.tipo==='record')val=record>0&&v>=record?1:0;
-    else if(l.tipo==='metas')val=(LOCAL.metas||[]).length;
+    else if(l.tipo==='metas')val=vMetas(getMyEmp()).length;
     const done=val>=l.req;
     return `<div class="logro${done?' done':' locked'}" style="border-color:${done?'rgba(200,168,75,.25)':'rgba(255,255,255,.05)'}">
       <div class="logro-icon">${l.icon}</div>
@@ -850,7 +1105,7 @@ function renderMetas(){
   const e=getMyEmp();const v=e?e.vendidoSemana||0:0;const sal=e?miPlata(e):0;
   const fh=document.getElementById('fin-hero');
   if(fh)fh.innerHTML=`
-    <div style="font-family:'Rajdhani';font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim2);margin-bottom:4px;">${esSocio()?'Ganado esta semana':'Salario proyectado esta semana'}</div>
+    <div style="font-family:'Rajdhani';font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim2);margin-bottom:4px;">${porCom()?'Ganado esta semana':'Salario proyectado esta semana'}</div>
     <div class="fin-sal">${fmt(sal)}</div>
     <div class="fin-lbl">basado en ${v} unidades vendidas</div>
     <div class="fin-3">
@@ -860,12 +1115,12 @@ function renderMetas(){
     </div>
   `;
   const ft=document.getElementById('fin-tabla');
-  if(ft)ft.innerHTML=esSocio()?PRECIOS.map(function(p){return '<div class="prow"><span class="lbl">'+p.emoji+' '+p.title+' · '+fmt(p.price)+'</span><span style="color:var(--green);font-weight:700;">ganás '+fmt(p.price-COSTO_CH*p.units)+'</span></div>';}).join(''):[{u:60,label:'🎯 Meta 60',pago:100000},{u:180,label:'💎 Diamond 180',pago:250000}].map(n=>{
+  if(ft)ft.innerHTML=porCom()?PRECIOS.map(function(p){return '<div class="prow"><span class="lbl">'+p.emoji+' '+p.title+' · '+fmt(p.price)+'</span><span style="color:var(--green);font-weight:700;">ganás '+fmt(p.price-COSTO_CH*p.units)+'</span></div>';}).join(''):[{u:60,label:'🎯 Meta 60',pago:100000},{u:180,label:'💎 Diamond 180',pago:250000}].map(n=>{
     const done=v>=n.u;
     return `<div class="prow"><span class="lbl">${n.label} · ${n.u} unidades</span><span style="color:var(--gold);font-weight:700;">${fmt(n.pago)}${done?' ✅':''}</span></div>`;
   }).join('');
   const fr=document.getElementById('fin-regla');
-  if(fr)fr.innerHTML=esSocio()?reglaSocio(e):`
+  if(fr)fr.innerHTML=porCom()?reglaSocio(e):`
     <div class="prow"><span class="lbl">Ganás ₡100,000/semana</span><span style="color:var(--green)">Ahorrás ₡20,000/sem</span></div>
     <div class="prow"><span class="lbl">En 1 mes</span><span style="color:var(--green)">₡80,000 ahorrados</span></div>
     <div class="prow"><span class="lbl">Si llegás a Diamond (₡250k)</span><span style="color:var(--gold)">Ahorrás ₡50,000/sem</span></div>
@@ -873,19 +1128,7 @@ function renderMetas(){
     <div class="prow"><span class="lbl">Diamond por 6 meses</span><span style="color:var(--gold);font-weight:700;">₡1,200,000 ahorrados</span></div>
   `;
   const fm=document.getElementById('fin-metas-list');
-  if(fm){
-    const metas=LOCAL.metas||[];
-    if(!metas.length){fm.innerHTML='<div style="color:var(--dim2);font-size:13px;padding:4px 0;">Agregá tu primera meta. ¿Qué querés comprar o lograr?</div>';}
-    else fm.innerHTML=metas.map((m,i)=>{
-      const p=Math.min(100,Math.round((m.ahorro/m.total)*100));
-      const falta=Math.max(0,m.total-m.ahorro);const ah=esSocio()?gananciaDe(e)*.2:calcSal(60)*.2;const sems=ah>1?Math.ceil(falta/ah):'?';
-      return `<div class="meta-fin">
-        <div class="meta-fin-top"><span>🎯 ${m.name}</span><span class="meta-fin-pct">${p}%</span></div>
-        <div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;"><div style="height:100%;width:${p}%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:3px;"></div></div>
-        <div class="meta-fin-sub">${fmt(m.ahorro)} / ${fmt(m.total)} · ~${sems} semanas ahorrando el 20%</div>
-      </div>`;
-    }).join('');
-  }
+  if(fm)fm.innerHTML=htmlMetas(e);
 }
 
 /* RENDER RANKING */
@@ -908,25 +1151,154 @@ function renderRanking(){
           <div style="font-size:10px;color:${niv.color};margin-bottom:3px;">${niv.emoji} ${niv.nombre}</div>
           <div class="ri-bar"><div class="ri-bar-fill" style="width:${p}%;background:${niv.color}"></div></div>
         </div>
-        <div><div class="ri-val" style="color:${isMe?'var(--blue)':i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0} uds</div><div class="ri-sal">${(esSocio()?'':fmt(calcSal(e.vendidoSemana||0)))}</div></div>
+        <div><div class="ri-val" style="color:${isMe?'var(--blue)':i===0?'var(--gold)':'var(--white)'}">${e.vendidoSemana||0} uds</div><div class="ri-sal">${(porCom()?'':fmt(calcSal(e.vendidoSemana||0)))}</div></div>
       </div>`;
     }).join('');
 }
 
-/* META FINANCIERA */
-function addMeta(){
+
+/* ===== METAS DEL VENDEDOR (en la nube, con aportes y retiros) ===== */
+function vMetas(e){return (e&&Array.isArray(e.metas))?e.metas:[];}
+function vAh(m){return (m.movs||[]).reduce(function(a,x){return a+(x.monto||0);},0);}
+function vEmerg(m){return (m.movs||[]).filter(function(x){return x.monto<0&&x.emerg;}).reduce(function(a,x){return a-x.monto;},0);}
+let VM_EDIT=null,VM_MOV=null;
+/* cambia mis datos leyendo lo último de la nube (no pisa ventas de nadie) */
+async function mutarYo(fn,msg){
+  if(!(await syncTeam())){toast('Sin conexión. No se guardó, intentá de nuevo.','error');return false;}
+  const e=getMyEmp();if(!e){toast('No se encontró tu perfil.','error');return false;}
+  if(fn(e)===false)return false;
+  renderAll();await saveCloud();if(msg)toast(msg);return true;
+}
+/* pasa las metas viejas del teléfono a la nube (una sola vez) */
+async function migrarMetas(){
+  const e=getMyEmp();if(!e||!LOCAL||!(LOCAL.metas||[]).length||(e.metas&&e.metas.length))return;
+  const viejas=LOCAL.metas.slice();
+  const ok=await mutarYo(function(me){
+    if(me.metas&&me.metas.length)return false;
+    me.metas=viejas.map(function(m,i){return {id:'m'+Date.now()+i,name:m.name,total:m.total,fecha:'',creada:new Date().toISOString(),movs:m.ahorro>0?[{f:new Date().toISOString(),monto:m.ahorro,nota:'Lo que ya tenía'}]:[]};});
+  });
+  if(ok){LOCAL.metas=[];saveL(LOCAL);}
+}
+function abrirMeta(id){
+  VM_EDIT=id||null;const m=id?vMetas(getMyEmp()).find(function(x){return x.id===id;}):null;
+  document.getElementById('mt-titulo').innerHTML=m?'Editar <span style="color:var(--gold)">Meta</span>':'Nueva <span style="color:var(--gold)">Meta</span>';
+  document.getElementById('mt-name').value=m?m.name:'';
+  document.getElementById('mt-total').value=m?m.total:'';
+  document.getElementById('mt-fecha').value=m&&m.fecha?m.fecha:'';
+  document.getElementById('mt-ahorro-wrap').style.display=m?'none':'block';
+  document.getElementById('mt-ahorro').value='';
+  document.getElementById('mt-del').style.display=m?'block':'none';
+  openM('m-meta');
+}
+async function addMeta(){
   const name=document.getElementById('mt-name').value.trim();
-  const total=parseFloat(document.getElementById('mt-total').value)||0;
-  const ahorro=parseFloat(document.getElementById('mt-ahorro').value)||0;
+  const total=Math.round(parseFloat(document.getElementById('mt-total').value)||0);
+  const ahorro=Math.round(parseFloat(document.getElementById('mt-ahorro').value)||0);
+  const fecha=document.getElementById('mt-fecha').value;
   if(!name||!total){toast('Completá nombre y monto','error');return;}
-  if(!LOCAL.metas)LOCAL.metas=[];
-  LOCAL.metas.push({name,total,ahorro});saveL(LOCAL);
-  document.getElementById('mt-name').value='';document.getElementById('mt-total').value='';document.getElementById('mt-ahorro').value='';
-  closeM('m-meta');renderMetas();toast('Meta guardada 🎯');
+  const id=VM_EDIT;
+  const ok=await mutarYo(function(e){
+    if(!Array.isArray(e.metas))e.metas=[];
+    if(id){const m=e.metas.find(function(x){return x.id===id;});if(!m)return false;m.name=name;m.total=total;m.fecha=fecha;}
+    else e.metas.push({id:'m'+Date.now(),name:name,total:total,fecha:fecha,creada:new Date().toISOString(),movs:ahorro>0?[{f:new Date().toISOString(),monto:ahorro,nota:'Lo que ya tenía'}]:[]});
+  },id?'Meta actualizada':'Meta guardada 🎯');
+  if(ok)closeM('m-meta');
+}
+async function borrarMeta(){
+  const id=VM_EDIT;if(!id)return;
+  const m=vMetas(getMyEmp()).find(function(x){return x.id===id;});
+  if(m&&vAh(m)>0){toast('Primero retirá lo que tiene la meta ('+fmt(vAh(m))+')','error');return;}
+  if(!confirm('¿Eliminar esta meta?'))return;
+  const ok=await mutarYo(function(e){e.metas=(e.metas||[]).filter(function(x){return x.id!==id;});},'Meta eliminada');
+  if(ok)closeM('m-meta');
+}
+function abrirMov(id,tipo){
+  const m=vMetas(getMyEmp()).find(function(x){return x.id===id;});if(!m)return;
+  VM_MOV={id:id,tipo:tipo};const ap=tipo==='aportar';
+  document.getElementById('mm-titulo').innerHTML=(ap?'Aportar a ':'Retirar de ')+'<span style="color:var(--gold)">'+m.name+'</span>';
+  document.getElementById('mm-sub').textContent='Llevás '+fmt(vAh(m))+' de '+fmt(m.total);
+  document.getElementById('mm-monto').value='';document.getElementById('mm-nota').value='';
+  document.getElementById('mm-emerg-wrap').style.display=ap?'none':'flex';
+  document.getElementById('mm-emerg').checked=true;
+  document.getElementById('mm-btn').textContent=ap?'Aportar':'Retirar';
+  openM('m-metamov');
+}
+async function guardarMov(){
+  if(!VM_MOV)return;
+  const monto=Math.round(parseFloat(document.getElementById('mm-monto').value)||0);
+  if(monto<=0){toast('Poné un monto','error');return;}
+  const ap=VM_MOV.tipo==='aportar',id=VM_MOV.id,nota=document.getElementById('mm-nota').value.trim(),emerg=!ap&&document.getElementById('mm-emerg').checked;
+  const ok=await mutarYo(function(e){
+    const m=(e.metas||[]).find(function(x){return x.id===id;});if(!m)return false;
+    if(!ap&&monto>vAh(m)){toast('En esta meta solo hay '+fmt(vAh(m)),'error');return false;}
+    if(!m.movs)m.movs=[];
+    m.movs.unshift({f:new Date().toISOString(),monto:ap?monto:-monto,nota:nota,emerg:emerg});
+    if(m.movs.length>100)m.movs.length=100;
+  },ap?'Aporte guardado 💪':'Retiro guardado');
+  if(ok)closeM('m-metamov');
+}
+function htmlMetas(e){
+  const metas=vMetas(e);
+  if(!metas.length)return '<div style="color:var(--dim2);font-size:13px;padding:4px 0;">Agregá tu primera meta: cuánto cuesta y para cuándo la querés. La app te dice cuánto guardar por semana.</div>';
+  return metas.map(function(m){
+    const ah=vAh(m),p=m.total?Math.min(100,Math.round(ah/m.total*100)):0,falta=Math.max(0,m.total-ah),em=vEmerg(m);
+    let porSem='',st='',stc='var(--blue)';
+    if(ah>=m.total){st='✓ Lograda';stc='var(--green)';}
+    else if(m.fecha){const dias=Math.ceil((new Date(m.fecha+'T23:59:59')-new Date())/864e5);
+      if(dias<0){st='Vencida';stc='var(--red)';}
+      else{const sem=Math.max(1,Math.ceil(dias/7));porSem=fmt(falta/sem)+' por semana';st=sem+' sem. restantes';stc='var(--gold)';}}
+    else{const ref=miPlata(e)*.2;porSem=ref>1?('~'+Math.ceil(falta/ref)+' semanas ahorrando el 20%'):'';}
+    const hist=(m.movs||[]).slice(0,6).map(function(x){return '<div class="prow"><span class="lbl">'+new Date(x.f).toLocaleDateString('es-CR',{day:'numeric',month:'short'})+' · '+(x.monto>=0?'Aporte':(x.emerg?'Retiro por emergencia':'Retiro'))+(x.nota?' · '+x.nota:'')+'</span><span style="color:'+(x.monto>=0?'var(--green)':'var(--gold)')+'">'+(x.monto>=0?'+':'−')+fmt(Math.abs(x.monto))+'</span></div>';}).join('');
+    return '<div class="meta-fin">'+
+      '<div class="meta-fin-top"><span>🎯 '+m.name+'</span><span class="meta-fin-pct">'+p+'%</span></div>'+
+      '<div style="height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;"><div style="height:100%;width:'+p+'%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:4px;"></div></div>'+
+      '<div class="meta-fin-sub">'+fmt(ah)+' de '+fmt(m.total)+' · faltan '+fmt(falta)+(st?' · <span style="color:'+stc+'">'+st+'</span>':'')+'</div>'+
+      (porSem?'<div class="meta-fin-sub" style="color:var(--white);">'+porSem+'</div>':'')+
+      (em>0?'<div class="meta-fin-sub" style="color:var(--gold);">⚠ Sacaste '+fmt(em)+' por emergencia</div>':'')+
+      '<div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">'+
+        '<button class="btn-ghost" style="flex:1;padding:8px;color:var(--green);border-color:rgba(0,230,118,.3);" onclick="abrirMov(\''+m.id+'\',\'aportar\')">＋ Aportar</button>'+
+        '<button class="btn-ghost" style="flex:1;padding:8px;color:var(--gold);border-color:rgba(200,168,75,.3);" onclick="abrirMov(\''+m.id+'\',\'retirar\')">－ Retirar</button>'+
+        '<button class="btn-ghost" style="padding:8px 10px;" onclick="var h=this.parentNode.nextSibling;h.style.display=h.style.display===\'none\'?\'block\':\'none\'">Historial</button>'+
+        '<button class="btn-ghost" style="padding:8px 10px;" onclick="abrirMeta(\''+m.id+'\')">✎</button>'+
+      '</div><div style="display:none;margin-top:8px;">'+(hist||'<div class="meta-fin-sub">Sin movimientos todavía.</div>')+'</div></div>';
+  }).join('');
+}
+
+/* ===== MODO DE PAGO (equipo de Christian): comisión o meta ===== */
+function puedeElegirModo(e){return esSocio()&&!!e&&(e.elegirModo===true||(e.elegirModo==null&&(String(e.id)==='2000002'||e.name==='Moisés')));}
+function modoDe(e){return e&&e.modo==='meta'?'meta':'comision';}
+function porCom(){return esSocio()&&modoDe(getMyEmp())!=='meta';}
+function renderModo(){
+  const el=document.getElementById('modo-box');if(!el)return;
+  const e=getMyEmp();
+  if(!e||!esSocio()||(!puedeElegirModo(e)&&modoDe(e)!=='meta')){el.style.display='none';el.innerHTML='';return;}
+  el.style.display='block';
+  const v=e.vendidoSemana||0,com=gananciaDe(e),met=calcSal(v),m=modoDe(e),lock=v>0,puede=puedeElegirModo(e);
+  el.innerHTML='<div class="ct"><div class="dot g"></div>¿Cómo querés ganar esta semana?</div>'+
+    '<div class="g2" style="margin-bottom:8px;">'+
+      '<div class="precio-btn'+(m==='comision'?' selected':'')+'" '+(puede&&!lock?'onclick="elegirModo(\'comision\')"':'')+' style="'+(lock&&m!=='comision'?'opacity:.45;':'')+'"><div class="pb-emoji">💸</div><div class="pb-title">Por comisión</div><div class="pb-sub">Ganás lo que vendés arriba de ₡3,500 por unidad</div><div class="pb-price" style="color:var(--green);font-size:20px;">'+fmt(com)+'</div><div class="pb-sub">llevás esta semana</div></div>'+
+      '<div class="precio-btn'+(m==='meta'?' selected':'')+'" '+(puede&&!lock?'onclick="elegirModo(\'meta\')"':'')+' style="'+(lock&&m!=='meta'?'opacity:.45;':'')+'"><div class="pb-emoji">🎯</div><div class="pb-title">Por meta</div><div class="pb-sub">60 uds = ₡100,000 · 180 uds = ₡250,000. Entregás todo lo cobrado</div><div class="pb-price" style="color:var(--gold);font-size:20px;">'+fmt(met)+'</div><div class="pb-sub">con '+v+' uds hoy</div></div>'+
+    '</div>'+
+    '<div style="font-size:12px;color:var(--dim2);">'+(lock?('🔒 Esta semana vas <b style="color:var(--white)">'+(m==='meta'?'por meta':'por comisión')+'</b>. Se puede cambiar cuando empiece la semana nueva (antes de la primera venta) o pedírselo a Christian.'):'Elegilo antes de tu primera venta de la semana. Vale para toda la semana.')+'</div>';
+}
+async function elegirModo(m){
+  const e=getMyEmp();if(!e||modoDe(e)===m)return;
+  if(!confirm(m==='meta'?'¿Trabajar POR META esta semana?\n\nEntregás todo lo que cobrás. Christian te paga ₡100,000 si llegás a 60 unidades y ₡250,000 si llegás a 180. Menos de 60 = ₡0.':'¿Trabajar POR COMISIÓN esta semana?\n\nTe quedás con lo que cobrás arriba de ₡3,500 por unidad.'))return;
+  await mutarYo(function(me){
+    if((me.vendidoSemana||0)>0){toast('Ya vendiste esta semana. El modo se cambia la semana que viene (o pedíselo a Christian).','error');return false;}
+    me.modo=m;
+    const D=teamData();if(!D.log)D.log=[];
+    D.log.unshift({msg:me.name+' eligió trabajar '+(m==='meta'?'por meta':'por comisión'),c:'gold',time:new Date().toLocaleString('es-CR',{hour12:false})});
+  },m==='meta'?'Listo: esta semana vas por meta 🎯':'Listo: esta semana vas por comisión 💸');
+}
+/* lo que se le debe a Christian en una semana según el modo */
+function deudaSemV(e){
+  if(modoDe(e)==='meta')return (e.ventas||[]).reduce(function(a,v){return a+(v.price||0);},0)-calcSal(e.vendidoSemana||0);
+  return COSTO_CH*(e.vendidoSemana||0);
 }
 
 function renderAll(){
-  renderInicio();renderMano();renderVender();renderProgreso();renderMetas();renderRanking();
+  renderModo();renderInicio();renderHoyVend();renderMano();renderVender();renderProgreso();renderMetas();renderRanking();
 }
 
 /* INIT */
@@ -934,25 +1306,26 @@ async function initApp(){
   LOCAL=loadL();
   setSS('syncing');
   const cloud=await getCloud();
-  if(cloud&&cloud.empleados&&cloud.empleados.length){S=cloud;setSS('ok');}else{S={"inv": {"gel": {"recibido": 0, "entregado": 0}, "cera": {"recibido": 0, "entregado": 0}}, "empleados": [{"id": 1000003, "name": "Allison", "role": "Vendedora", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}, {"id": 1000002, "name": "Jordán", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}], "vp": [], "log": [], "semanas": [], "cfg": {"md": 10}};setSS('offline');toast('Sin conexión — usando datos locales','info');}
+  if(cloud&&cloud.empleados&&cloud.empleados.length){S=cloud;setSS('ok');}else{S={"inv": {"gel": {"recibido": 0, "entregado": 0}, "cera": {"recibido": 0, "entregado": 0}}, "empleados": [{"id": 1000003, "name": "Allison", "role": "Vendedora", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}, {"id": 1000002, "name": "Jordán", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}], "vp": [], "log": [], "semanas": [], "cfg": {"md": 10}};setSS('offline');NUBE_OK=false;toast('Sin conexión — usando datos locales','info');}
   const cs=await getCloud('socio');
   SOC=(cs&&cs.empleados&&cs.empleados.length)?cs:defSoc();
   populateWho();
   const saved=localStorage.getItem('ab_my_id');
-  if(saved){
-    myEmpId=saved;
-    const emp=getMyEmp();
-    if(emp){
-      document.getElementById('who-screen').style.display='none';
-      document.getElementById('tuser').textContent=emp.name.split(' ')[0].toUpperCase();
-    }
-  }
+  const emp=saved?(myEmpId=saved,getMyEmp()):null;
+  if(emp&&sesionValida(emp)){
+    document.getElementById('who-screen').style.display='none';
+    document.getElementById('tuser').textContent=emp.name.split(' ')[0].toUpperCase();
+  }else if(!localStorage.getItem('ab_welcomed'))wsPaso('ws-welcome');
+  else if(emp)mostrarPass(emp);
+  else wsPaso('ws-who');
   renderAll();
+  setTimeout(migrarMetas,800);
   setInterval(async()=>{
     const cloud=await getCloud();
     if(cloud&&cloud.empleados&&cloud.empleados.length&&JSON.stringify(cloud)!==JSON.stringify(S)){S=cloud;renderAll();setSS('ok');}
     const cs2=await getCloud('socio');
     if(cs2&&cs2.empleados&&cs2.empleados.length&&JSON.stringify(cs2)!==JSON.stringify(SOC)){SOC=cs2;renderAll();}
+    if(cloud&&cloud.empleados){NUBE_OK=true;chkSesion();}
   },20000);
 }
 initApp();

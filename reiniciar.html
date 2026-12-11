@@ -38,7 +38,7 @@ button{width:100%;border:none;border-radius:10px;padding:14px;font-size:14px;fon
 
 <div class="card">
   <div class="t">Borrar</div>
-  <label for="pw">Contraseña del Admin</label>
+  <label for="pw">Tu contraseña del panel de Joan</label>
   <input type="password" id="pw" placeholder="••••••••" autocomplete="off">
   <label for="conf">Escribí BORRAR para confirmar</label>
   <input type="text" id="conf" placeholder="BORRAR" autocomplete="off" autocapitalize="characters">
@@ -54,7 +54,17 @@ button{width:100%;border:none;border-radius:10px;padding:14px;font-size:14px;fon
 const SBU='https://jabyzohcabmabgvctarq.supabase.co';
 const SBK='sb_publishable_OnSKgU_VU8leCmpz9NWWQg_TPJW882u';
 const H={'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'};
-const PASS='abasha2024';
+async function hashJoan(p){
+  const t='joan:'+p+':abasha-pro';
+  try{if(window.crypto&&crypto.subtle&&window.TextEncoder){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}}catch(e){}
+  let h=5381,h2=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=((h<<5)+h+c)|0;h2=((h2<<5)+h2^c)|0;}
+  return 'h'+(h>>>0).toString(16)+(h2>>>0).toString(16);
+}
+async function passOk(p){
+  const a=(await leer('acceso')).data;
+  if(a&&a.joan&&a.joan.h)return (await hashJoan(p))===a.joan.h;
+  return false;
+}
 
 function emp(id,name,role){return {id:id,name:name,role:role,entregado:0,vendidoSemana:0,devuelto:0,recordSemana:0,histDiario:[],active:true,ent:{gel:0,cera:0},ven:{gel:0,cera:0},dev:{gel:0,cera:0},ventas:[],entregas:[]};}
 function dataJoan(){return {inv:{gel:{recibido:0,entregado:0,vendidoAcum:0},cera:{recibido:0,entregado:0,vendidoAcum:0}},empleados:[emp(1000002,'Jordán','Vendedor'),emp(1000003,'Allison','Vendedora')],vp:[],log:[],semanas:[],cfg:{md:10}};}
@@ -111,7 +121,7 @@ function limpiarEsteTelefono(){
 }
 async function reiniciar(que){
   const out=document.getElementById('resultado');
-  if(document.getElementById('pw').value!==PASS){out.innerHTML='<div class="msg mal">Contraseña incorrecta.</div>';return;}
+  if(!(await passOk(document.getElementById('pw').value))){out.innerHTML='<div class="msg mal">Contraseña incorrecta (es la misma con la que entrás al panel de Joan).</div>';return;}
   if(document.getElementById('conf').value.trim().toUpperCase()!=='BORRAR'){out.innerHTML='<div class="msg mal">Escribí la palabra BORRAR para confirmar.</div>';return;}
   out.innerHTML='<div class="msg info">Borrando...</div>';
   let ok=true;

@@ -100,7 +100,38 @@ input:focus,select:focus{border-color:rgba(200,168,75,.5);}
 </head>
 <body>
 
-<div id="login">
+<style>
+#ax{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:22px;overflow-y:auto;
+  background:radial-gradient(1200px 600px at 50% -10%,rgba(0,191,255,.10),transparent 60%),radial-gradient(800px 500px at 50% 110%,rgba(232,25,44,.08),transparent 60%),#07090D;color:#EEF2FF;font-family:'Exo 2',sans-serif;}
+#ax .ax-box{width:100%;max-width:360px;margin:auto;}
+#ax .ax-logo{font-family:'Bebas Neue';font-size:44px;letter-spacing:.1em;text-align:center;line-height:1;}
+#ax .ax-logo span{color:#E8192C;}
+#ax .ax-sub{font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:rgba(238,242,255,.45);text-align:center;margin:6px 0 24px;}
+#ax .ax-card{background:#0C0F16;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.45);}
+#ax .ax-hi{font-size:34px;text-align:center;margin-bottom:6px;animation:axWave 1.6s ease-in-out 2;transform-origin:70% 70%;}
+@keyframes axWave{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(14deg)}80%{transform:rotate(-4deg)}}
+#ax .ax-t{font-family:'Bebas Neue';font-size:30px;letter-spacing:.04em;text-align:center;line-height:1.08;margin-bottom:8px;}
+#ax .ax-t.sm{font-size:26px;}
+#ax .ax-t span{color:#00BFFF;}
+#ax .ax-p{font-size:14px;color:rgba(238,242,255,.72);text-align:center;line-height:1.5;margin-bottom:16px;}
+#ax .ax-p.l{text-align:left;font-size:13px;}
+#ax .ax-f{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px;}
+#ax .ax-f:last-of-type{border-bottom:none;margin-bottom:16px;}
+#ax .ax-f i{font-style:normal;font-size:19px;width:34px;height:34px;border-radius:10px;background:rgba(0,191,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+#ax .ax-f small{display:block;color:rgba(238,242,255,.45);font-size:12px;}
+#ax .ax-l{display:block;font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(238,242,255,.45);margin-bottom:6px;}
+#ax input{width:100%;background:#131820;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#EEF2FF;font-family:'Exo 2';font-size:16px;padding:13px 42px 13px 14px;outline:none;margin-bottom:14px;}
+#ax input:focus{border-color:rgba(0,191,255,.5);}
+#ax .ax-in{position:relative;}
+#ax .ax-eye{position:absolute;right:8px;top:9px;background:transparent;border:none;color:rgba(238,242,255,.5);font-size:16px;cursor:pointer;padding:4px;}
+#ax .ax-btn{width:100%;font-family:'Rajdhani';font-size:14px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:14px;border-radius:11px;border:none;cursor:pointer;color:#05121a;background:linear-gradient(135deg,#00BFFF,#0090d0);box-shadow:0 8px 26px rgba(0,191,255,.28);}
+#ax .ax-err{color:#ff4d5e;font-size:13px;text-align:center;margin-top:10px;min-height:18px;}
+#ax .ax-link{display:block;width:100%;background:transparent;border:none;color:rgba(238,242,255,.55);font-size:13px;cursor:pointer;margin-top:6px;padding:6px;}
+#ax .ax-code{font-family:"Rajdhani",monospace;font-size:28px;font-weight:700;letter-spacing:.14em;white-space:nowrap;text-align:center;padding:16px;border-radius:12px;border:1px dashed rgba(200,168,75,.6);background:rgba(200,168,75,.08);color:#C8A84B;margin-bottom:16px;user-select:all;}
+</style>
+<div id="ax"><div class="ax-box"><div class="ax-logo">ABASHA <span>CR</span></div><div class="ax-sub" id="ax-sub">Abasha Pro · Centro de Distribución</div><div class="ax-card" id="ax-card"></div></div></div>
+
+<div id="login" style="display:none!important">
   <div class="lbox">
     <div class="llogo">ABASHA <span>CR</span></div>
     <div class="lsub">Panel de Christian</div>
@@ -116,7 +147,7 @@ input:focus,select:focus{border-color:rgba(200,168,75,.5);}
 <div id="app">
 <div class="topbar">
   <div class="tlogo">ABASHA <span>CHRISTIAN</span></div>
-  <div class="tr"><div class="sdot" id="sdot"></div><span class="slbl" id="slbl">...</span><button class="btn" style="padding:5px 10px;font-size:10px;" onclick="doLogout()">Salir</button></div>
+  <div class="tr"><div class="sdot" id="sdot"></div><span class="slbl" id="slbl">...</span><button class="btn" style="padding:5px 10px;font-size:10px;" onclick="axCambiar()" title="Cambiar contraseña">🔑</button><button class="btn" style="padding:5px 10px;font-size:10px;" onclick="doLogout()">Salir</button></div>
 </div>
 
 <div id="p-resumen" class="page active">
@@ -124,6 +155,8 @@ input:focus,select:focus{border-color:rgba(200,168,75,.5);}
   <div class="ptitle">Resumen <span>General</span></div>
   <div class="psub">Todo el negocio en una pantalla</div>
   <div id="res-alerts"></div>
+  <div class="card"><div class="ct">HOY · en vivo</div><div id="res-hoy"></div></div>
+  <div class="card"><div class="ct">GENERAL · acumulado</div><div id="res-gen"></div></div>
   <div class="g2" id="res-metrics"></div>
   <div class="card"><div class="ct">Lo que te deben</div><div id="res-valor"></div></div>
   <div class="card"><div class="ct">Ranking de vendedores · esta semana</div><div id="res-rank"></div></div>
@@ -219,7 +252,7 @@ input:focus,select:focus{border-color:rgba(200,168,75,.5);}
   <button class="btn gold full" onclick="devolverEmp()">Registrar liquidación</button></div></div>
 
 <div class="mbg" id="m-pago"><div class="modal"><button class="mx" onclick="closeM('m-pago')">✕</button>
-  <div class="mt">Pago <span style="color:var(--gold)">recibido</span></div><div class="ms">Registrá lo que te pagaron por el producto vendido</div>
+  <div class="mt">Pago <span style="color:var(--gold)">recibido</span></div><div class="ms">Registrá solo el efectivo. Los SINPE se restan solos.</div>
   <label class="flabel">¿Quién te pagó?</label><select id="pago-de"></select>
   <label class="flabel">Monto (₡)</label><input type="number" id="pago-monto" min="1" placeholder="Ej: 50000">
   <button class="btn gold full" onclick="registrarPago()">Registrar pago</button></div></div>
@@ -318,6 +351,20 @@ function debeJoan(){
   const pers=vp().reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO);},0);
   return eq*COSTO+pers;
 }
+/* SINPE: el cliente le paga a Christian, se descuenta de lo que deben */
+function sinpeJoan(){
+  const sin=function(v){return pagoDe(v)==='sinpe';};
+  const t=teamD().reduce(function(a,e){return a+(e.ventas||[]).filter(sin).reduce(function(b,v){return b+(v.price||0);},0);},0);
+  const arch=((M&&M.semanas)||[]).reduce(function(a,s){return a+(s.empleados||[]).reduce(function(b,x){return b+(x.sinpe||0);},0);},0);
+  const pers=vp().filter(sin).reduce(function(a,v){return a+(v.price||0)*(v.qty||0);},0);
+  return t+arch+pers;
+}
+function saldoJoan(){return debeJoan()-pagadoDe('Joan')-sinpeJoan();}
+function sinpeMios(e){
+  const arch=(SOC.semanas||[]).reduce(function(a,s){const m=(s.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?m.sinpe||0:0);},0);
+  return arch+(e.ventas||[]).filter(function(v){return pagoDe(v)==='sinpe';}).reduce(function(a,v){return a+(v.price||0);},0);
+}
+function saldoEmp(e){return debeEmp(e)-sinpeMios(e)-pagadoDe(e.name);}
 function pagadoDe(n){return ((SOC&&SOC.pagos)||[]).filter(function(p){return p.de===n;}).reduce(function(a,p){return a+(p.monto||0);},0);}
 function vendMios(e){
   const arch=(SOC.semanas||[]).reduce(function(a,s){const m=(s.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?m.vendido||0:0);},0);
@@ -330,7 +377,39 @@ function efvoUnidadesMios(e){
   const arch=(SOC.semanas||[]).reduce(function(a,s){const m=(s.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?(m.efectivo!=null?m.efectivo:(m.vendido||0)):0);},0);
   return arch+unidadesPago(e,'efectivo');
 }
-function debeEmp(e){return COSTO*efvoUnidadesMios(e);}
+/* MODO: comisión (₡3,500 por unidad) o meta (entrega todo lo cobrado y Christian le paga 60→₡100,000 / 180→₡250,000) */
+function calcSalC(v){if(v>=180)return 250000;if(v>=60)return 100000;return 0;}
+function modoDe(e){return e&&e.modo==='meta'?'meta':'comision';}
+function cobradoSem(e){return (e.ventas||[]).reduce(function(a,v){return a+(v.price||0);},0);}
+function deudaSemC(e){return modoDe(e)==='meta'?cobradoSem(e)-calcSalC(e.vendidoSemana||0):COSTO*(e.vendidoSemana||0);}
+function debeEmp(e){
+  const arch=(SOC.semanas||[]).reduce(function(a,s){const m=(s.empleados||[]).find(function(x){return x.name===e.name;});return a+(m?(m.deuda!=null?m.deuda:COSTO*(m.vendido||0)):0);},0);
+  return arch+deudaSemC(e);
+}
+function puedeElegir(e){return e.elegirModo===true||(e.elegirModo==null&&(e.id===2000002||e.name==='Moisés'));}
+function modoCtl(e){
+  const m=modoDe(e),v=e.vendidoSemana||0,com=cobradoSem(e)-COSTO*v,sal=calcSalC(v);
+  const b=function(k,t){return '<button class="btn'+(m===k?' gold':'')+'" style="flex:1;padding:8px 6px;font-size:11px;" onclick="cambiarModo('+e.id+',\''+k+'\')">'+t+'</button>';};
+  return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);">'+
+    '<div style="font-size:11px;color:var(--dim2);margin-bottom:6px;">FORMA DE PAGO ESTA SEMANA</div>'+
+    '<div style="display:flex;gap:6px;margin-bottom:6px;">'+b('comision','💸 Comisión')+b('meta','🎯 Por meta')+'</div>'+
+    '<div class="emp-x"><span>Por comisión ganaría: '+fmt(com)+'</span><span>Por meta: '+fmt(sal)+'</span></div>'+
+    '<label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);margin-top:6px;cursor:pointer;"><input type="checkbox" style="width:auto;" '+(puedeElegir(e)?'checked':'')+' onchange="permitirModo('+e.id+',this.checked)"> Puede elegir el modo en su app</label>'+
+    '<div class="emp-x" style="margin-top:6px;"><span>🔑 Contraseña: '+(e.pwd?'creada':'aún no la crea')+'</span>'+(e.pwd?'<span><a href="#" style="color:var(--gold)" onclick="resetPwd('+e.id+');return false;">Restablecer</a></span>':'')+'</div></div>';
+}
+async function cambiarModo(id,m){
+  const e=SOC.empleados.find(function(x){return x.id===id;});if(!e||modoDe(e)===m)return;
+  if(!confirm('¿Pasar a '+e.name+' a '+(m==='meta'?'POR META (entrega todo lo cobrado; le pagás ₡100,000 a las 60 y ₡250,000 a las 180)':'POR COMISIÓN (te debe ₡3,500 por unidad)')+'?\n\nAplica a toda la semana actual.'))return;
+  await mutar(function(D){const x=D.empleados.find(function(y){return y.id===id;});if(!x)return false;x.modo=m;addLog(x.name+' pasa a '+(m==='meta'?'por meta':'por comisión'),'gold');},e.name+': '+(m==='meta'?'por meta':'por comisión'));
+}
+async function resetPwd(id){
+  const e=SOC.empleados.find(function(x){return x.id===id;});if(!e)return;
+  if(!confirm('¿Restablecer la contraseña de '+e.name+'? La próxima vez que entre va a crear una nueva.'))return;
+  await mutar(function(D){const x=D.empleados.find(function(y){return y.id===id;});if(!x)return false;delete x.pwd;delete x.pwdISO;addLog('Contraseña restablecida: '+x.name,'gold');},'Contraseña de '+e.name+' restablecida');
+}
+async function permitirModo(id,v){
+  await mutar(function(D){const x=D.empleados.find(function(y){return y.id===id;});if(!x)return false;x.elegirModo=!!v;},v?'Puede elegir en su app':'Ya no puede elegir en su app');
+}
 function vp(){return (M&&M.vp)||[];}
 function sumU(list){return list.reduce(function(a,e){return a+(e.vendidoSemana||0);},0);}
 
@@ -366,11 +445,11 @@ function renderResumen(){
     '<div class="sc"><div class="sc-l">Mi equipo</div><div class="sc-v c-y">'+mio+'</div><div class="sc-s">unidades esta semana</div></div>'+
     '<div class="sc"><div class="sc-l">Ventas de Joan</div><div class="sc-v c-b">'+pers+'</div><div class="sc-s">unidades personales (acum.)</div></div>'+
     '<div class="sc"><div class="sc-l">Inventario mayor</div><div class="sc-v c-p">'+(disp('gel')+disp('cera'))+'</div><div class="sc-s">unidades disponibles</div></div>';
-  const filasC=[['Joan',debeJoan()-pagadoDe('Joan')]].concat(SOC.empleados.map(function(e){return [e.name,debeEmp(e)-pagadoDe(e.name)];}));
+  const filasC=[['Joan',saldoJoan()]].concat(SOC.empleados.map(function(e){return [e.name,saldoEmp(e)];}));
   const totC=filasC.reduce(function(a,f){return a+f[1];},0);
   document.getElementById('res-valor').innerHTML=filasC.map(function(f){return '<div class="prow"><span class="l">'+f[0]+'</span><span class="'+(f[1]>0?'c-y':'c-g')+'">'+fmt(f[1])+'</span></div>';}).join('')+
     '<div class="prow"><span class="l"><b>Total por cobrar</b></span><span class="c-g"><b>'+fmt(totC)+'</b></span></div>'+
-    '<div style="font-size:11px;color:var(--dim2);margin-top:8px;">Se cobra '+fmt(COSTO)+' por unidad vendida ('+fmt(COSTO_WEB)+' en las ventas por internet de Joan). No importa a cuánto venda cada uno. Lo cobrado por SINPE no se liquida.</div>';
+    '<div style="font-size:11px;color:var(--dim2);margin-top:8px;">Se cobra '+fmt(COSTO)+' por unidad vendida ('+fmt(COSTO_WEB)+' en las ventas por internet de Joan). No importa a cuánto venda cada uno. Los SINPE que te llegan se restan solos.</div>';
   const all=teamD().map(function(e){return {n:e.name,u:e.vendidoSemana||0,t:'Joan'};}).concat(SOC.empleados.map(function(e){return {n:e.name,u:e.vendidoSemana||0,t:'mío'};}));
   all.sort(function(a,b){return b.u-a.u;});
   const medals=['🥇','🥈','🥉'];
@@ -387,7 +466,7 @@ function renderDueno(){
     '<div class="sc"><div class="sc-l">Unidades personales</div><div class="sc-v c-b">'+pers+'</div><div class="sc-s">acumulado</div></div>'+
     '<div class="sc"><div class="sc-l">Valor del producto</div><div class="sc-v c-y">'+fmt(valP)+'</div><div class="sc-s">a tu precio</div></div>';
   const t=teamD();
-  document.getElementById('due-equipo').innerHTML=t.length?t.map(function(e){return empCard(e);}).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin vendedores.</div>';
+  document.getElementById('due-equipo').innerHTML=t.length?t.filter(function(e){return e.active!==false;}).map(function(e){return empCard(e);}).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin vendedores.</div>';
   document.getElementById('due-ventas').innerHTML=list.length?list.slice(0,15).map(function(v){
     const c=(v.canal==='internet'?COSTO_WEB:COSTO)*(v.qty||0);
     return '<div class="prow"><span class="l">'+v.fecha+' · '+v.canalLabel+' × '+v.qty+'</span><span class="c-y">'+(v.qty||0)+' uds · '+fmt(c)+'</span></div>';
@@ -395,7 +474,7 @@ function renderDueno(){
 }
 
 function renderEquipo(){
-  document.getElementById('eq-lista').innerHTML=SOC.empleados.length?SOC.empleados.map(function(e){return empCard(e);}).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin vendedores. Agregá el primero.</div>';
+  document.getElementById('eq-lista').innerHTML=SOC.empleados.length?SOC.empleados.map(function(e){return empCard(e,modoDe(e)==='meta'?' · 🎯 por meta':' · 💸 comisión').replace(/<\/div>$/,modoCtl(e)+'</div>');}).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin vendedores. Agregá el primero.</div>';
 }
 
 function renderInv(){
@@ -419,16 +498,16 @@ function openDev(){
 }
 function prefillDev(){
   const e=SOC.empleados.find(function(x){return x.id===parseInt(gv('dev-emp'));});
-  document.getElementById('dev-efe').value=e?Math.max(0,debeEmp(e)-pagadoDe(e.name)):0;
+  document.getElementById('dev-efe').value=e?Math.max(0,saldoEmp(e)):0;
   document.getElementById('dev-qty').value=0;
   upDevPrev();
 }
 function upDevPrev(){
   const e=SOC.empleados.find(function(x){return x.id===parseInt(gv('dev-emp'));});if(!e)return;
-  const pend=Math.max(0,debeEmp(e)-pagadoDe(e.name)),efe=parseInt(gv('dev-efe'))||0;
+  const pend=Math.max(0,saldoEmp(e)),efe=parseInt(gv('dev-efe'))||0;
   document.getElementById('dev-prev').innerHTML='<div class="card" style="margin:0;padding:12px 14px;">'+
     '<div class="prow"><span class="l">Efectivo por liquidar</span><span class="c-y">'+fmt(pend)+'</span></div>'+
-    '<div class="prow"><span class="l">Cobrado por SINPE (no se liquida)</span><span class="c-g">'+unidadesPago(e,'sinpe')+' uds</span></div>'+
+    '<div class="prow"><span class="l">SINPE que te llegó (se descuenta)</span><span class="c-g">'+fmt(sinpeMios(e))+'</span></div>'+
     '<div class="prow"><span class="l">Quedaría pendiente</span><span class="'+(pend-efe>0?'c-r':'c-g')+'">'+fmt(Math.max(0,pend-efe))+'</span></div></div>';
 }
 async function devolverEmp(){
@@ -457,7 +536,7 @@ function renderCuentas(){
   const J=document.getElementById('cta-joan');
   if(!M){J.innerHTML='<div class="alert info">No se pudo leer los datos de Joan. Revisá la conexión.</div>';}
   else{
-    const dj=debeJoan(),pj=pagadoDe('Joan'),sj=dj-pj;
+    const dj=debeJoan(),pj=pagadoDe('Joan'),spj=sinpeJoan(),sj=dj-pj-spj;
     const filas=['gel','cera'].map(function(p){
       const inv=(M.inv&&M.inv[p])||{};const ent=SOC.inv[p].aDueno||0,man=inv.recibido||0,entNet=inv.entregado||0;
       const pers=vendPersJ(p),bod=man+ent-entNet-pers;
@@ -465,20 +544,22 @@ function renderCuentas(){
       const dif=man+ent-(bod+mano+ven+pers),ok=dif===0;
       return '<tr><td>'+PRODS[p]+'</td><td class="td-n">'+(man+ent)+'</td><td class="td-n">'+bod+'</td><td class="td-n">'+mano+'</td><td class="td-n c-g">'+(ven+pers)+'</td><td class="td-n '+(ok?'c-g':'c-r')+'">'+(ok?'✓ cuadra':'Dif. '+dif)+'</td></tr>';}).join('');
     J.innerHTML='<div class="card"><div class="ct">Cuenta con Joan</div>'+
-      '<div class="g2"><div class="sc"><div class="sc-l">Producto vendido</div><div class="sc-v c-y">'+fmt(dj)+'</div></div><div class="sc"><div class="sc-l">Pagado</div><div class="sc-v c-g">'+fmt(pj)+'</div></div></div>'+
-      '<div class="prow"><span class="l"><b>Saldo que debe Joan</b></span><span class="'+(sj>0?'c-y':'c-g')+'"><b>'+fmt(sj)+'</b></span></div>'+
+      '<div class="g2"><div class="sc"><div class="sc-l">Producto vendido</div><div class="sc-v c-y">'+fmt(dj)+'</div></div><div class="sc"><div class="sc-l">Efectivo pagado</div><div class="sc-v c-g">'+fmt(pj)+'</div></div></div>'+
+      '<div class="prow"><span class="l">SINPE que te llegó de ventas de Joan (se descuenta)</span><span class="c-g">'+fmt(spj)+'</span></div>'+
+      '<div class="prow"><span class="l"><b>'+(sj>=0?'Efectivo que te debe Joan':'Le debés a Joan')+'</b></span><span class="'+(sj>0?'c-y':'c-g')+'"><b>'+fmt(Math.abs(sj))+'</b></span></div>'+
       '<div style="overflow-x:auto;margin-top:10px;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="color:var(--dim2);text-align:left;"><th>Producto</th><th>Le diste</th><th>Bodega</th><th>Vendedores</th><th>Vendido</th><th>Cuadre</th></tr></thead><tbody>'+filas+'</tbody></table></div>'+
       '<div style="font-size:11px;color:var(--dim2);margin-top:8px;">Le diste = bodega + con sus vendedores + vendido. Si dice "Dif.", hay unidades sin explicar.</div></div>';
   }
   const mios=SOC.empleados.map(function(e){
-    const deb=debeEmp(e),pag=pagadoDe(e.name),sal=deb-pag;
+    const deb=debeEmp(e),pag=pagadoDe(e.name),sal=deb-pag-sinpeMios(e);
     return '<div class="emp"><div class="emp-n" style="margin-bottom:6px;">'+e.name+'</div>'+
       '<div class="prow"><span class="l">Vendido (acumulado)</span><span>'+vendMios(e)+' uds</span></div>'+
       '<div class="prow"><span class="l">En mano</span><span>Gel '+enMano(e,'gel')+' · Cera '+enMano(e,'cera')+'</span></div>'+
-      '<div class="prow"><span class="l">Efectivo por liquidar ('+fmt(COSTO)+' por unidad cobrada en efectivo)</span><span class="c-y">'+fmt(deb)+'</span></div>'+
-      '<div class="prow"><span class="l">Cobrado por SINPE (no se liquida)</span><span class="c-g">'+unidadesPago(e,'sinpe')+' uds</span></div>'+
+      (modoDe(e)==='meta'?'<div class="prow"><span class="l">Modo por meta: cobrado esta semana '+fmt(cobradoSem(e))+' − salario '+fmt(calcSalC(e.vendidoSemana||0))+'</span><span></span></div>':'')+
+      '<div class="prow"><span class="l">'+(modoDe(e)==='meta'?'Lo que tiene que entregarte (acumulado)':'Producto vendido ('+fmt(COSTO)+' por unidad)')+'</span><span class="c-y">'+fmt(deb)+'</span></div>'+
+      '<div class="prow"><span class="l">SINPE que te llegó (se descuenta)</span><span class="c-g">'+fmt(sinpeMios(e))+'</span></div>'+
       '<div class="prow"><span class="l">Pagado</span><span class="c-g">'+fmt(pag)+'</span></div>'+
-      '<div class="prow"><span class="l"><b>Saldo</b></span><span class="'+(sal>0?'c-y':'c-g')+'"><b>'+fmt(sal)+'</b></span></div></div>';
+      '<div class="prow"><span class="l"><b>'+(sal>=0?'Efectivo que te debe':'Le debés')+'</b></span><span class="'+(sal>0?'c-y':'c-g')+'"><b>'+fmt(Math.abs(sal))+'</b></span></div></div>';
   }).join('');
   const cuad=['gel','cera'].map(function(p){
     const ent=SOC.inv[p].aEmp||0,v=(SOC.inv[p].vendidoAcum||0)+SOC.empleados.reduce(function(a,e){return a+(e.ven[p]||0);},0),m=SOC.empleados.reduce(function(a,e){return a+enMano(e,p);},0),dif=ent-v-m;
@@ -487,7 +568,39 @@ function renderCuentas(){
   const pg=(SOC.pagos||[]).slice(0,15);
   document.getElementById('cta-pagos').innerHTML=pg.length?pg.map(function(p){return '<div class="prow"><span class="l">'+p.fecha+' · '+p.de+'</span><span class="c-g">'+fmt(p.monto)+'</span></div>';}).join(''):'<div style="color:var(--dim2);font-size:13px;">Aún no registraste pagos.</div>';
 }
-function renderAll(){if(!SOC)return;renderResumen();renderDueno();renderEquipo();renderInv();renderCuentas();}
+function esHoyISO(iso){return !!iso&&new Date(iso).toLocaleDateString('es-CR')===new Date().toLocaleDateString('es-CR');}
+function esHoyVP(v){return v.fechaISO?esHoyISO(v.fechaISO):String(v.fecha||'').indexOf(new Date().toLocaleDateString('es-CR'))===0;}
+function renderHoyC(){
+  const hoyL=function(e){return (e.ventas||[]).filter(function(v){return esHoyISO(v.fechaISO);});};
+  const uSum=function(l){return l.reduce(function(a,v){return a+(v.units||0);},0);};
+  const uJ=teamD().reduce(function(a,e){return a+uSum(hoyL(e));},0);
+  const vpH=vp().filter(esHoyVP);
+  const uP=vpH.reduce(function(a,v){return a+(v.qty||0);},0);
+  const vP=vpH.reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO);},0);
+  const uM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e));},0);
+  const efM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e).filter(function(v){return pagoDe(v)==='efectivo';}));},0);
+  const sM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e).filter(function(v){return pagoDe(v)==='sinpe';}));},0);
+  const valor=uJ*COSTO+vP+uM*COSTO;
+  const sinH=function(v){return pagoDe(v)==='sinpe';},sumP=function(l){return l.reduce(function(a,v){return a+(v.price||0);},0);};
+  const spH=teamD().reduce(function(a,e){return a+sumP(hoyL(e).filter(sinH));},0)+vpH.filter(sinH).reduce(function(a,v){return a+(v.price||0)*(v.qty||0);},0)+SOC.empleados.reduce(function(a,e){return a+sumP(hoyL(e).filter(sinH));},0);
+  document.getElementById('res-hoy').innerHTML=
+    '<div class="prow"><span class="l">Vendido hoy por el equipo de Joan</span><span class="c-g">'+uJ+' uds</span></div>'+
+    '<div class="prow"><span class="l">Vendido hoy por Joan</span><span class="c-g">'+uP+' uds</span></div>'+
+    '<div class="prow"><span class="l">Vendido hoy por tus vendedores</span><span class="c-g">'+uM+' uds (💵 '+efM+' · 📲 '+sM+')</span></div>'+
+    '<div class="prow"><span class="l"><b>Producto que se cobra hoy</b></span><span class="c-y"><b>'+fmt(valor)+'</b></span></div>'+
+    '<div class="prow"><span class="l">SINPE que te llegó hoy</span><span class="c-g">'+fmt(spH)+'</span></div>'+
+    '<div class="prow"><span class="l">Efectivo por cobrar de hoy</span><span class="c-y">'+fmt(valor-spH)+'</span></div>';
+  const totU=vendEqJoan('gel')+vendEqJoan('cera')+vendPersJ('gel')+vendPersJ('cera')+SOC.empleados.reduce(function(a,e){return a+vendMios(e);},0);
+  const deb=debeJoan()+SOC.empleados.reduce(function(a,e){return a+debeEmp(e);},0);
+  const pag=SOC.pagos.reduce(function(a,p){return a+(p.monto||0);},0),spT=sinpeJoan()+SOC.empleados.reduce(function(a,e){return a+sinpeMios(e);},0);
+  document.getElementById('res-gen').innerHTML=
+    '<div class="prow"><span class="l">Unidades vendidas (todos)</span><span class="c-g">'+totU+' uds</span></div>'+
+    '<div class="prow"><span class="l">Producto a cobrar en total</span><span class="c-y">'+fmt(deb)+'</span></div>'+
+    '<div class="prow"><span class="l">SINPE recibidos (se descuentan)</span><span class="c-g">'+fmt(spT)+'</span></div>'+
+    '<div class="prow"><span class="l">Efectivo recibido</span><span class="c-g">'+fmt(pag)+'</span></div>'+
+    '<div class="prow"><span class="l"><b>Por cobrar</b></span><span class="c-y"><b>'+fmt(deb-pag-spT)+'</b></span></div>';
+}
+function renderAll(){if(!SOC)return;renderHoyC();renderResumen();renderDueno();renderEquipo();renderInv();renderCuentas();}
 
 /* ---------- ACCIONES ---------- */
 async function registrarIngreso(){
@@ -538,7 +651,7 @@ async function addEmp(){
 async function cerrarSemana(){
   if(!confirm('¿Cerrar la semana de tu equipo? Se archivan las ventas y los contadores vuelven a cero.'))return;
   await mutar(function(D){
-    D.semanas.push({fecha:ts(),empleados:D.empleados.map(function(e){return {name:e.name,vendido:e.vendidoSemana||0,efectivo:unidadesPago(e,'efectivo')};})});
+    D.semanas.push({fecha:ts(),empleados:D.empleados.map(function(e){return {name:e.name,modo:modoDe(e),deuda:deudaSemC(e),salario:modoDe(e)==='meta'?calcSalC(e.vendidoSemana||0):0,vendido:e.vendidoSemana||0,efectivo:unidadesPago(e,'efectivo'),sinpe:(e.ventas||[]).filter(function(v){return pagoDe(v)==='sinpe';}).reduce(function(a,v){return a+(v.price||0);},0)};})});
     ['gel','cera'].forEach(function(p){D.inv[p].vendidoAcum=(D.inv[p].vendidoAcum||0)+D.empleados.reduce(function(a,e){return a+(e.ven[p]||0);},0);});
     D.empleados.forEach(function(e){['gel','cera'].forEach(function(p){const m=enMano(e,p);e.ent[p]=m;e.ven[p]=0;e.dev[p]=0;});e.ventas=[];e.histDiario=[];normEmp(e);});
     addLog('Semana cerrada y archivada','gold');
@@ -562,7 +675,7 @@ function doLogin(){
   if(gv('lp')!==PASS){document.getElementById('lerr').textContent='Contraseña incorrecta.';return;}
   localStorage.setItem('ab_socio_sess','1');enter();
 }
-function doLogout(){localStorage.removeItem('ab_socio_sess');location.reload();}
+function doLogout(){if(!confirm('¿Cerrar sesión?'))return;localStorage.removeItem('ab_socio_sess');axSalir();location.reload();}
 function enter(){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';initApp();}
 async function initApp(){
   setSS('syncing');
@@ -580,7 +693,139 @@ async function initApp(){
     if(ch)renderAll();
   },20000);
 }
-if(localStorage.getItem('ab_socio_sess')==='1')enter();
+
+const AX={own:'christian',name:'Christian',
+  lema:'Tu centro de distribución: inventario mayor, tu equipo y los cobros, siempre al día.',
+  feats:[['📦','Inventario mayor','Lo que entra y lo que entregás'],['👥','Tu equipo de ventas','Pablo, Moisés y sus cuentas'],['💵','Cobros claros','Efectivo y SINPE de Joan y tu equipo']],
+  onOk:function(){enter();}};
+
+/* ===== ABASHA PRO · BIENVENIDA Y CONTRASEÑA PROPIA (fila "acceso" en la nube) ===== */
+var AX_ROW='acceso',AXD=null,AX_ON=true,AX_DONE=false,AX_CODE=null;
+function axLS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+async function axGet(){
+  try{const r=await fetch(SBU+'/rest/v1/sistema?id=eq.'+AX_ROW,{headers:SBH});if(!r.ok)throw 0;const j=await r.json();AX_ON=true;return (j&&j[0]&&j[0].data)||{};}
+  catch(e){AX_ON=false;return null;}
+}
+async function axPut(fn){
+  const d=await axGet();if(d===null)return false;
+  if(fn(d)===false)return false;
+  try{const r=await fetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},SBH,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:AX_ROW,data:d,updated_at:new Date().toISOString()}])});
+    if(!r.ok)return false;AXD=d;return true;}catch(e){return false;}
+}
+async function axHash(t){
+  t=AX.own+':'+t+':abasha-pro';
+  try{if(window.crypto&&crypto.subtle&&window.TextEncoder){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}}catch(e){}
+  var h=5381,h2=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);h=((h<<5)+h+c)|0;h2=((h2<<5)+h2^c)|0;}
+  return 'h'+(h>>>0).toString(16)+(h2>>>0).toString(16);
+}
+function axNorm(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function axNewCode(){
+  var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='',r=new Uint8Array(8);
+  try{crypto.getRandomValues(r);}catch(e){for(var i=0;i<8;i++)r[i]=Math.floor(Math.random()*256);}
+  for(var k=0;k<8;k++)o+=a[r[k]%a.length];
+  return o.slice(0,4)+'-'+o.slice(4);
+}
+function axMe(){return AXD&&AXD[AX.own]&&AXD[AX.own].h?AXD[AX.own]:null;}
+function axEl(id){return document.getElementById(id);}
+function axIn(id,ph,auto){return '<div class="ax-in"><input type="password" id="'+id+'" placeholder="'+(ph||'••••••')+'" autocomplete="'+(auto||'current-password')+'" onkeydown="if(event.key===\'Enter\')axGo()"><button type="button" class="ax-eye" onclick="axVer()">👁</button></div>';}
+function axVer(){document.querySelectorAll('#ax input[type=password],#ax input[data-v]').forEach(function(i){if(i.type==='password'){i.type='text';i.setAttribute('data-v','1');}else{i.type='password';}});}
+var AX_STEP='';
+function axShow(step){
+  AX_STEP=step;var c=axEl('ax-card'),h='',n=AX.name;
+  if(step==='welcome'){
+    h='<div class="ax-hi">👋</div><div class="ax-t">¡Hola, '+n+'!<br>Bienvenido a <span>Abasha Pro</span></div>'+
+      '<div class="ax-p">'+AX.lema+'</div>'+
+      AX.feats.map(function(f){return '<div class="ax-f"><i>'+f[0]+'</i><div>'+f[1]+'<small>'+f[2]+'</small></div></div>';}).join('')+
+      '<button class="ax-btn" onclick="axLS(\'ab_axw_'+AX.own+'\',\'1\');axShow(axMe()?\'login\':\'crear\')">Comenzar →</button>';
+  }else if(step==='crear'){
+    h='<div class="ax-t sm">Por favor, <span>creá tu contraseña</span></div>'+
+      '<div class="ax-p l">Es la llave de tu panel. Solo vos la vas a saber: nadie más puede verla, ni siquiera desde la base de datos.</div>'+
+      '<label class="ax-l">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 6 caracteres','new-password')+
+      '<label class="ax-l">Repetila</label>'+axIn('ax-p2','••••••','new-password')+
+      '<button class="ax-btn" onclick="axGo()">Crear contraseña →</button><div class="ax-err" id="ax-err"></div>';
+  }else if(step==='codigo'){
+    h='<div class="ax-hi">🔐</div><div class="ax-t sm">Tu código de <span>recuperación</span></div>'+
+      '<div class="ax-p l">Si algún día olvidás la contraseña, con este código creás una nueva. <b>Tomale captura o anotalo</b> en un lugar seguro: solo se muestra esta vez.</div>'+
+      '<div class="ax-code" id="ax-code">'+AX_CODE+'</div>'+
+      '<button class="ax-btn" onclick="axOk()">Ya lo guardé · Entrar →</button>';
+  }else if(step==='login'){
+    h='<div class="ax-t sm">Hola de nuevo, <span>'+n+'</span> 👋</div><div class="ax-p l">Ingresá tu contraseña para entrar.</div>'+
+      '<label class="ax-l">Contraseña</label>'+axIn('ax-p1')+
+      '<button class="ax-btn" onclick="axGo()">Entrar →</button><div class="ax-err" id="ax-err"></div>'+
+      '<button class="ax-link" onclick="axShow(\'recuperar\')">¿Olvidaste tu contraseña?</button>';
+  }else if(step==='recuperar'){
+    h='<div class="ax-t sm">Recuperar <span>contraseña</span></div><div class="ax-p l">Poné el código de recuperación que guardaste cuando creaste la contraseña.</div>'+
+      '<label class="ax-l">Código de recuperación</label><input type="text" id="ax-rc" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em;">'+
+      '<label class="ax-l">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 6 caracteres','new-password')+
+      '<label class="ax-l">Repetila</label>'+axIn('ax-p2','••••••','new-password')+
+      '<button class="ax-btn" onclick="axGo()">Guardar y entrar →</button><div class="ax-err" id="ax-err"></div>'+
+      '<button class="ax-link" onclick="axShow(\'login\')">← Volver</button>';
+  }else if(step==='cambiar'){
+    h='<div class="ax-t sm">Cambiar <span>contraseña</span></div>'+
+      '<label class="ax-l">Contraseña actual</label>'+axIn('ax-p0')+
+      '<label class="ax-l">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 6 caracteres','new-password')+
+      '<label class="ax-l">Repetila</label>'+axIn('ax-p2','••••••','new-password')+
+      '<button class="ax-btn" onclick="axGo()">Guardar →</button><div class="ax-err" id="ax-err"></div>'+
+      '<button class="ax-link" onclick="axHide()">Cancelar</button>';
+  }else if(step==='offline'){
+    h='<div class="ax-hi">📡</div><div class="ax-t sm">Sin <span>conexión</span></div><div class="ax-p l">Para entrar la primera vez en este teléfono necesitás internet. Revisá los datos o el wifi.</div>'+
+      '<button class="ax-btn" onclick="axInit()">Reintentar</button>';
+  }
+  c.innerHTML=h;axEl('ax').style.display='flex';
+  setTimeout(function(){var i=axEl('ax-p0')||axEl('ax-rc')||axEl('ax-p1');if(i)i.focus();},80);
+}
+function axHide(){axEl('ax').style.display='none';}
+function axErr(m){var e=axEl('ax-err');if(e)e.textContent=m;}
+function axV(id){var e=axEl(id);return e?e.value:'';}
+async function axGo(){
+  var s=AX_STEP,p1=axV('ax-p1'),p2=axV('ax-p2');axErr('');
+  if(s==='crear'||s==='recuperar'||s==='cambiar'){
+    if(p1.length<6)return axErr('La contraseña necesita al menos 6 caracteres.');
+    if(p1!==p2)return axErr('Las dos contraseñas no coinciden.');
+  }
+  if(s==='crear'){
+    var fresh=await axGet();if(fresh===null)return axErr('Sin conexión. Necesitás internet para crearla.');
+    AXD=fresh;if(axMe()){axShow('login');return axErr('Ya hay una contraseña creada. Ingresala.');}
+    var h=await axHash(p1);AX_CODE=axNewCode();var rc=await axHash('rec:'+axNorm(AX_CODE));
+    var ok=await axPut(function(d){if(d[AX.own]&&d[AX.own].h)return false;d[AX.own]={h:h,r:rc,iso:new Date().toISOString()};});
+    if(!ok)return axErr('No se pudo guardar. Revisá la conexión e intentá de nuevo.');
+    axLS('ab_acc_'+AX.own,h);axShow('codigo');
+  }else if(s==='login'){
+    var f2=await axGet();if(f2!==null)AXD=f2;
+    var me=axMe();if(!me)return axShow('crear');
+    var h2=await axHash(p1);if(h2!==me.h)return axErr('Contraseña incorrecta.');
+    axLS('ab_acc_'+AX.own,h2);axOk();
+  }else if(s==='recuperar'){
+    var f3=await axGet();if(f3===null)return axErr('Sin conexión.');AXD=f3;
+    var me3=axMe();if(!me3)return axShow('crear');
+    var r3=await axHash('rec:'+axNorm(axV('ax-rc')));if(r3!==me3.r)return axErr('El código de recuperación no es correcto.');
+    var h3=await axHash(p1);
+    if(!(await axPut(function(d){d[AX.own].h=h3;d[AX.own].iso=new Date().toISOString();})))return axErr('No se pudo guardar. Intentá de nuevo.');
+    axLS('ab_acc_'+AX.own,h3);axOk();axToast('Contraseña nueva guardada. Tu código de recuperación sigue siendo el mismo.');
+  }else if(s==='cambiar'){
+    var f4=await axGet();if(f4===null)return axErr('Sin conexión.');AXD=f4;
+    var me4=axMe();var h0=await axHash(axV('ax-p0'));
+    if(!me4||h0!==me4.h)return axErr('La contraseña actual no es correcta.');
+    var h4=await axHash(p1);
+    if(!(await axPut(function(d){d[AX.own].h=h4;d[AX.own].iso=new Date().toISOString();})))return axErr('No se pudo guardar. Intentá de nuevo.');
+    axLS('ab_acc_'+AX.own,h4);axHide();axToast('Contraseña cambiada ✓');
+  }
+}
+function axToast(m){try{toast(m);}catch(e){}}
+function axOk(){axHide();if(AX_DONE)return;AX_DONE=true;AX.onOk();}
+function axCambiar(){axShow('cambiar');}
+function axSalir(){axLS('ab_acc_'+AX.own,null);}
+async function axInit(){
+  axEl('ax').style.display='flex';axEl('ax-card').innerHTML='<div class="ax-p">Cargando…</div>';
+  AXD=await axGet();
+  var loc=axLS('ab_acc_'+AX.own),me=axMe();
+  if(AXD===null){if(loc){axOk();return;}axShow('offline');return;}
+  if(me&&loc&&loc===me.h){axOk();return;}
+  if(!me||!axLS('ab_axw_'+AX.own)){axShow('welcome');return;}
+  axShow('login');
+}
+
+axInit();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 </body>
