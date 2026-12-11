@@ -363,7 +363,7 @@ html[data-hc="1"] body{font-weight:500;}
     <div class="dias-grid" id="dias-grid"></div>
     <div class="ct" style="margin-top:4px;margin-bottom:0;"><div class="dot gr"></div>Mínimo diario: 10 unidades</div>
   </div>
-  <div class="card">
+  <div class="card" id="rank-card">
     <div class="ct"><div class="dot p"></div>Ranking del equipo</div>
     <div id="rank-mini"></div>
   </div>
@@ -459,7 +459,7 @@ html[data-hc="1"] body{font-weight:500;}
   <button class="bni" onclick="showP('vender',this)"><div class="bni-icon">💵</div><div class="bni-lbl">Vender</div></button>
   <button class="bni" onclick="showP('progreso',this)"><div class="bni-icon">⚡</div><div class="bni-lbl">Progreso</div></button>
   <button class="bni" onclick="showP('metas',this)"><div class="bni-icon">🎯</div><div class="bni-lbl">Metas</div></button>
-  <button class="bni" onclick="showP('ranking',this)"><div class="bni-icon">🏆</div><div class="bni-lbl">Ranking</div></button>
+  <button class="bni" id="bni-rank" onclick="showP('ranking',this)"><div class="bni-icon">🏆</div><div class="bni-lbl">Ranking</div></button>
 </nav>
 
 <!-- MODAL META -->
@@ -770,7 +770,16 @@ function fmt(n){return '₡'+Math.round(n).toLocaleString('es-CR');}
 function toast(msg,type){const d=document.createElement('div');d.className='ti '+(type||'success');d.textContent=msg;document.getElementById('toast').appendChild(d);setTimeout(()=>d.remove(),3500);}
 function openM(id){document.getElementById(id).classList.add('open');}
 function closeM(id){document.getElementById(id).classList.remove('open');}
+/* El equipo de Christian (Pablo, Moisés) no tiene ranking: su app es solo personal */
+function aplicarEquipo(){
+  const sin=esSocio();
+  const c=document.getElementById('rank-card'),b=document.getElementById('bni-rank');
+  if(c)c.style.display=sin?'none':'';
+  if(b)b.style.display=sin?'none':'';
+  if(sin){const pr=document.getElementById('p-ranking');if(pr&&pr.classList.contains('active')){const bi=document.querySelector('.bni');showP('inicio',bi);}}
+}
 function showP(id,btn){
+  if(id==='ranking'&&esSocio())id='inicio';
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));
   document.getElementById('p-'+id).classList.add('active');
@@ -1356,7 +1365,8 @@ function deudaSemV(e){
 }
 
 function renderAll(){
-  renderModo();renderInicio();renderHoyVend();renderMano();renderVender();renderProgreso();renderMetas();renderRanking();
+  renderModo();renderInicio();renderHoyVend();renderMano();renderVender();renderProgreso();renderMetas();if(!esSocio())renderRanking();
+  aplicarEquipo();
 }
 
 /* INIT */
