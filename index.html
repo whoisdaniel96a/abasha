@@ -649,7 +649,7 @@ function pagoDe(v){return v.pago==='sinpe'?'sinpe':'efectivo';}
 function cobrado(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.price||0);},0);}
 function unidadesPago(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.units||0);},0);}
 function efectivoPorLiquidar(e){
-  const liq=(e.liquidaciones||[]).reduce(function(a,l){return a+(l.monto||0);},0);
+  const liq=(e.liquidaciones||[]).reduce(function(a,l){return a+(l.monto||0)+(l.retenido||0);},0);
   return (e.efvoArrastre||0)+cobrado(e,'efectivo')-liq;
 }
 function debeA(e){
@@ -860,7 +860,9 @@ function renderMano(){
   h+='<div class="sep"></div>';
   if(esSocio()){h+='<div class="prow"><span class="lbl">'+(porCom()?'Ganado esta semana':'Salario por meta (proyectado)')+'</span><span style="color:var(--green)">'+fmt(miPlata(e))+'</span></div>'+
     (function(){const s=debeA(e);return '<div class="prow"><span class="lbl">'+(s>=0?'Efectivo que le das a Christian':'Christian te debe')+'</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.abs(s))+'</span></div>';})();}
-  else{h+='<div class="prow"><span class="lbl">Efectivo por liquidar a Joan</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.max(0,efectivoPorLiquidar(e)))+'</span></div>';}
+  else{h+='<div class="prow"><span class="lbl">Efectivo por liquidar a Joan</span><span style="color:var(--gold);font-weight:700;">'+fmt(Math.max(0,efectivoPorLiquidar(e)))+'</span></div>';
+    const ret=(e.liquidaciones||[]).reduce(function(a,l){return a+(l.retenido||0);},0);
+    if(ret>0)h+='<div class="prow"><span class="lbl">Te quedaste (₡1,000 por venta a ₡6,000)</span><span style="color:var(--green);font-weight:700;">'+fmt(ret)+'</span></div>';}
   h+='<div class="prow"><span class="lbl">'+(esSocio()?'Cobrado por SINPE (lo recibe Christian, se descuenta)':'Cobrado por SINPE (no se entrega)')+'</span><span style="color:var(--blue)">'+fmt(cobrado(e,'sinpe'))+'</span></div>';
   el.innerHTML=h;
 }

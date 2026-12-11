@@ -254,6 +254,14 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c5cad3;}
 .card{border-radius:14px;}
 .mc{border-radius:12px;}
 body{transition:background .25s,color .25s;}
+.lmodo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;}
+.lmodo button{border:1px solid rgba(var(--ink),.12);background:transparent;color:var(--dim);border-radius:10px;padding:10px 8px;cursor:pointer;font-family:'Exo 2';font-size:13px;font-weight:600;text-align:center;}
+.lmodo button small{display:block;font-size:10px;font-weight:400;color:var(--dim2);margin-top:2px;}
+.lmodo button.on{border-color:var(--gold);background:rgba(200,168,75,.1);color:var(--white);}
+.inv-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(var(--ink),.05);border:1px solid rgba(var(--ink),.08);border-radius:12px;padding:4px;margin-bottom:16px;}
+.inv-seg button{border:none;background:transparent;color:var(--dim);font-family:'Exo 2';font-size:14px;font-weight:600;padding:11px 8px;border-radius:9px;cursor:pointer;}
+.inv-seg button.on{background:var(--onyx2);color:var(--white);box-shadow:var(--shadow);}
+.inv-seg small{display:block;font-size:10px;font-weight:400;color:var(--dim2);margin-top:1px;}
 
 /* ===== MENÚ DESPLEGABLE (teléfono) ===== */
 .nav-menu-btn{display:none;align-items:center;gap:8px;flex:1;min-width:0;background:rgba(var(--ink),.05);border:1px solid rgba(var(--ink),.1);color:var(--white);border-radius:10px;padding:8px 12px;font-family:'Rajdhani';font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
@@ -561,7 +569,9 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
 <div id="page-inventario" class="page">
   <div class="stripe"></div>
   <div class="page-title">Inventario <span class="r">Abasha</span></div>
-  <div class="page-sub">Producto que te dan · Lo que entregás a tus vendedores</div>
+  <div class="page-sub">Producto de Christian · Tu fabricación</div>
+  <div class="inv-seg"><button data-t="christian" class="on" onclick="setInvTab('christian')">📦 Producto de Christian<small>Lo que te da y entregás</small></button><button data-t="fab" onclick="setInvTab('fab')">🏭 Mi fabricación<small>Lo que hacés vos</small></button></div>
+  <div id="inv-ch">
   <div id="ia"></div>
   <div class="metrics" id="im"></div>
   <div id="cuenta-box"></div>
@@ -587,6 +597,19 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
   </div>
 
   <div class="card"><div class="card-title"><div class="dot g"></div>Últimos Movimientos</div><div id="ilog" style="max-height:240px;overflow-y:auto;"></div></div>
+  </div>
+  <div id="inv-fab" style="display:none">
+    <div class="alert info"><span>ℹ</span>Tu inventario propio (lo que fabricás, cajas y materiales). No se mezcla con el producto de Christian. Vos lo editás; Christian solo lo puede ver.</div>
+    <div class="metrics" id="fab-metrics"></div>
+    <div class="fin-actions">
+      <button class="btn btn-green" onclick="fabAbrir('sumar')">＋ Sumar</button>
+      <button class="btn btn-red" onclick="fabAbrir('restar')">－ Restar</button>
+      <button class="btn btn-blue" onclick="fabAbrir('producir')">🏭 Producir</button>
+      <button class="btn btn-gold" onclick="fabAbrir('item')">＋ Artículo</button>
+    </div>
+    <div class="card"><div class="card-title"><div class="dot b"></div>Inventario</div><div class="chips" id="fab-chips"></div><div id="fab-list"></div></div>
+    <div class="card"><div class="card-title"><div class="dot g"></div>Movimientos</div><div id="fab-hist" style="max-height:420px;overflow-y:auto;"></div></div>
+  </div>
 </div>
 
 <!-- EMPLEADOS -->
@@ -602,6 +625,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
   </div>
   <div id="empgrid" class="emp-grid"></div>
   <div id="emp-off" style="margin-top:14px;"></div>
+  <div class="card" id="mil-box" style="margin-top:14px;"></div>
   <div class="card" style="margin-top:14px;">
     <div class="card-title"><div class="dot g"></div>Metas del vendedor · solo 2 metas</div>
     <div class="tbl-wrap"><table><thead><tr><th>Unidades / semana</th><th>Pago</th><th>Meta</th></tr></thead>
@@ -690,6 +714,9 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
     <button class="btn btn-red btn-full" onclick="addEmp()">Agregar Empleado</button>
   </div>
 </div>
+<div class="modal-bg" id="m-fab">
+  <div class="modal" style="max-width:460px;"><button class="modal-close" onclick="closeM('m-fab')">✕</button><div id="fab-mbody"></div></div>
+</div>
 <div class="modal-bg" id="m-fin">
   <div class="modal" style="max-width:460px;"><button class="modal-close" onclick="closeM('m-fin')">✕</button><div id="fin-mbody"></div></div>
 </div>
@@ -709,6 +736,8 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
   <div class="modal"><button class="modal-close" onclick="closeM('m-liq')">✕</button>
     <div class="modal-title">Liquidar <span style="color:var(--gold)">día</span></div><div class="modal-sub">Efectivo y producto que te entrega el vendedor. Lo cobrado por SINPE no se liquida.</div>
     <div class="fg"><label class="flabel">Vendedor</label><select id="lsel" onchange="prefillLiq()"></select></div>
+    <label class="flabel">¿Cómo liquida?</label>
+    <div class="lmodo" id="lmodo"><button type="button" data-m="completo" class="on" onclick="setLModo('completo')">Completo<small>te entrega todo</small></button><button type="button" data-m="sin" onclick="setLModo('sin')">Sin los ₡1,000<small>se queda ₡1,000 por venta a ₡6,000</small></button></div>
     <div class="fg"><label class="flabel">Efectivo recibido (₡)</label><input type="number" id="lefe" min="0" value="0" oninput="upLiqPrev()"></div>
     <div class="fg"><label class="flabel">Producto devuelto sin vender</label><select id="lprod" onchange="upLiqPrev()"><option value="gel">Gel Desengrasador</option><option value="cera">Cera Smart Wax</option></select></div>
     <div class="fg"><label class="flabel">Unidades devueltas (0 si no devuelve)</label><input type="number" id="ldev" min="0" value="0" oninput="upLiqPrev()"></div>
@@ -878,7 +907,7 @@ function pagoDe(v){return v.pago==='sinpe'?'sinpe':'efectivo';}
 function cobrado(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.price||0);},0);}
 function unidadesPago(e,m){return (e.ventas||[]).filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.units||0);},0);}
 function efectivoPorLiquidar(e){
-  const liq=(e.liquidaciones||[]).reduce(function(a,l){return a+(l.monto||0);},0);
+  const liq=(e.liquidaciones||[]).reduce(function(a,l){return a+(l.monto||0)+(l.retenido||0);},0);
   return (e.efvoArrastre||0)+cobrado(e,'efectivo')-liq;
 }
 async function refreshS(){
@@ -891,7 +920,7 @@ async function refreshS(){
 }
 function calcSal(v){if(v>=180)return 250000;if(v>=60)return 100000;return 0;}
 function toast(msg,type='success'){const d=document.createElement('div');d.className='toast-item '+type;d.textContent=trStr(msg);document.getElementById('toast').appendChild(d);setTimeout(()=>d.remove(),3500);}
-function openM(id){document.getElementById(id).classList.add('open');popSelects();renderCsemPrev();if(id==='m-liq')prefillLiq();}
+function openM(id){document.getElementById(id).classList.add('open');popSelects();renderCsemPrev();if(id==='m-liq'){LMODO='completo';document.querySelectorAll('#lmodo button').forEach(function(b){b.classList.toggle('on',b.dataset.m==='completo');});prefillLiq();}}
 function closeM(id){document.getElementById(id).classList.remove('open');}
 function showIt(id,btn){
   document.querySelectorAll('.ipane').forEach(p=>p.classList.remove('active'));
@@ -989,7 +1018,7 @@ async function entregarProd(){
 }
 function prefillLiq(){
   const emp=(S.empleados||[]).find(e=>e.id===parseInt(document.getElementById('lsel').value));
-  document.getElementById('lefe').value=emp?Math.max(0,efectivoPorLiquidar(emp)):0;
+  document.getElementById('lefe').value=emp?liqCalc(emp).aEntregar:0;
   document.getElementById('ldev').value=0;
   upLiqPrev();
 }
@@ -999,9 +1028,11 @@ function upLiqPrev(){
   const dev=parseInt(document.getElementById('ldev').value)||0;
   const efe=parseInt(document.getElementById('lefe').value)||0;
   const emp=S.empleados?.find(e=>e.id===eid);if(!emp)return;
-  const m=enMano(emp,prod),pend=efectivoPorLiquidar(emp);
+  const m=enMano(emp,prod),LC=liqCalc(emp),pend=LC.pend-LC.ret;
   document.getElementById('lprev').innerHTML=`<div class="pbox"><div class="ptitle">Resumen de ${emp.name}</div>
-    <div class="prow"><span class="lbl">Efectivo por liquidar</span><span style="color:var(--gold)">${fmt(Math.max(0,pend))}</span></div>
+    <div class="prow"><span class="lbl">Efectivo por liquidar</span><span style="color:var(--gold)">${fmt(LC.pend)}</span></div>
+    <div class="prow"><span class="lbl">Extra ₡1,000 (ventas a ₡6,000) sin liquidar</span><span style="color:var(--green)">${fmt(LC.xp)}</span></div>
+    ${LC.ret?`<div class="prow"><span class="lbl">Se queda ${emp.name}</span><span style="color:var(--blue)">− ${fmt(LC.ret)}</span></div>`:''}
     <div class="prow"><span class="lbl">Cobrado por SINPE (no se liquida)</span><span style="color:var(--blue)">${fmt(cobrado(emp,'sinpe'))}</span></div>
     <div class="prow"><span class="lbl">Te entrega ahora</span><span>${fmt(efe)}</span></div>
     <div class="prow"><span class="lbl">Quedaría pendiente</span><span style="color:${pend-efe>0?'var(--red)':'var(--green)'}">${fmt(Math.max(0,pend-efe))}</span></div>
@@ -1013,13 +1044,15 @@ async function devolver(){
   const prod=document.getElementById('lprod').value;
   const qty=parseInt(document.getElementById('ldev').value)||0;
   const efe=parseInt(document.getElementById('lefe').value)||0;
-  if(qty<=0&&efe<=0){toast('Poné el efectivo recibido o las unidades devueltas','error');return;}
+  if(qty<=0&&efe<=0&&!(LMODO==='sin'&&extraPend((S.empleados||[]).find(e=>e.id===eid)||{})>0)){toast('Poné el efectivo recibido o las unidades devueltas','error');return;}
   if(!(await refreshS())){toast('Sin conexión. No se guardó.','error');return;}
   const emp=S.empleados?.find(e=>e.id===eid);if(!emp){toast('No encontrado','error');return;}
   if(qty>enMano(emp,prod)){toast(`${emp.name} solo tiene ${enMano(emp,prod)} de ${PRODS[prod]} en mano`,'error');return;}
-  if(efe>0){
+  if(efe>0||(LMODO==='sin'&&liqCalc(emp).ret>0)){
     if(!emp.liquidaciones)emp.liquidaciones=[];
-    emp.liquidaciones.unshift({fechaISO:new Date().toISOString(),monto:efe});
+    const LC=liqCalc(emp),xJ=LMODO==='sin'?0:Math.min(LC.xp,efe);
+    emp.liquidaciones.unshift({fechaISO:new Date().toISOString(),monto:efe,retenido:LC.ret,extraJoan:xJ,modo:LMODO});
+    if(LC.ret)addLog(`${emp.name} se quedó ${fmt(LC.ret)} (₡1,000 por venta a ₡6,000)`,'blue');
     addLog(`Liquidación: ${emp.name} entregó ${fmt(efe)} en efectivo`,'green');
   }
   if(qty>0){
@@ -1040,11 +1073,11 @@ function renderCsemPrev(){
 }
 async function cerrarSemana(){
   if(!(await refreshS())){toast('Sin conexión. No se guardó.','error');return;}
-  const res=(S.empleados||[]).map(e=>({name:e.name,vendido:e.vendidoSemana,salario:calcSal(e.vendidoSemana),efectivo:unidadesPago(e,'efectivo'),sinpe:cobrado(e,'sinpe'),ingresos:(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0)}));
+  const res=(S.empleados||[]).map(e=>({name:e.name,u6:u6(e.ventas),extraGen:extraGen(e),extraRet:extraRet(e),vendido:e.vendidoSemana,salario:calcSal(e.vendidoSemana),efectivo:unidadesPago(e,'efectivo'),sinpe:cobrado(e,'sinpe'),ingresos:(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0)}));
   if(!S.semanas)S.semanas=[];
   S.semanas.push({fecha:ts(),empleados:res});
   ['gel','cera'].forEach(p=>{S.inv[p].vendidoAcum=(S.inv[p].vendidoAcum||0)+S.empleados.reduce((a,e)=>a+(e.ven[p]||0),0);});
-  S.empleados.forEach(e=>{['gel','cera'].forEach(p=>{const m=enMano(e,p);e.ent[p]=m;e.ven[p]=0;e.dev[p]=0;});e.efvoArrastre=efectivoPorLiquidar(e);e.liquidaciones=[];e.ventas=[];e.histDiario=[];normEmp(e);});
+  S.empleados.forEach(e=>{['gel','cera'].forEach(p=>{const m=enMano(e,p);e.ent[p]=m;e.ven[p]=0;e.dev[p]=0;});e.efvoArrastre=efectivoPorLiquidar(e);e.extraArrastre=extraPend(e);e.liquidaciones=[];e.ventas=[];e.histDiario=[];normEmp(e);});
   addLog('Semana cerrada y archivada (lo que sigue en mano pasa a la nueva semana)','gold');save(S);
   closeM('m-csem');renderAll();toast('Semana cerrada correctamente');
 }
@@ -1357,7 +1390,9 @@ function renderVDet(){
       fila('Vendido',W.u+' uds')+fila('Cobrado en efectivo',fmt(W.ef))+fila('Cobrado por SINPE',fmt(W.sp)+' ('+nW+')','var(--blue)')+
       (e.efvoArrastre?fila('Pendiente de semanas anteriores',fmt(e.efvoArrastre)):'')+
       fila('Efectivo que te entregó',fmt(liqW),'var(--green)')+fila('<b>Efectivo pendiente</b>','<b>'+fmt(Math.max(0,pend))+'</b>','var(--gold)')+
-      fila('Salario proyectado',fmt(calcSal(e.vendidoSemana)))+'</div>'+
+      fila('Salario proyectado',fmt(calcSal(e.vendidoSemana)))+
+      fila('💰 Ventas a ₡6,000 hoy / semana',u6(hoy)+' / '+u6(all)+' → '+fmt(extraGen(e)),'var(--green)')+
+      (extraRet(e)?fila('Se quedó (sin los ₡1,000)',fmt(extraRet(e)),'var(--blue)'):'')+'</div>'+
     '<div class="card"><div class="card-title"><div class="dot g"></div>Ventas de hoy</div>'+
       (hoy.length?hoy.map(function(v){return fila(hora(v.fechaISO)+' · '+v.tipo+' ×'+v.qty+' '+(sin(v)?'📲':'💵'),v.units+' uds · '+fmt(v.price));}).join(''):vacio('Sin ventas hoy.'))+'</div>'+
     '<div class="card"><div class="card-title"><div class="dot b"></div>SINPE de la semana</div>'+
@@ -1952,7 +1987,10 @@ async function reactivarEmp(id){
 }
 
 /* ===== DICCIONARIO ESPAÑOL → INGLÉS (pantalla del Admin) ===== */
-const EN={
+const EN={"Extra de ₡1,000 por cada venta a ₡6,000":"₡1,000 bonus per ₡6,000 sale","Te hicieron ganar (total)":"They made you (total)","Se lo quedaron ellos":"Kept by them","te hizo ganar en total":"made you in total","¿Cómo liquida?":"How do they settle?","Completo":"Full","te entrega todo":"hands over everything","Sin los ₡1,000":"Without the ₡1,000","se queda ₡1,000 por venta a ₡6,000":"keeps ₡1,000 per ₡6,000 sale","Todavía sin liquidar":"Not settled yet","Se quedó él (liquidado sin los ₡1,000)":"He kept it (settled without the ₡1,000)","Producto de Christian":"Christian's product","Mi fabricación":"My production","Lo que te da y entregás":"What he gives you & you deliver","Lo que hacés vos":"What you make","Producto de Christian · Tu fabricación":"Christian's product · Your production",
+"Sumar":"Add","Restar":"Subtract","Producir":"Produce","Artículo":"Item","Artículos":"Items","Producto terminado":"Finished product","Materia prima":"Raw material","Empaque / cajas":"Packaging / boxes","Fabricado hoy":"Made today","Bajo mínimo":"Below minimum","Agotado":"Out of stock","Bajo":"Low",
+"Fabricación":"Production","Compra":"Purchase","Devolución":"Return","Uso en producción":"Used in production","Venta":"Sale","Muestra / regalo":"Sample / gift","Dañado / merma":"Damaged / waste","Conteo real":"Real count","Inventario inicial":"Opening stock","Cajas":"Boxes","Frascos":"Bottles","Tapas":"Caps","Etiquetas":"Labels","mínimo":"minimum","tiene receta":"has recipe","lote":"batch",
+"Tu inventario propio (lo que fabricás, cajas y materiales). No se mezcla con el producto de Christian. Vos lo editás; Christian solo lo puede ver.":"Your own inventory (what you make, boxes and materials). It's not mixed with Christian's product. You edit it; Christian can only view it.",
 /* menú y páginas */
 "Resumen general":"Overview","Ventas en vivo":"Live sales","Cuentas, gastos y metas":"Accounts, expenses & goals","Tus ventas":"Your sales","Producto y entregas":"Stock & deliveries","Vendedores y liquidación":"Sellers & settlement","Ganancias y Christian":"Profits & Christian","Accesos":"Access",
 "Mis Ventas":"My Sales","Mis":"My","Inventario":"Inventory","Empleados":"Staff","Reportes":"Reports","Usuarios":"Users","Finanzas":"Finances","Salir":"Log out","Modo claro":"Light mode","Modo oscuro":"Dark mode","Idioma":"Language","Menú":"Menu",
@@ -2071,9 +2109,202 @@ const EN={
 "unidades entregadas a":"units delivered to","¿Cerrar sesión?":"Log out?","Respaldo:":"Backup:","de":"of","y":"and","con":"with","sin":"without","o":"or"
 };
 
+
+/* ===== MI FABRICACIÓN (fila "fab_joan"): aparte del producto que da Christian. Joan edita, Christian solo ve ===== */
+const FBKEY='ab_fab_v1';
+const FBCAT={producto:['🧴','Producto terminado'],material:['🧪','Materia prima'],empaque:['📦','Empaque / cajas'],otro:['•','Otro']};
+const FB_MOT_IN=['Fabricación','Compra','Devolución','Otro'];
+const FB_MOT_OUT=['Uso en producción','Venta','Muestra / regalo','Dañado / merma','Otro'];
+let FB=null,FBFILT='todos',INVTAB='christian';
+function defFab(){return {items:[
+  {id:'gel',name:'Gel desengrasador',cat:'producto',u:'uds',min:20,receta:[{id:'frascos',q:1},{id:'tapas',q:1},{id:'etiquetas',q:1}]},
+  {id:'cera',name:'Cera Smart Wax',cat:'producto',u:'uds',min:20,receta:[{id:'frascos',q:1},{id:'tapas',q:1},{id:'etiquetas',q:1}]},
+  {id:'cajas',name:'Cajas',cat:'empaque',u:'uds',min:20},
+  {id:'frascos',name:'Frascos',cat:'material',u:'uds',min:50},
+  {id:'tapas',name:'Tapas',cat:'material',u:'uds',min:50},
+  {id:'etiquetas',name:'Etiquetas',cat:'material',u:'uds',min:50}],movs:[]};}
+function fixFab(){if(!FB||typeof FB!=='object')FB=defFab();if(!Array.isArray(FB.items))FB.items=[];if(!Array.isArray(FB.movs))FB.movs=[];}
+async function loadFab(){
+  if(!FB){try{FB=JSON.parse(localStorage.getItem(FBKEY))||null;}catch(e){}fixFab();}
+  try{const r=await sbGet('sistema','?id=eq.fab_joan');if(r&&r.length&&r[0].data&&r[0].data.items){FB=r[0].data;fixFab();try{localStorage.setItem(FBKEY,JSON.stringify(FB));}catch(e){}}return true;}catch(e){return false;}
+}
+async function fabMutar(fn,msg){
+  await loadFab();
+  if(fn(FB)===false)return false;
+  try{localStorage.setItem(FBKEY,JSON.stringify(FB));}catch(e){}
+  setSS('syncing');
+  try{await sbUp('sistema',[{id:'fab_joan',data:FB,updated_at:new Date().toISOString()}]);setSS('ok');}
+  catch(e){setSS('offline');toast('Guardado en el teléfono. Se sube cuando haya conexión.','error');}
+  renderFab();if(msg)toast(msg);return true;
+}
+function fbItem(id){return FB.items.find(function(i){return i.id===id;});}
+function fbStock(id){return FB.movs.filter(function(m){return m.item===id;}).reduce(function(a,m){return a+(m.tipo==='salida'?-m.q:m.q);},0);}
+function fbEstado(it){const s=fbStock(it.id);if(s<=0)return ['Agotado','var(--red)'];if(it.min&&s<=it.min)return ['Bajo','var(--gold)'];return ['OK','var(--green)'];}
+function setInvTab(t){INVTAB=t;try{localStorage.setItem('ab_invtab',t);}catch(e){}
+  document.querySelectorAll('.inv-seg button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
+  document.getElementById('inv-ch').style.display=t==='christian'?'block':'none';
+  document.getElementById('inv-fab').style.display=t==='fab'?'block':'none';
+  if(t==='fab')renderFab();
+}
+function renderFab(){
+  const box=document.getElementById('fab-list');if(!box||!FB)return;
+  const hk=fdk(new Date().toISOString());
+  const bajos=FB.items.filter(function(i){return fbEstado(i)[0]!=='OK';});
+  const termin=FB.items.filter(function(i){return i.cat==='producto';}).reduce(function(a,i){return a+Math.max(0,fbStock(i.id));},0);
+  const hoyM=FB.movs.filter(function(m){return fdk(m.f)===hk;});
+  const fabHoy=hoyM.filter(function(m){return m.tipo==='entrada'&&m.lote;}).reduce(function(a,m){return a+m.q;},0);
+  document.getElementById('fab-metrics').innerHTML=mcard('blue','Artículos',FB.items.length,'en tu inventario')+mcard('green','Producto terminado',termin,'unidades listas')+
+    mcard('gold','Fabricado hoy',fabHoy,hoyM.length+' movimiento(s) hoy')+mcard('red','Bajo mínimo',bajos.length,bajos.length?bajos.map(function(i){return i.name;}).slice(0,3).join(', '):'todo en orden');
+  const ch=[['todos','Todos']].concat(Object.keys(FBCAT).map(function(k){return [k,FBCAT[k][1]];}));
+  document.getElementById('fab-chips').innerHTML=ch.map(function(c){return '<button class="chip'+(FBFILT===c[0]?' on':'')+'" onclick="FBFILT=\''+c[0]+'\';renderFab();">'+c[1]+'</button>';}).join('');
+  const its=FB.items.filter(function(i){return FBFILT==='todos'||i.cat===FBFILT;});
+  box.innerHTML=its.length?its.map(function(i){
+    const s=fbStock(i.id),e=fbEstado(i),pct=i.min?Math.min(100,Math.round(Math.max(0,s)/(i.min*2)*100)):100,c=FBCAT[i.cat]||FBCAT.otro;
+    return '<div class="mv" style="align-items:center;"><div class="mv-i" style="background:rgba(var(--ink),.05)">'+c[0]+'</div>'+
+      '<div class="mv-b"><div class="mv-t">'+i.name+'</div><div class="mv-s">'+c[1]+(i.min?' · mínimo '+i.min:'')+(i.receta&&i.receta.length?' · tiene receta':'')+'</div>'+
+      '<div class="bar-t" style="margin-top:5px;height:5px;"><div class="bar-f" style="width:'+pct+'%;background:'+e[1]+'"></div></div></div>'+
+      '<div style="text-align:right;min-width:62px;"><div class="mv-v" style="font-size:20px;color:'+(s<=0?'var(--red)':'var(--white)')+'">'+s+'</div><div style="font-size:10px;color:'+e[1]+';font-weight:700;">'+e[0]+'</div></div>'+
+      '<div style="display:flex;gap:4px;margin-left:4px;"><button class="btn btn-green btn-sm" style="padding:7px 10px;" onclick="fabAbrir(\'sumar\',\''+i.id+'\')">＋</button><button class="btn btn-red btn-sm" style="padding:7px 10px;" onclick="fabAbrir(\'restar\',\''+i.id+'\')">－</button><button class="btn btn-ghost btn-sm" style="padding:7px 9px;" onclick="fabAbrir(\'item\',\''+i.id+'\')">⚙</button></div></div>';
+  }).join(''):'<div style="color:var(--dim2);font-size:13px;">No hay artículos en esta categoría.</div>';
+  const hist=FB.movs.slice(0,40);
+  document.getElementById('fab-hist').innerHTML=hist.length?hist.map(function(m){
+    const it=fbItem(m.item),ent=m.tipo!=='salida';
+    return '<div class="mv"><div class="mv-i" style="background:'+(m.tipo==='ajuste'?'rgba(var(--ink),.05)':ent?'rgba(0,230,118,.12)':'rgba(232,25,44,.10)')+'">'+(m.tipo==='ajuste'?'✎':ent?'＋':'－')+'</div>'+
+      '<div class="mv-b"><div class="mv-t">'+(it?it.name:'(artículo borrado)')+' · '+(m.mot||'')+'</div><div class="mv-s">'+new Date(m.f).toLocaleString('es-CR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+(m.nota?' · '+m.nota:'')+(m.lote?' · lote '+m.lote:'')+'</div></div>'+
+      '<div class="mv-v" style="color:'+(m.tipo==='ajuste'?'var(--dim)':ent?'var(--green)':'var(--red)')+'">'+(m.tipo==='salida'?'−':(m.q<0?'−':'+'))+Math.abs(m.q)+'</div>'+
+      '<button class="mv-x" title="Borrar" onclick="fabBorrarMov(\''+m.id+'\')">✕</button></div>';
+  }).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin movimientos. Empezá sumando lo que tenés hoy.</div>';
+}
+function fbOpts(sel,filtro){return FB.items.filter(filtro||function(){return true;}).map(function(i){return '<option value="'+i.id+'"'+(i.id===sel?' selected':'')+'>'+i.name+' · hay '+fbStock(i.id)+'</option>';}).join('');}
+function fabAbrir(kind,arg){
+  if(!FB){fixFab();}
+  const b=document.getElementById('fab-mbody');let h='';
+  if(kind==='sumar'||kind==='restar'){
+    const s=kind==='sumar';
+    h='<div class="modal-title">'+(s?'Sumar al <span style="color:var(--green)">inventario</span>':'Restar del <span style="color:var(--red)">inventario</span>')+'</div><div class="modal-sub">'+(s?'Lo que entra: fabricaste, compraste o te devolvieron':'Lo que sale: lo usaste, lo vendiste o se dañó')+'</div>'+
+      fFg('Artículo','<select id="fb-item" onchange="fabPrev()">'+fbOpts(arg)+'</select>')+fFg('Cantidad',fNum('fb-q','','0').replace('<input','<input oninput="fabPrev()"'))+
+      fFg('Motivo','<select id="fb-mot">'+(s?FB_MOT_IN:FB_MOT_OUT).map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>')+
+      fFg('Nota (opcional)','<input type="text" id="fb-nota" placeholder="'+(s?'Ej: lote de la mañana':'Ej: cajas para la entrega de Jordán')+'">')+
+      '<div id="fb-prev" class="fin-hint"></div><button class="btn '+(s?'btn-green':'btn-red')+' btn-full" onclick="fabGuardar(\''+kind+'\')">'+(s?'Sumar':'Restar')+'</button>';
+  }else if(kind==='producir'){
+    const prods=FB.items.filter(function(i){return i.cat==='producto';});
+    h='<div class="modal-title">🏭 <span style="color:var(--blue)">Producir</span></div><div class="modal-sub">Suma producto terminado y resta solo los materiales de su receta</div>'+
+      (prods.length?fFg('¿Qué fabricaste?','<select id="fb-item" onchange="fabPrev()">'+fbOpts(arg,function(i){return i.cat==='producto';})+'</select>')+fFg('Cantidad fabricada',fNum('fb-q','','0').replace('<input','<input oninput="fabPrev()"'))+
+      fFg('Nota (opcional)','<input type="text" id="fb-nota" placeholder="Ej: lote 12">')+'<div id="fb-prev"></div><button class="btn btn-blue btn-full" onclick="fabGuardar(\'producir\')">Registrar producción</button>':
+      '<div class="alert info">Primero creá un artículo de tipo "Producto terminado".</div>');
+  }else if(kind==='item'){
+    const it=arg?fbItem(arg):null;
+    const mats=FB.items.filter(function(i){return i.cat!=='producto'&&(!it||i.id!==it.id);});
+    const rq=function(id){const r=it&&it.receta?it.receta.find(function(x){return x.id===id;}):null;return r?r.q:'';};
+    h='<div class="modal-title">'+(it?'Editar <span style="color:var(--blue)">'+it.name+'</span>':'Nuevo <span style="color:var(--blue)">artículo</span>')+'</div><div class="modal-sub">'+(it?'Hay '+fbStock(it.id)+' en inventario':'Producto, materia prima, caja u otro')+'</div>'+
+      fFg('Nombre','<input type="text" id="fb-name" value="'+(it?it.name:'')+'" placeholder="Ej: Cajas de 12, Bolsas, Esencia">')+
+      fFg('Tipo','<select id="fb-cat" onchange="document.getElementById(\'fb-rec\').style.display=this.value===\'producto\'?\'block\':\'none\'">'+Object.keys(FBCAT).map(function(k){return '<option value="'+k+'"'+(it&&it.cat===k?' selected':'')+'>'+FBCAT[k][0]+' '+FBCAT[k][1]+'</option>';}).join('')+'</select>')+
+      fFg('Avisarme cuando queden (mínimo)',fNum('fb-min',it?it.min:'','Ej: 20'))+
+      '<div id="fb-rec" style="display:'+(it&&it.cat==='producto'?'block':'none')+';"><label class="flabel">Receta: qué gasta cada unidad (opcional)</label>'+
+        (mats.length?mats.map(function(m){return '<div class="prow" style="gap:8px;"><span class="lbl">'+m.name+'</span><input type="number" inputmode="decimal" data-rec="'+m.id+'" value="'+rq(m.id)+'" placeholder="0" style="width:90px;padding:7px 9px;"></div>';}).join(''):'<div class="fin-hint">Creá materiales para armar la receta.</div>')+'<div style="height:12px;"></div></div>'+
+      (it?fFg('Conteo real (opcional)','<input type="number" inputmode="numeric" id="fb-conteo" placeholder="Si contaste y hay otra cantidad, ponela aquí">'):fFg('Cantidad que tenés hoy',fNum('fb-ini','','0')))+
+      '<button class="btn btn-blue btn-full" onclick="fabGuardar(\'item\',\''+(it?it.id:'')+'\')">Guardar</button>'+
+      (it?'<button class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="fabBorrarItem(\''+it.id+'\')">Eliminar artículo</button>':'');
+  }
+  b.innerHTML=h;openM('m-fab');fabPrev();
+}
+function fabPrev(){
+  const p=document.getElementById('fb-prev');if(!p)return;
+  const id=fv('fb-item'),q=parseFloat(fv('fb-q'))||0,it=fbItem(id);if(!it){p.innerHTML='';return;}
+  const s=fbStock(id);
+  if(document.querySelector('#fab-mbody .btn-blue')&&document.getElementById('fb-mot')===null){
+    const rec=(it.receta||[]).filter(function(r){return r.q>0&&fbItem(r.id);});
+    p.innerHTML='<div class="card" style="padding:12px 14px;margin-bottom:12px;"><div class="prow"><span class="lbl">'+it.name+'</span><span style="color:var(--green)">'+s+' → '+(s+q)+'</span></div>'+
+      (rec.length?rec.map(function(r){const m=fbItem(r.id),ms=fbStock(r.id),need=r.q*q;return '<div class="prow"><span class="lbl">− '+m.name+' ('+r.q+' c/u)</span><span style="color:'+(need>ms?'var(--red)':'var(--dim)')+'">'+ms+' → '+(ms-need)+'</span></div>';}).join(''):'<div class="fin-hint" style="margin:4px 0 0;">Sin receta: solo suma el producto. Podés ponerle receta en ⚙.</div>')+'</div>';
+  }else{
+    const sale=document.getElementById('fb-mot')&&FB_MOT_OUT.indexOf(fv('fb-mot'))>=0;
+    p.innerHTML=q?('Queda en '+(sale?s-q:s+q)+(sale&&q>s?' <span style="color:var(--red)">— no alcanza</span>':'')):('Hay '+s+' ahora');
+  }
+}
+async function fabGuardar(kind,arg){
+  const q=Math.round(parseFloat(fv('fb-q'))||0),nota=(fv('fb-nota')||'').trim(),iso=new Date().toISOString();
+  let ok=false;
+  if(kind==='sumar'||kind==='restar'){
+    const id=fv('fb-item');if(q<=0){toast('Poné una cantidad','error');return;}
+    ok=await fabMutar(function(D){
+      if(kind==='restar'&&q>fbStock(id)){toast('Solo hay '+fbStock(id)+' de '+fbItem(id).name,'error');return false;}
+      D.movs.unshift({id:fid(),item:id,tipo:kind==='sumar'?'entrada':'salida',q:q,mot:fv('fb-mot'),nota:nota,f:iso});if(D.movs.length>1500)D.movs.length=1500;
+    },(kind==='sumar'?'+':'−')+q+' '+(fbItem(id)||{}).name);
+  }else if(kind==='producir'){
+    const id=fv('fb-item');if(q<=0){toast('Poné la cantidad fabricada','error');return;}
+    ok=await fabMutar(function(D){
+      const it=fbItem(id);if(!it)return false;
+      const rec=(it.receta||[]).filter(function(r){return r.q>0&&fbItem(r.id);});
+      const falta=rec.find(function(r){return r.q*q>fbStock(r.id);});
+      if(falta&&!confirm('No alcanza '+fbItem(falta.id).name+' (hay '+fbStock(falta.id)+', se necesitan '+(falta.q*q)+'). ¿Registrar igual? Quedaría en negativo.'))return false;
+      const lote=String(D.movs.filter(function(m){return m.lote;}).reduce(function(a,m){return Math.max(a,parseInt(m.lote)||0);},0)+1);
+      rec.forEach(function(r){D.movs.unshift({id:fid(),item:r.id,tipo:'salida',q:Math.round(r.q*q*100)/100,mot:'Uso en producción',nota:'Para '+q+' '+it.name,lote:lote,f:iso});});
+      D.movs.unshift({id:fid(),item:id,tipo:'entrada',q:q,mot:'Fabricación',nota:nota,lote:lote,f:iso});
+    },'Producción registrada: '+q);
+  }else if(kind==='item'){
+    const name=fv('fb-name').trim();if(!name){toast('Poné un nombre','error');return;}
+    const cat=fv('fb-cat'),min=Math.max(0,parseInt(fv('fb-min'))||0);
+    const receta=[];document.querySelectorAll('#fab-mbody [data-rec]').forEach(function(i){const v=parseFloat(i.value)||0;if(v>0)receta.push({id:i.getAttribute('data-rec'),q:v});});
+    ok=await fabMutar(function(D){
+      if(arg){const it=D.items.find(function(x){return x.id===arg;});if(!it)return false;it.name=name;it.cat=cat;it.min=min;it.receta=cat==='producto'?receta:[];
+        const c=fv('fb-conteo');if(c!==''){const dif=Math.round(parseFloat(c)||0)-fbStock(it.id);if(dif!==0)D.movs.unshift({id:fid(),item:it.id,tipo:'ajuste',q:dif,mot:'Conteo real',nota:'',f:iso});}}
+      else{const nid=fid();D.items.push({id:nid,name:name,cat:cat,u:'uds',min:min,receta:cat==='producto'?receta:[]});
+        const ini=Math.round(parseFloat(fv('fb-ini'))||0);if(ini>0)D.movs.unshift({id:fid(),item:nid,tipo:'entrada',q:ini,mot:'Inventario inicial',nota:'',f:iso});}
+    },'Artículo guardado');
+  }
+  if(ok)closeM('m-fab');
+}
+async function fabBorrarMov(id){if(!confirm('¿Borrar este movimiento? El inventario se recalcula.'))return;await fabMutar(function(D){D.movs=D.movs.filter(function(m){return m.id!==id;});},'Movimiento borrado');}
+async function fabBorrarItem(id){
+  if(fbStock(id)!==0){toast('Primero dejalo en 0 (restá lo que queda) para eliminarlo','error');return;}
+  if(!confirm('¿Eliminar este artículo?'))return;
+  const ok=await fabMutar(function(D){D.items=D.items.filter(function(i){return i.id!==id;});D.items.forEach(function(i){if(i.receta)i.receta=i.receta.filter(function(r){return r.id!==id;});});},'Artículo eliminado');
+  if(ok)closeM('m-fab');
+}
+
+
+/* ===== EXTRA DE ₡1,000 POR CADA PRODUCTO VENDIDO A ₡6,000 (equipo de Joan) ===== */
+const EXTRA6=1000;
+function u6(list){return (list||[]).filter(function(v){return v.id==='suelto6';}).reduce(function(a,v){return a+(v.units||0);},0);}
+function extraGen(e){return u6(e.ventas)*EXTRA6;}
+function extraRet(e){return (e.liquidaciones||[]).reduce(function(a,l){return a+(l.retenido||0);},0);}
+function extraJoanL(e){return (e.liquidaciones||[]).reduce(function(a,l){return a+(l.extraJoan||0);},0);}
+function extraPend(e){return Math.max(0,(e.extraArrastre||0)+extraGen(e)-extraRet(e)-extraJoanL(e));}
+function extraArch(name){return (S.semanas||[]).reduce(function(a,s){const m=(s.empleados||[]).find(function(x){return x.name===name;});if(m){a.u+=m.u6||0;a.gen+=m.extraGen||0;a.ret+=m.extraRet||0;}return a;},{u:0,gen:0,ret:0});}
+let LMODO='completo';
+function setLModo(m){LMODO=m;document.querySelectorAll('#lmodo button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});prefillLiqMonto();}
+function liqCalc(emp){
+  const pend=Math.max(0,efectivoPorLiquidar(emp)),xp=extraPend(emp);
+  const ret=LMODO==='sin'?Math.min(xp,pend):0;
+  return {pend:pend,xp:xp,ret:ret,aEntregar:pend-ret};
+}
+function prefillLiqMonto(){
+  const emp=(S.empleados||[]).find(function(e){return e.id===parseInt(document.getElementById('lsel').value);});
+  document.getElementById('lefe').value=emp?liqCalc(emp).aEntregar:0;upLiqPrev();
+}
+function renderMil(){
+  const el=document.getElementById('mil-box');if(!el)return;
+  const emps=(S.empleados||[]).filter(function(e){return e.active!==false||(e.ventas||[]).length;});
+  const fs=emps.map(function(e){const a=extraArch(e.name),hoy=u6((e.ventas||[]).filter(function(v){return esHoyISO(v.fechaISO);}));
+    const gen=extraGen(e)+a.gen,ret=extraRet(e)+a.ret;
+    return {e:e,hoy:hoy,uS:u6(e.ventas),genS:extraGen(e),uT:u6(e.ventas)+a.u,gen:gen,ret:ret,tuyo:gen-ret,pend:extraPend(e)};});
+  const T=fs.reduce(function(a,f){a.hoy+=f.hoy;a.genS+=f.genS;a.gen+=f.gen;a.ret+=f.ret;a.tuyo+=f.tuyo;return a;},{hoy:0,genS:0,gen:0,ret:0,tuyo:0});
+  el.innerHTML='<div class="card-title"><div class="dot g"></div>💰 Extra de ₡1,000 por cada venta a ₡6,000</div>'+
+    '<div class="metrics" style="margin-bottom:12px;">'+mcard('green','Te hicieron ganar (total)',fmt(T.tuyo),'de '+fmt(T.gen)+' generados')+mcard('gold','Esta semana',fmt(T.genS),'hoy '+fmt(T.hoy*EXTRA6))+mcard('blue','Se lo quedaron ellos',fmt(T.ret),'liquidado sin los ₡1,000')+'</div>'+
+    fs.map(function(f){return '<div class="card" style="margin-bottom:9px;padding:14px 16px;"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;"><b style="font-size:15px;">'+f.e.name+'</b><span style="font-family:Bebas Neue;font-size:24px;color:var(--green);">'+fmt(f.tuyo)+'</span></div>'+
+      '<div style="font-size:11px;color:var(--dim2);margin:-6px 0 8px;text-align:right;">te hizo ganar en total</div>'+
+      '<div class="prow"><span class="lbl">Hoy · ventas a ₡6,000</span><span>'+f.hoy+' → '+fmt(f.hoy*EXTRA6)+'</span></div>'+
+      '<div class="prow"><span class="lbl">Esta semana · ventas a ₡6,000</span><span>'+f.uS+' → '+fmt(f.genS)+'</span></div>'+
+      '<div class="prow"><span class="lbl">Total histórico · ventas a ₡6,000</span><span>'+f.uT+' → '+fmt(f.gen)+'</span></div>'+
+      '<div class="prow"><span class="lbl">Se quedó él (liquidado sin los ₡1,000)</span><span style="color:var(--blue)">'+fmt(f.ret)+'</span></div>'+
+      (f.pend?'<div class="prow"><span class="lbl">Todavía sin liquidar</span><span style="color:var(--gold)">'+fmt(f.pend)+'</span></div>':'')+'</div>';}).join('')+
+    '<div class="alert info" style="margin:4px 0 0;"><span>ℹ</span>Cada producto suelto vendido a ₡6,000 deja ₡1,000 extra. Las ventas a ₡5,000 y los combos no suman. Al liquidar elegís si te entrega todo o se queda sus ₡1,000.</div>';
+}
+
 function renderAll(){
   (S.empleados||[]).forEach(normEmp);
-  renderFin();
+  renderMil();
+  renderFin();renderFab();
   renderDash();renderPers();renderInv();renderCuenta();renderHoy();renderPLin();renderVDet();renderEmps();renderRep();renderRGE();renderUsers();
 }
 
@@ -2084,7 +2315,8 @@ async function initApp(){
   if(LANG==='en')setLang('en');
   F=loadFinL();fixFin();
   setSS('syncing');
-  await loadFin();
+  await loadFin();await loadFab();
+  try{const it=localStorage.getItem('ab_invtab');if(it)setInvTab(it);}catch(e){}
   const loaded=await loadCloud();
   await loadSocio();
   S=loadL();if(fixEmps())save(S);renderAll();
@@ -2094,6 +2326,7 @@ async function initApp(){
     try{
       await loadSocio();renderInv();
       if(!document.getElementById('m-fin').classList.contains('open')){const fa=JSON.stringify(F);await loadFin();if(JSON.stringify(F)!==fa)renderFin();}
+      if(!document.getElementById('m-fab').classList.contains('open')){const fb0=JSON.stringify(FB);await loadFab();if(JSON.stringify(FB)!==fb0)renderFab();}
       const rows=await sbGet('sistema','?id=eq.main');
       if(rows&&rows.length>0&&rows[0].data){
         const rs=JSON.stringify(rows[0].data);const ls=JSON.stringify(S);

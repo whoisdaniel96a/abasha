@@ -195,6 +195,7 @@ input:focus,select:focus{border-color:rgba(200,168,75,.5);}
     <button class="btn" style="color:var(--red);border-color:rgba(232,25,44,.35);" onclick="reiniciarTodo()">⟳ Reiniciar mis datos</button>
   </div>
   <div id="inv-cards"></div>
+  <div class="card"><div class="ct">🏭 Fabricación de Joan · solo lectura</div><div id="inv-fabj"></div></div>
   <div class="card"><div class="ct">Entregas a Joan</div><div id="inv-entregas"></div></div>
   <div class="card"><div class="ct">Movimientos</div><div id="inv-log" style="max-height:260px;overflow-y:auto;"></div></div>
 </div>
@@ -477,7 +478,20 @@ function renderEquipo(){
   document.getElementById('eq-lista').innerHTML=SOC.empleados.length?SOC.empleados.map(function(e){return empCard(e,modoDe(e)==='meta'?' · 🎯 por meta':' · 💸 comisión').replace(/<\/div>$/,modoCtl(e)+'</div>');}).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin vendedores. Agregá el primero.</div>';
 }
 
+let FABJ=null;
+function renderFabJ(){
+  const el=document.getElementById('inv-fabj');if(!el)return;
+  if(!FABJ||!Array.isArray(FABJ.items)||!FABJ.items.length){el.innerHTML='<div style="color:var(--dim2);font-size:13px;">Joan todavía no cargó su inventario de fabricación.</div>';return;}
+  const mv=FABJ.movs||[];
+  const st=function(id){return mv.filter(function(m){return m.item===id;}).reduce(function(a,m){return a+(m.tipo==='salida'?-m.q:m.q);},0);};
+  const cat={producto:'🧴',material:'🧪',empaque:'📦',otro:'•'};
+  el.innerHTML=FABJ.items.map(function(i){const s=st(i.id),c=s<=0?'c-r':(i.min&&s<=i.min?'c-y':'c-g');
+      return '<div class="prow"><span class="l">'+(cat[i.cat]||'•')+' '+i.name+(i.min&&s<=i.min?' · bajo':'')+'</span><span class="'+c+'"><b>'+s+'</b></span></div>';}).join('')+
+    (mv.length?'<div class="sep"></div><div style="font-size:11px;color:var(--dim2);margin-bottom:4px;">ÚLTIMOS MOVIMIENTOS</div>'+mv.slice(0,8).map(function(m){const it=FABJ.items.find(function(x){return x.id===m.item;});
+      return '<div class="prow"><span class="l">'+new Date(m.f).toLocaleDateString('es-CR',{day:'numeric',month:'short'})+' · '+(it?it.name:'—')+' · '+(m.mot||'')+'</span><span class="'+(m.tipo==='salida'?'c-r':'c-g')+'">'+(m.tipo==='salida'||m.q<0?'−':'+')+Math.abs(m.q)+'</span></div>';}).join(''):'');
+}
 function renderInv(){
+  renderFabJ();
   document.getElementById('inv-cards').innerHTML=['gel','cera'].map(function(p){
     const i=SOC.inv[p],d=disp(p);
     return '<div class="card"><div class="ct">'+PRODS[p]+'</div><div class="invbox">'+
@@ -681,12 +695,14 @@ async function initApp(){
   setSS('syncing');
   const m=await getRow('main'),s=await getRow('socio');
   M=(m===false)?null:m;
+  const fj=await getRow('fab_joan');if(fj!==false)FABJ=fj;
   if(s===false){SOC=defSoc();fixSoc();setSS('offline');}
   else if(s===null){SOC=defSoc();fixSoc();await putSoc();}
   else{SOC=s;fixSoc();setSS(m===false?'offline':'ok');}
   renderAll();
   setInterval(async function(){
     const m2=await getRow('main'),s2=await getRow('socio');let ch=false;
+    const fj2=await getRow('fab_joan');if(fj2&&JSON.stringify(fj2)!==JSON.stringify(FABJ)){FABJ=fj2;ch=true;}
     if(m2&&JSON.stringify(m2)!==JSON.stringify(M)){M=m2;ch=true;}
     if(s2&&JSON.stringify(s2)!==JSON.stringify(SOC)){SOC=s2;fixSoc();ch=true;}
     setSS((m2===false||s2===false)?'offline':'ok');
