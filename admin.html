@@ -254,6 +254,45 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c5cad3;}
 .card{border-radius:14px;}
 .mc{border-radius:12px;}
 body{transition:background .25s,color .25s;}
+/* ===== PALETAS DE TEMA ===== */
+:root{--acc:#E8192C;--acc2:#C8A84B;--accrgb:232,25,44;}
+html[data-theme="light"]{--acc:#D3122A;--acc2:#9A6B00;--accrgb:211,18,42;}
+html[data-pal="oceano"]{--onyx:#06101A;--onyx2:#0B1824;--onyx3:#122232;--acc:#22B8F0;--acc2:#2DD4BF;--accrgb:34,184,240;--blue:#38BDF8;--navbg:rgba(6,16,26,.94);}
+html[data-pal="oceano"][data-theme="light"]{--onyx:#EEF5FA;--onyx2:#FFFFFF;--onyx3:#E2EEF6;--acc:#0369A1;--acc2:#0F766E;--accrgb:3,105,161;--blue:#0369A1;--navbg:rgba(255,255,255,.95);}
+html[data-pal="esmeralda"]{--onyx:#06110D;--onyx2:#0B1A14;--onyx3:#11241C;--acc:#10B981;--acc2:#A3E635;--accrgb:16,185,129;--navbg:rgba(6,17,13,.94);}
+html[data-pal="esmeralda"][data-theme="light"]{--onyx:#EFF7F3;--onyx2:#FFFFFF;--onyx3:#E2F0E9;--acc:#047857;--acc2:#4D7C0F;--accrgb:4,120,87;--navbg:rgba(255,255,255,.95);}
+html[data-pal="oro"]{--onyx:#0D0B07;--onyx2:#16130C;--onyx3:#1F1B12;--acc:#D4AF37;--acc2:#F1DE9C;--accrgb:212,175,55;--gold:#D4AF37;--navbg:rgba(13,11,7,.94);}
+html[data-pal="oro"][data-theme="light"]{--onyx:#F8F5EE;--onyx2:#FFFFFF;--onyx3:#F0EADC;--acc:#8A6A12;--acc2:#5B4A1F;--accrgb:138,106,18;--gold:#8A6A12;--navbg:rgba(255,255,255,.95);}
+html[data-pal="purpura"]{--onyx:#0D0816;--onyx2:#150F21;--onyx3:#1E162D;--acc:#A855F7;--acc2:#EC4899;--accrgb:168,85,247;--navbg:rgba(13,8,22,.94);}
+html[data-pal="purpura"][data-theme="light"]{--onyx:#F6F2FB;--onyx2:#FFFFFF;--onyx3:#ECE4F6;--acc:#7E22CE;--acc2:#BE185D;--accrgb:126,34,206;--navbg:rgba(255,255,255,.95);}
+html[data-pal="atardecer"]{--onyx:#120A08;--onyx2:#1B110D;--onyx3:#251813;--acc:#FB923C;--acc2:#F43F5E;--accrgb:251,146,60;--navbg:rgba(18,10,8,.94);}
+html[data-pal="atardecer"][data-theme="light"]{--onyx:#FBF4EF;--onyx2:#FFFFFF;--onyx3:#F5E7DD;--acc:#C2410C;--acc2:#BE123C;--accrgb:194,65,12;--navbg:rgba(255,255,255,.95);}
+html[data-pal="grafito"]{--onyx:#0A0A0A;--onyx2:#141414;--onyx3:#1C1C1C;--acc:#E5E7EB;--acc2:#9CA3AF;--accrgb:229,231,235;--blue:#93C5FD;--navbg:rgba(10,10,10,.94);}
+html[data-pal="grafito"][data-theme="light"]{--onyx:#F4F4F5;--onyx2:#FFFFFF;--onyx3:#E9E9EC;--acc:#18181B;--acc2:#52525B;--accrgb:24,24,27;--blue:#1D4ED8;--navbg:rgba(255,255,255,.95);}
+.nav-logo span,.page-title .r{color:var(--acc);}
+.page-title .g{color:var(--acc2);}
+.stripe{background:linear-gradient(90deg,transparent,var(--acc) 30%,var(--acc2) 70%,transparent);}
+.nav-tab.active{color:var(--acc);background:rgba(var(--accrgb),.09);border:1px solid rgba(var(--accrgb),.22);}
+.nd-item.active{border-color:rgba(var(--accrgb),.5);background:rgba(var(--accrgb),.08);}
+.nd-item.active .nd-t{color:var(--acc);}
+.inv-seg button.on,.lmodo button.on{outline:1px solid rgba(var(--accrgb),.35);}
+/* selector de temas */
+.tm-mode{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px;}
+.tm-mode button{border:1px solid rgba(var(--ink),.12);background:transparent;color:var(--dim);border-radius:10px;padding:10px 6px;cursor:pointer;font-family:'Exo 2';font-size:13px;font-weight:600;}
+.tm-mode button.on{border-color:var(--acc);color:var(--white);background:rgba(var(--accrgb),.1);}
+.tm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tm-card{border:2px solid rgba(var(--ink),.08);border-radius:14px;padding:6px;cursor:pointer;background:transparent;text-align:left;color:var(--white);font-family:'Exo 2';}
+.tm-card.on{border-color:var(--acc);}
+.tm-prev{border-radius:9px;height:78px;padding:7px;display:flex;flex-direction:column;gap:5px;overflow:hidden;}
+.tm-bar{height:9px;border-radius:3px;display:flex;align-items:center;gap:4px;padding:0 4px;}
+.tm-bar i{display:block;width:14px;height:3px;border-radius:2px;}
+.tm-box{flex:1;border-radius:5px;padding:5px;display:flex;flex-direction:column;gap:4px;}
+.tm-line{height:4px;border-radius:2px;}
+.tm-sw{display:flex;gap:3px;margin-top:auto;}
+.tm-sw i{width:12px;height:12px;border-radius:50%;display:block;}
+.tm-name{font-size:13px;font-weight:700;padding:7px 4px 2px;display:flex;justify-content:space-between;align-items:center;}
+.tm-name small{font-size:10px;color:var(--dim2);font-weight:400;display:block;}
+
 .lmodo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;}
 .lmodo button{border:1px solid rgba(var(--ink),.12);background:transparent;color:var(--dim);border-radius:10px;padding:10px 8px;cursor:pointer;font-family:'Exo 2';font-size:13px;font-weight:600;text-align:center;}
 .lmodo button small{display:block;font-size:10px;font-weight:400;color:var(--dim2);margin-top:2px;}
@@ -356,7 +395,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
 .goal-btns .btn{white-space:nowrap;padding:9px 8px;}
 
 </style>
-<script>try{var _t=localStorage.getItem("ab_theme");if(_t)document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("ab_theme")||"dark";if(_t==="auto")_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",_t);var _p=localStorage.getItem("ab_pal");if(_p&&_p!=="abasha")document.documentElement.setAttribute("data-pal",_p);}catch(e){}</script>
 
 <link rel="manifest" href="manifest-admin.json">
 <link rel="icon" href="admin-192.png">
@@ -420,7 +459,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
       <div class="sync-dot" id="sdot"></div>
       <span class="sync-lbl" id="slbl">Conectando...</span>
       <button class="nav-ico js-lang" onclick="toggleLang()" title="Idioma">EN</button>
-      <button class="nav-ico js-theme" onclick="toggleTheme()" title="Tema">☀️</button>
+      <button class="nav-ico" onclick="abrirTemas()" title="Temas">🎨</button>
       <button class="nav-ico" onclick="axCambiar()" title="Cambiar contraseña">🔑</button>
       <span class="user-badge" id="ubadge">ADMIN</span>
       <button class="bsm" onclick="doLogout()">Salir</button>
@@ -429,7 +468,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
   <div class="nav-drawer" id="nav-drawer">
     <div class="nd-grid" id="nd-grid"></div>
     <div class="nd-foot">
-      <button class="btn btn-ghost js-theme-l" onclick="toggleTheme()">☀️ Modo claro</button>
+      <button class="btn btn-ghost" onclick="abrirTemas()">🎨 Temas</button>
       <button class="btn btn-ghost js-lang-l" onclick="toggleLang()">🇺🇸 English</button>
       <button class="btn btn-ghost" onclick="toggleMenu(false);axCambiar()">🔑 Contraseña</button>
       <button class="btn btn-ghost" onclick="doLogout()">Salir</button>
@@ -713,6 +752,9 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
     <div class="fg"><label class="flabel">Zona / Descripción</label><input type="text" id="ez" placeholder="Zona Norte..."></div>
     <button class="btn btn-red btn-full" onclick="addEmp()">Agregar Empleado</button>
   </div>
+</div>
+<div class="modal-bg" id="m-tema">
+  <div class="modal" style="max-width:480px;"><button class="modal-close" onclick="closeM('m-tema')">✕</button><div id="tema-body"></div></div>
 </div>
 <div class="modal-bg" id="m-fab">
   <div class="modal" style="max-width:460px;"><button class="modal-close" onclick="closeM('m-fab')">✕</button><div id="fab-mbody"></div></div>
@@ -1870,15 +1912,8 @@ function showPage(id){
 }
 /* tema */
 function getTheme(){try{return localStorage.getItem('ab_theme')||'dark';}catch(e){return 'dark';}}
-function setTheme(t){
-  document.documentElement.setAttribute('data-theme',t);
-  try{localStorage.setItem('ab_theme',t);}catch(e){}
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#FFFFFF':'#07090D');
-  updThemeBtns();
-}
-function toggleTheme(){setTheme(getTheme()==='light'?'dark':'light');}
 function updThemeBtns(){
-  const l=getTheme()==='light';
+  const l=modoReal(getTheme())==='light';
   document.querySelectorAll('.js-theme').forEach(function(b){b.textContent=l?'🌙':'☀️';b.title=l?'Modo oscuro':'Modo claro';});
   document.querySelectorAll('.js-theme-l').forEach(function(b){b.textContent=l?'🌙 Modo oscuro':'☀️ Modo claro';});
   document.querySelectorAll('.js-lang').forEach(function(b){b.textContent=LANG==='en'?'ES':'EN';});
@@ -1987,7 +2022,7 @@ async function reactivarEmp(id){
 }
 
 /* ===== DICCIONARIO ESPAÑOL → INGLÉS (pantalla del Admin) ===== */
-const EN={"Extra de ₡1,000 por cada venta a ₡6,000":"₡1,000 bonus per ₡6,000 sale","Te hicieron ganar (total)":"They made you (total)","Se lo quedaron ellos":"Kept by them","te hizo ganar en total":"made you in total","¿Cómo liquida?":"How do they settle?","Completo":"Full","te entrega todo":"hands over everything","Sin los ₡1,000":"Without the ₡1,000","se queda ₡1,000 por venta a ₡6,000":"keeps ₡1,000 per ₡6,000 sale","Todavía sin liquidar":"Not settled yet","Se quedó él (liquidado sin los ₡1,000)":"He kept it (settled without the ₡1,000)","Producto de Christian":"Christian's product","Mi fabricación":"My production","Lo que te da y entregás":"What he gives you & you deliver","Lo que hacés vos":"What you make","Producto de Christian · Tu fabricación":"Christian's product · Your production",
+const EN={"Temas":"Themes","Elegí cómo se ve tu panel. Se guarda en este teléfono.":"Choose how your panel looks. Saved on this phone.","Modo":"Mode","Oscuro":"Dark","Claro":"Light","Automático":"Automatic","Paleta":"Palette","La original":"The original","Océano":"Ocean","Azul profundo":"Deep blue","Esmeralda":"Emerald","Verde fresco":"Fresh green","Oro":"Gold","Elegante, de lujo":"Elegant, luxury","Púrpura":"Purple","Moderno y creativo":"Modern & creative","Atardecer":"Sunset","Cálido, con energía":"Warm & energetic","Grafito":"Graphite","Minimalista, sobrio":"Minimal & clean","Sigue el modo de tu teléfono":"Follows your phone's mode","aplicado":"applied","Tema":"Theme","Extra de ₡1,000 por cada venta a ₡6,000":"₡1,000 bonus per ₡6,000 sale","Te hicieron ganar (total)":"They made you (total)","Se lo quedaron ellos":"Kept by them","te hizo ganar en total":"made you in total","¿Cómo liquida?":"How do they settle?","Completo":"Full","te entrega todo":"hands over everything","Sin los ₡1,000":"Without the ₡1,000","se queda ₡1,000 por venta a ₡6,000":"keeps ₡1,000 per ₡6,000 sale","Todavía sin liquidar":"Not settled yet","Se quedó él (liquidado sin los ₡1,000)":"He kept it (settled without the ₡1,000)","Producto de Christian":"Christian's product","Mi fabricación":"My production","Lo que te da y entregás":"What he gives you & you deliver","Lo que hacés vos":"What you make","Producto de Christian · Tu fabricación":"Christian's product · Your production",
 "Sumar":"Add","Restar":"Subtract","Producir":"Produce","Artículo":"Item","Artículos":"Items","Producto terminado":"Finished product","Materia prima":"Raw material","Empaque / cajas":"Packaging / boxes","Fabricado hoy":"Made today","Bajo mínimo":"Below minimum","Agotado":"Out of stock","Bajo":"Low",
 "Fabricación":"Production","Compra":"Purchase","Devolución":"Return","Uso en producción":"Used in production","Venta":"Sale","Muestra / regalo":"Sample / gift","Dañado / merma":"Damaged / waste","Conteo real":"Real count","Inventario inicial":"Opening stock","Cajas":"Boxes","Frascos":"Bottles","Tapas":"Caps","Etiquetas":"Labels","mínimo":"minimum","tiene receta":"has recipe","lote":"batch",
 "Tu inventario propio (lo que fabricás, cajas y materiales). No se mezcla con el producto de Christian. Vos lo editás; Christian solo lo puede ver.":"Your own inventory (what you make, boxes and materials). It's not mixed with Christian's product. You edit it; Christian can only view it.",
@@ -2301,6 +2336,46 @@ function renderMil(){
     '<div class="alert info" style="margin:4px 0 0;"><span>ℹ</span>Cada producto suelto vendido a ₡6,000 deja ₡1,000 extra. Las ventas a ₡5,000 y los combos no suman. Al liquidar elegís si te entrega todo o se queda sus ₡1,000.</div>';
 }
 
+
+/* ===== TEMAS: paleta + modo (oscuro / claro / automático) ===== */
+const PALETAS=[
+  ['abasha','Abasha','La original',{d:['#07090D','#0C0F16','#E8192C','#C8A84B','#00BFFF'],l:['#F2F4F8','#FFFFFF','#D3122A','#9A6B00','#0277BD']}],
+  ['oceano','Océano','Azul profundo',{d:['#06101A','#0B1824','#22B8F0','#2DD4BF','#38BDF8'],l:['#EEF5FA','#FFFFFF','#0369A1','#0F766E','#0369A1']}],
+  ['esmeralda','Esmeralda','Verde fresco',{d:['#06110D','#0B1A14','#10B981','#A3E635','#00BFFF'],l:['#EFF7F3','#FFFFFF','#047857','#4D7C0F','#0277BD']}],
+  ['oro','Oro','Elegante, de lujo',{d:['#0D0B07','#16130C','#D4AF37','#F1DE9C','#00BFFF'],l:['#F8F5EE','#FFFFFF','#8A6A12','#5B4A1F','#0277BD']}],
+  ['purpura','Púrpura','Moderno y creativo',{d:['#0D0816','#150F21','#A855F7','#EC4899','#00BFFF'],l:['#F6F2FB','#FFFFFF','#7E22CE','#BE185D','#0277BD']}],
+  ['atardecer','Atardecer','Cálido, con energía',{d:['#120A08','#1B110D','#FB923C','#F43F5E','#00BFFF'],l:['#FBF4EF','#FFFFFF','#C2410C','#BE123C','#0277BD']}],
+  ['grafito','Grafito','Minimalista, sobrio',{d:['#0A0A0A','#141414','#E5E7EB','#9CA3AF','#93C5FD'],l:['#F4F4F5','#FFFFFF','#18181B','#52525B','#1D4ED8']}]
+];
+function getPal(){try{return localStorage.getItem('ab_pal')||'abasha';}catch(e){return 'abasha';}}
+function modoReal(t){if(t==='auto')return (window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';return t==='light'?'light':'dark';}
+function aplicarTema(){
+  const t=getTheme(),p=getPal(),real=modoReal(t),h=document.documentElement;
+  h.setAttribute('data-theme',real);
+  if(p==='abasha')h.removeAttribute('data-pal');else h.setAttribute('data-pal',p);
+  const pal=PALETAS.find(function(x){return x[0]===p;})||PALETAS[0];
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',pal[3][real==='light'?'l':'d'][real==='light'?1:0]);
+  updThemeBtns();
+}
+function setTheme(t){try{localStorage.setItem('ab_theme',t);}catch(e){}aplicarTema();renderTemas();}
+function setPal(p){try{localStorage.setItem('ab_pal',p);}catch(e){}aplicarTema();renderTemas();toast('Tema '+((PALETAS.find(function(x){return x[0]===p;})||[])[1]||'')+' aplicado 🎨');}
+function toggleTheme(){setTheme(modoReal(getTheme())==='light'?'dark':'light');}
+try{if(window.matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(getTheme()==='auto')aplicarTema();});}catch(e){}
+function abrirTemas(){toggleMenu(false);renderTemas();openM('m-tema');}
+function renderTemas(){
+  const el=document.getElementById('tema-body');if(!el)return;
+  const t=getTheme(),p=getPal(),real=modoReal(t),k=real==='light'?'l':'d';
+  el.innerHTML='<div class="modal-title">🎨 <span style="color:var(--acc)">Temas</span></div><div class="modal-sub">Elegí cómo se ve tu panel. Se guarda en este teléfono.</div>'+
+    '<label class="flabel">Modo</label><div class="tm-mode">'+[['dark','🌙 Oscuro'],['light','☀️ Claro'],['auto','📱 Automático']].map(function(m){return '<button class="'+(t===m[0]?'on':'')+'" onclick="setTheme(\''+m[0]+'\')">'+m[1]+'</button>';}).join('')+'</div>'+
+    (t==='auto'?'<div class="fin-hint" style="margin-top:-8px;">Sigue el modo de tu teléfono (ahora: '+(real==='light'?'claro':'oscuro')+').</div>':'')+
+    '<label class="flabel">Paleta</label><div class="tm-grid">'+PALETAS.map(function(x){const c=x[3][k],tx=real==='light'?'rgba(16,24,39,.18)':'rgba(255,255,255,.16)';
+      return '<button class="tm-card'+(p===x[0]?' on':'')+'" onclick="setPal(\''+x[0]+'\')">'+
+        '<div class="tm-prev" style="background:'+c[0]+';border:1px solid '+tx+';">'+
+          '<div class="tm-bar" style="background:'+c[1]+'"><i style="background:'+c[2]+'"></i><i style="background:'+tx+'"></i><i style="background:'+tx+'"></i></div>'+
+          '<div class="tm-box" style="background:'+c[1]+'"><div class="tm-line" style="width:60%;background:'+c[2]+'"></div><div class="tm-line" style="width:85%;background:'+tx+'"></div><div class="tm-sw"><i style="background:'+c[2]+'"></i><i style="background:'+c[3]+'"></i><i style="background:'+c[4]+'"></i></div></div>'+
+        '</div><div class="tm-name"><span>'+x[1]+'<small>'+x[2]+'</small></span>'+(p===x[0]?'<span style="color:var(--acc)">✓</span>':'')+'</div></button>';}).join('')+'</div>';
+}
+
 function renderAll(){
   (S.empleados||[]).forEach(normEmp);
   renderMil();
@@ -2310,7 +2385,7 @@ function renderAll(){
 
 /* INIT */
 async function initApp(){
-  buildNav();startTr();
+  aplicarTema();buildNav();startTr();
   try{const pg=localStorage.getItem('ab_adm_pg');if(pg&&document.getElementById('page-'+pg)){CUR_PAGE=pg;document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-'+pg);});markNav();}}catch(e){}
   if(LANG==='en')setLang('en');
   F=loadFinL();fixFin();
