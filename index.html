@@ -355,6 +355,7 @@ html[data-hc="1"] body{font-weight:500;}
 <div id="p-inicio" class="page active">
   <div id="hero-box" class="hero"></div>
   <div class="card" id="modo-box" style="display:none"></div>
+  <div class="card" id="acad-banner" style="display:none"></div>
   <div class="card" id="hoy-box"></div>
   <div class="card" id="mano-box"></div>
   <div class="g2" id="stats-grid"></div>
@@ -453,12 +454,19 @@ html[data-hc="1"] body{font-weight:500;}
   <div class="card" id="rank-full"></div>
 </div>
 
+<div id="p-academia" class="page">
+  <div style="font-family:'Bebas Neue';font-size:26px;letter-spacing:.05em;margin-bottom:2px;">Academia <span style="color:var(--blue)">Abasha</span></div>
+  <div style="font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--dim2);margin-bottom:16px;">Entrená · Vendé más · Certificate</div>
+  <div id="acad-main"></div>
+</div>
+
 <!-- BOTTOM NAV -->
 <nav class="bnav">
   <button class="bni active" onclick="showP('inicio',this)"><div class="bni-icon">🏠</div><div class="bni-lbl">Inicio</div></button>
   <button class="bni" onclick="showP('vender',this)"><div class="bni-icon">💵</div><div class="bni-lbl">Vender</div></button>
   <button class="bni" onclick="showP('progreso',this)"><div class="bni-icon">⚡</div><div class="bni-lbl">Progreso</div></button>
   <button class="bni" onclick="showP('metas',this)"><div class="bni-icon">🎯</div><div class="bni-lbl">Metas</div></button>
+  <button class="bni" id="bni-acad" onclick="showP('academia',this)"><div class="bni-icon">🎓</div><div class="bni-lbl">Academia</div></button>
   <button class="bni" id="bni-rank" onclick="showP('ranking',this)"><div class="bni-icon">🏆</div><div class="bni-lbl">Ranking</div></button>
 </nav>
 
@@ -776,10 +784,11 @@ function aplicarEquipo(){
   const c=document.getElementById('rank-card'),b=document.getElementById('bni-rank');
   if(c)c.style.display=sin?'none':'';
   if(b)b.style.display=sin?'none':'';
+  const ba=document.getElementById('bni-acad');if(ba)ba.style.display=sin?'none':'';
   if(sin){const pr=document.getElementById('p-ranking');if(pr&&pr.classList.contains('active')){const bi=document.querySelector('.bni');showP('inicio',bi);}}
 }
 function showP(id,btn){
-  if(id==='ranking'&&esSocio())id='inicio';
+  if((id==='ranking'||id==='academia')&&esSocio())id='inicio';
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));
   document.getElementById('p-'+id).classList.add('active');
@@ -1365,9 +1374,127 @@ function deudaSemV(e){
 }
 
 function renderAll(){
-  renderModo();renderInicio();renderHoyVend();renderMano();renderVender();renderProgreso();renderMetas();if(!esSocio())renderRanking();
+  renderModo();renderInicio();renderHoyVend();renderMano();renderVender();renderProgreso();renderMetas();if(!esSocio())renderRanking();if(typeof renderAcad==="function")renderAcad();
   aplicarEquipo();
 }
+
+/* ACAD: contenido base de entrenamiento (editable por Joan; se guarda en la fila 'academia') */
+var ACAD_DEF={
+ reto:'Reto del día: llegá a 10 unidades y ofrecé el combo al menos 3 veces.',
+ lecciones:[
+ {id:'l1',ic:'👋',t:'Saludo y primer contacto',txt:'Sonreí, mirá a los ojos y saludá primero: "Buenas, ¿cómo está?". No arranques hablando de precio. Presentate con tu nombre y decí en una frase qué vendés: "Le cuento rápido, tenemos un desengrasador que deja el carro como nuevo."\nTip: tené el producto en la mano, limpio y a la vista.'},
+ {id:'l2',ic:'🔎',t:'Detectar la necesidad',txt:'Antes de ofrecer, preguntá: "¿Usted lava el carro en la casa o lo lleva a lavar?", "¿Se le pone difícil la grasa en el motor o el rin?". Lo que responda es lo que le vas a vender. Escuchá más de lo que hablás.'},
+ {id:'l3',ic:'🧪',t:'Demostración rápida',txt:'Una demostración de 20 segundos vende más que 5 minutos de explicación. Aplicá un poco en una zona sucia (rin, parrilla, llanta) y mostrá la diferencia. Pedile al cliente que lo toque o lo huela. Que lo pruebe él mismo.'},
+ {id:'l4',ic:'💰',t:'Precios y combos',txt:'Precio normal: ₡6,000 por unidad. Precio amigo: ₡5,000 (solo para conocidos o clientes que repiten). Combos: 2 productos iguales ₡10,000, y Pulidor + Cera ₡10,000.\nRegla de oro: siempre ofrecé primero el precio normal y después el combo. No regalés el precio amigo a desconocidos.'},
+ {id:'l5',ic:'🛡️',t:'Manejar "no, gracias" y "está caro"',txt:'"Está caro": no bajés el precio, mostrá el valor: "Le rinde para muchos lavados y se ahorra ir al lavacar". Si lo duda, ofrecé el combo: sale más barato por unidad.\n"Lo pienso": preguntá "¿Qué le haría falta para decidirse hoy?" y dejá tu contacto con una sonrisa.\n"No, gracias": agradecé con respeto. Un cliente bien tratado puede volver.'},
+ {id:'l6',ic:'🤝',t:'Cierre y cobro',txt:'Cerrá con una pregunta fácil: "¿Se lleva uno o aprovecha el combo?". Confirmá cuánto es y cómo paga. Efectivo: contá el vuelto frente al cliente. SINPE: esperá a ver el comprobante en tu pantalla antes de entregar el producto. Registrá la venta en la app enseguida, no al final del día.'},
+ {id:'l7',ic:'⛽',t:'Orden y respeto en la gasolinera',txt:'Estás en un lugar de trabajo ajeno: pedí permiso al encargado, usá tu uniforme o presentación limpia, no estorbés a los clientes que cargan combustible ni a las bombas, no discutás con otros vendedores ni con el personal. Dejá tu zona limpia. Tu comportamiento cuida el contrato de todos.'},
+ {id:'l8',ic:'🧾',t:'Cuadre del día',txt:'Al cerrar: contá lo que te queda en mano, compará con lo registrado en la app y separá el efectivo. Lo que no cuadra se avisa ese mismo día. Revisá cuántas unidades hiciste frente al mínimo de 10 y anotá qué te funcionó para repetirlo mañana.'}
+ ],
+ quiz:[
+ {q:'¿Cuál es el precio normal de un producto suelto?',o:['₡5,000','₡6,000','₡10,000'],a:1},
+ {q:'¿Cuánto cuesta el combo de 2 productos iguales?',o:['₡10,000','₡12,000','₡11,000'],a:0},
+ {q:'Un cliente paga por SINPE. ¿Cuándo entregás el producto?',o:['Cuando dice que ya pagó','Después de ver el comprobante en tu pantalla','Al final del día'],a:1},
+ {q:'¿Cuál es el mínimo diario de unidades?',o:['5','10','20'],a:1},
+ {q:'Un cliente dice "está caro". ¿Qué hacés?',o:['Le bajo el precio a ₡5,000','Le muestro el valor y le ofrezco el combo','Me voy'],a:1},
+ {q:'¿Cuándo se registra la venta en la app?',o:['Enseguida de cobrarla','Al final de la semana','Solo si me acuerdo'],a:0},
+ {q:'En la gasolinera, ¿qué es lo correcto?',o:['Ofrecer parado en medio de las bombas','Pedir permiso al encargado y no estorbar a los clientes','Competir a gritos con otros vendedores'],a:1}
+ ],
+ check:{
+  antes:['Uniforme y presentación limpios','Producto de muestra listo y limpio','Cuadré lo que llevo en mano','Pedí permiso/saludé al encargado'],
+  durante:['Saludé primero a cada cliente','Hice demostración','Ofrecí el combo','Registré cada venta enseguida'],
+  cierre:['Conté lo que me quedó','Cuadré efectivo y SINPE','Dejé mi zona limpia','Anoté qué me funcionó hoy']
+ }
+};
+function acadCont(A){A=A||{};return {reto:(A.reto!=null?A.reto:ACAD_DEF.reto),lecciones:(A.lecciones&&A.lecciones.length?A.lecciones:ACAD_DEF.lecciones),quiz:ACAD_DEF.quiz,check:ACAD_DEF.check};}
+function acadMetricas(e){
+  var vs=(e.ventas||[]),ahora=Date.now(),sem=7*864e5,x={u:0,n6:0,n5:0,cb:0,sp:0,lin:0,dias:{},horas:{},ult:0};
+  vs.forEach(function(v){var t=new Date(v.fechaISO).getTime();if(!t)return;if(t>x.ult)x.ult=t;if(ahora-t>sem)return;
+    var u=v.units||0;x.u+=u;x.lin++;
+    if(v.id==='suelto6')x.n6+=u;else if(v.id==='suelto5')x.n5+=u;else x.cb+=u;
+    if(v.pago==='sinpe')x.sp++;
+    var d=new Date(t);x.dias[d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()]=1;
+    var h=d.getHours();x.horas[h]=(x.horas[h]||0)+u;});
+  x.nd=Object.keys(x.dias).length;x.ppd=x.nd?x.u/x.nd:0;
+  x.p5=x.u?Math.round(100*x.n5/x.u):0;x.p6=x.u?Math.round(100*x.n6/x.u):0;x.pc=x.u?Math.round(100*x.cb/x.u):0;
+  x.psp=x.lin?Math.round(100*x.sp/x.lin):0;
+  var bh=-1,bv=0;Object.keys(x.horas).forEach(function(h){if(x.horas[h]>bv){bv=x.horas[h];bh=+h;}});x.mh=bh;
+  return x;}
+function acadHora(h){if(h<0)return '—';var f=function(n){return (n%12||12)+(n<12?' am':' pm');};return f(h)+' – '+f((h+1)%24);}
+
+/* ===== ACADEMIA (vendedores) ===== */
+var ACAD=null,QZ=null,ACAD_LOADED=false;
+function aesc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function acadC(){return acadCont(ACAD);}
+async function loadAcad(){try{var r=await fetch(SBU+'/rest/v1/sistema?id=eq.academia',{headers:SBH});if(!r.ok)return;var d=await r.json();ACAD=(d&&d[0]&&d[0].data&&Object.keys(d[0].data).length)?d[0].data:null;ACAD_LOADED=true;renderAcad();}catch(e){}}
+function acadMe(){var e=getMyEmp();if(!e)return null;if(!e.acad)e.acad={done:{},quiz:null,chk:{}};if(!e.acad.done)e.acad.done={};if(!e.acad.chk)e.acad.chk={};return e.acad;}
+function hoyKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function acadTips(e){
+  var m=acadMetricas(e),t=[],hoy=getVentasHoy().reduce(function(a,v){return a+(v.units||0);},0);
+  if(!m.u){t.push(['🚀','Todavía no tenés ventas esta semana. Empezá con la lección 1 y salí a hacer tus primeros contactos: lo importante es ofrecer a mucha gente.']);return t;}
+  if(hoy<10)t.push(['🎯','Hoy llevás '+hoy+' de 10 unidades. Te faltan '+(10-hoy)+' para el mínimo diario.']);else t.push(['✅','Hoy ya cumpliste el mínimo diario de 10. Seguí sumando.']);
+  if(m.nd>=2)t.push(['📈','Tu promedio es de '+(Math.round(m.ppd*10)/10)+' unidades por día que trabajás (mínimo 10).']);
+  if(m.p5>=50&&m.u>=4)t.push(['💡','El '+m.p5+'% de tus ventas son a ₡5,000. Ofrecé primero el precio normal de ₡6,000 y dejá el precio amigo para clientes conocidos.']);
+  if(m.cb===0&&m.u>=5)t.push(['🎁','No has vendido combos esta semana. Después de cada venta suelta preguntá: "¿Aprovecha el combo de Pulidor + Cera?"']);
+  else if(m.pc>=30)t.push(['🔥','Los combos son el '+m.pc+'% de tus ventas. Muy bien, eso sube tu venta por cliente.']);
+  if(m.mh>=0&&m.u>=6)t.push(['⏰','Tu mejor horario esta semana: '+acadHora(m.mh)+'. Procurá estar en tu puesto en esa hora.']);
+  if(m.psp>=60&&m.lin>=4)t.push(['📲','Mucho SINPE esta semana. Recordá confirmar el comprobante antes de entregar.']);
+  return t;}
+function acadPct(e){var c=acadC(),a=(e&&e.acad)||{done:{}};var n=c.lecciones.filter(function(l){return a.done&&a.done[l.id];}).length;return {n:n,t:c.lecciones.length};}
+function acadCert(e){return !!(e&&e.acad&&e.acad.quiz&&(e.acad.quiz.best||e.acad.quiz.score)>=80);}
+function renderAcad(){
+  var box=document.getElementById('acad-main'),ban=document.getElementById('acad-banner');
+  var e=getMyEmp();if(!e)return;
+  if(esSocio()){if(ban)ban.style.display='none';var bn=document.getElementById('bni-acad');if(bn)bn.style.display='none';return;}
+  var c=acadC(),p=acadPct(e),cert=acadCert(e),a=e.acad||{done:{},chk:{}};
+  if(ban){
+    if(p.n<p.t){ban.style.display='';ban.innerHTML='<div class="ct"><div class="dot b"></div>Academia Abasha</div><div style="font-size:14px;margin-bottom:8px;">Vas '+p.n+' de '+p.t+' lecciones. Entrenate para vender más.</div><button class="btn-primary" onclick="showP(\'academia\',document.getElementById(\'bni-acad\'))">🎓 Seguir entrenando</button>';}
+    else if(c.reto){ban.style.display='';ban.innerHTML='<div class="ct"><div class="dot g"></div>Reto del día</div><div style="font-size:14px;">'+aesc(c.reto)+'</div>';}
+    else ban.style.display='none';
+  }
+  if(!box)return;
+  var h='';
+  h+='<div class="card"><div class="ct"><div class="dot g"></div>Reto del día</div><div style="font-size:14px;line-height:1.5;">'+aesc(c.reto||'Sin reto por ahora.')+'</div>'+(e.puesto?'<div class="prow" style="margin-top:10px"><span class="lbl">⛽ Mi puesto</span><span>'+aesc(e.puesto)+'</span></div>':'')+'</div>';
+  if(e.coach)h+='<div class="card"><div class="ct"><div class="dot p"></div>Nota de tu coach ('+aesc(jefe())+')</div><div style="font-size:14px;line-height:1.5;">'+aesc(e.coach)+'</div></div>';
+  h+='<div class="card"><div class="ct"><div class="dot b"></div>Mi coach</div>'+acadTips(e).map(function(t){return '<div class="alert info" style="align-items:flex-start;"><span>'+t[0]+'</span><span>'+aesc(t[1])+'</span></div>';}).join('')+'</div>';
+  var pc=p.t?Math.round(100*p.n/p.t):0;
+  h+='<div class="card"><div class="ct"><div class="dot p"></div>Mi avance</div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Lecciones '+p.n+'/'+p.t+'</span><span>'+(cert?'🏅 Certificado Abasha':(a.quiz?'Examen: '+a.quiz.score+'%':'Examen pendiente'))+'</span></div><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;"><div style="height:100%;width:'+pc+'%;background:var(--green);"></div></div></div>';
+  var hk=hoyKey(),ck=(a.chk&&a.chk[hk])||{};
+  h+='<div class="card"><div class="ct"><div class="dot gr"></div>Checklist de hoy</div>';
+  [['antes','🌅 Antes de salir'],['durante','⚡ Durante la venta'],['cierre','🌙 Al cerrar']].forEach(function(g){
+    h+='<div style="font-family:Rajdhani;font-weight:700;letter-spacing:.1em;font-size:12px;margin:8px 0 2px;">'+g[1]+'</div>';
+    c.check[g[0]].forEach(function(it,i){var id=g[0]+i;h+='<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;"><input type="checkbox" '+(ck[id]?'checked ':'')+'onchange="acadChk(\''+id+'\',this.checked)" style="width:20px;height:20px;flex:none;"><span>'+aesc(it)+'</span></label>';});});
+  h+='</div>';
+  h+='<div class="card"><div class="ct"><div class="dot r"></div>Lecciones</div>';
+  c.lecciones.forEach(function(l){var d=a.done&&a.done[l.id];
+    h+='<details style="border-bottom:1px solid rgba(255,255,255,.06);padding:8px 0;"><summary style="cursor:pointer;font-size:15px;font-weight:600;list-style:none;">'+(d?'✅ ':(l.ic||'📘')+' ')+aesc(l.t)+'</summary><div style="font-size:14px;line-height:1.6;margin:8px 0;white-space:pre-line;">'+aesc(l.txt)+'</div>'+(d?'<div style="color:var(--green);font-size:12px;">Completada</div>':'<button class="btn-primary" onclick="acadDone(\''+aesc(l.id)+'\')">Marcar como lista ✓</button>')+'</details>';});
+  h+='</div>';
+  h+='<div class="card" id="acad-quiz"></div>';
+  box.innerHTML=h;renderQuiz();
+}
+async function acadDone(id){var ok=await mutarYo(function(e){var a=acadMe();if(!a)return false;a.done[id]=new Date().toISOString();},'Lección completada ✓');if(ok)renderAcad();}
+async function acadChk(id,v){await mutarYo(function(e){var a=acadMe();if(!a)return false;var k=hoyKey();if(!a.chk[k])a.chk[k]={};if(v)a.chk[k][id]=1;else delete a.chk[k][id];
+  var ks=Object.keys(a.chk).sort();while(ks.length>14){delete a.chk[ks.shift()];}});}
+function renderQuiz(){
+  var el=document.getElementById('acad-quiz');if(!el)return;var e=getMyEmp(),c=acadC(),q=c.quiz;
+  var h='<div class="ct"><div class="dot p"></div>Examen Abasha</div>';
+  if(!QZ){
+    var pr=e&&e.acad&&e.acad.quiz;
+    h+='<div style="font-size:14px;margin-bottom:10px;">'+q.length+' preguntas. Con 80% o más ganás tu <b>Certificado Abasha</b> 🏅.'+(pr?'<br>Tu último resultado: <b>'+pr.score+'%</b>'+(pr.score>=80?' · aprobado':''):'')+'</div><button class="btn-primary" onclick="quizStart()">'+(pr?'Repetir examen':'Empezar examen')+'</button>';
+  }else if(QZ.i<q.length){
+    var it=q[QZ.i];h+='<div style="font-size:12px;color:var(--dim2);margin-bottom:6px;">Pregunta '+(QZ.i+1)+' de '+q.length+'</div><div style="font-size:15px;font-weight:600;margin-bottom:10px;">'+aesc(it.q)+'</div>';
+    it.o.forEach(function(o,k){h+='<button class="btn-ghost" style="display:block;width:100%;text-align:left;margin-bottom:8px;text-transform:none;letter-spacing:0;font-size:14px;" onclick="quizAns('+k+')">'+aesc(o)+'</button>';});
+  }else{
+    var ok=QZ.ans.filter(function(x,i){return x===q[i].a;}).length,sc=Math.round(100*ok/q.length);
+    h+='<div style="font-size:30px;text-align:center;">'+(sc>=80?'🏅':'📚')+'</div><div style="text-align:center;font-size:16px;font-weight:700;">'+sc+'% · '+ok+' de '+q.length+'</div><div style="text-align:center;font-size:14px;margin:6px 0 10px;">'+(sc>=80?'¡Aprobaste! Ya tenés tu Certificado Abasha.':'Repasá las lecciones y volvé a intentarlo. Vos podés.')+'</div><button class="btn-primary" onclick="quizEnd()">Listo</button>';
+  }
+  el.innerHTML=h;
+}
+function quizStart(){QZ={i:0,ans:[]};renderQuiz();}
+function quizAns(k){QZ.ans.push(k);QZ.i++;renderQuiz();if(QZ.i>=acadC().quiz.length){var q=acadC().quiz,ok=QZ.ans.filter(function(x,i){return x===q[i].a;}).length,sc=Math.round(100*ok/q.length);
+  mutarYo(function(e){var a=acadMe();if(!a)return false;var best=a.quiz&&a.quiz.best?a.quiz.best:0;a.quiz={score:sc,best:Math.max(best,sc),iso:new Date().toISOString()};},sc>=80?'🏅 ¡Certificado Abasha!':'Examen guardado');}}
+function quizEnd(){QZ=null;renderQuiz();renderAcad();}
+setTimeout(loadAcad,700);setInterval(loadAcad,60000);
 
 /* INIT */
 async function initApp(){
