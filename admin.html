@@ -293,6 +293,7 @@ html[data-pal="grafito"][data-theme="light"]{--onyx:#F4F4F5;--onyx2:#FFFFFF;--on
 .tm-name{font-size:13px;font-weight:700;padding:7px 4px 2px;display:flex;justify-content:space-between;align-items:center;}
 .tm-name small{font-size:10px;color:var(--dim2);font-weight:400;display:block;}
 
+#lmodo{display:none!important;}
 .lmodo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;}
 .lmodo button{border:1px solid rgba(var(--ink),.12);background:transparent;color:var(--dim);border-radius:10px;padding:10px 8px;cursor:pointer;font-family:'Exo 2';font-size:13px;font-weight:600;text-align:center;}
 .lmodo button small{display:block;font-size:10px;font-weight:400;color:var(--dim2);margin-top:2px;}
@@ -712,7 +713,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
     <div class="metrics" id="rge-metrics"></div>
     <div class="card">
       <div class="card-title"><div class="dot gr"></div>Tu ganancia por empleado · esta semana</div>
-      <div class="tbl-wrap"><table><thead><tr><th>Empleado</th><th>Unidades</th><th>Cobrado</th><th>Pago a Christian</th><th>Pago vendedor</th><th>Tu ganancia (₡30,000 c/60)</th><th>Real (según lo cobrado)</th></tr></thead><tbody id="rge-tbl"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Empleado</th><th>Unidades</th><th>Cobrado</th><th>Pago a Christian</th><th>Apartado salario</th><th>Tu ganancia (₡1,000 por venta a ₡6,000)</th><th>Real (según lo cobrado)</th></tr></thead><tbody id="rge-tbl"></tbody></table></div>
     </div>
     <div class="card">
       <div class="card-title"><div class="dot g"></div>Cuánto deja cada tipo de venta</div>
@@ -853,7 +854,7 @@ const PRODS={gel:'Gel Desengrasador',cera:'Cera Smart Wax'};
 const CL={frasco:'Frasco',tapa:'Tapa',etiqueta:'Etiqueta'};
 const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const PV_DATA={combo2:{label:'Combo 2 × ₡10,000',price:5000,ganancia:1500},mix:{label:'Combo Pulidor + Cera ₡10,000',price:5000,ganancia:1500},normal:{label:'En persona ₡6k',price:6000,ganancia:2500},descuento:{label:'Descuento ₡5k',price:5000,ganancia:1500},internet:{label:'Internet ₡8k',price:8000,ganancia:4000}};
-function defState(){return {"inv": {"gel": {"recibido": 0, "entregado": 0}, "cera": {"recibido": 0, "entregado": 0}}, "empleados": [{"id": 1000003, "name": "Allison", "role": "Vendedora", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}, {"id": 1000002, "name": "Jordán", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}], "vp": [], "log": [], "semanas": [], "cfg": {"md": 10}};}
+function defState(){return {"inv": {"gel": {"recibido": 0, "entregado": 0}, "cera": {"recibido": 0, "entregado": 0}}, "empleados": [{"id": 1000002, "name": "Jordán", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}], "vp": [], "log": [], "semanas": [], "cfg": {"md": 10}};}
 function loadL(){try{return JSON.parse(localStorage.getItem(KEY))||defState();}catch(e){return defState();}}
 function saveL(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
 let S=loadL();
@@ -947,6 +948,26 @@ function normEmp(e){
 }
 function enMano(e,p){return (e.ent[p]||0)-(e.ven[p]||0)-(e.dev[p]||0);}
 const COSTO_CH=3500, COSTO_WEB=4000;
+/* ===== REGLA ₡5,000 (desde el 14-dic-2026) — vendedores de Joan =====
+   Cada unidad se liquida a Christian a ₡5,000. De la unidad 41 a la 60 de la semana esos ₡5,000
+   se apartan para el salario del vendedor (₡100,000); de la 151 a la 180 se apartan para llegar a ₡250,000.
+   Joan gana lo que se cobre arriba de ₡5,000 (₡1,000 por cada venta a ₡6,000; a ₡5,000 y combos, ₡0).
+   Las ventas anteriores al corte siguen a ₡3,500. */
+var CORTE5='2026-12-14T06:00:00.000Z',PRECIO_CH5=5000,COSTO_VIEJO=3500;
+function esVieja5(v){return !!v&&!!v.fechaISO&&v.fechaISO<CORTE5;}
+function salRegla5(u){return u>=180?250000:(u>=60?100000:0);}
+function apartado5(u){var c=function(x,m){return Math.max(0,Math.min(m,x));};return PRECIO_CH5*(c(u-40,20)+c(u-150,30));}
+function deudaSem5(e,final){
+  var u=e.vendidoSemana||0,uv=Math.min(u,(e.ventas||[]).filter(esVieja5).reduce(function(a,v){return a+(v.units||0);},0)),un=u-uv;
+  var ret=Math.min(final?salRegla5(u):apartado5(u),PRECIO_CH5*un),bruto=uv*COSTO_VIEJO+un*PRECIO_CH5;
+  return {u:u,un:un,uv:uv,bruto:bruto,ret:ret,deuda:bruto-ret};}
+function ganLista5(list){return (list||[]).reduce(function(a,v){return a+(esVieja5(v)?500*(v.units||0):(v.price||0)-PRECIO_CH5*(v.units||0));},0);}
+function costoLista5(list){return (list||[]).reduce(function(a,v){return a+(esVieja5(v)?COSTO_VIEJO:PRECIO_CH5)*(v.units||0);},0);}
+function deudaEquipo5(D){
+  var inv=(D&&D.inv)||{},ac=((inv.gel&&inv.gel.vendidoAcum)||0)+((inv.cera&&inv.cera.vendidoAcum)||0);
+  var viejo=D&&D.corte5?((D.corte5.gel||0)+(D.corte5.cera||0)):ac;
+  return viejo*COSTO_VIEJO+((D&&D.deudaAcum5)||0)+((D&&D.empleados)||[]).reduce(function(a,e){return a+deudaSem5(e,false).deuda;},0);}
+
 function vendidoPers(p){return (S.vp||[]).filter(function(v){return v.prod===p;}).reduce(function(a,v){return a+(v.qty||0);},0);}
 function disponible(p){const i=S.inv[p];return recib(p)-(i.entregado||0)-vendidoPers(p);}
 function vendEquipo(p){return ((S.inv[p]&&S.inv[p].vendidoAcum)||0)+(S.empleados||[]).reduce(function(a,e){return a+((e.ven&&e.ven[p])||0);},0);}
@@ -955,7 +976,7 @@ function cuadreProd(p){const ent=(S.inv[p]&&S.inv[p].entregado)||0;const v=vendE
 function debeChristian(){
   const eq=vendEquipo('gel')+vendEquipo('cera');
   const pers=(S.vp||[]).reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO_CH);},0);
-  return eq*COSTO_CH+pers;
+  return deudaEquipo5(S)+pers;
 }
 function pagadoChristian(){return ((SOC&&SOC.pagos)||[]).filter(function(p){return p.de==='Joan';}).reduce(function(a,p){return a+(p.monto||0);},0);}
 /* MÉTODO DE PAGO: solo el efectivo se liquida; lo cobrado por SINPE no */
@@ -1187,9 +1208,11 @@ function renderCsemPrev(){
 }
 async function cerrarSemana(){
   if(!(await refreshS())){toast('Sin conexión. No se guardó.','error');return;}
-  const res=(S.empleados||[]).map(e=>({name:e.name,u6:u6(e.ventas),extraGen:extraGen(e),extraRet:extraRet(e),vendido:e.vendidoSemana,salario:calcSal(e.vendidoSemana),efectivo:unidadesPago(e,'efectivo'),sinpe:cobrado(e,'sinpe'),ingresos:(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0)}));
+  if(!S.corte5)S.corte5={gel:S.inv.gel.vendidoAcum||0,cera:S.inv.cera.vendidoAcum||0};
+  const res=(S.empleados||[]).map(e=>({name:e.name,deuda:deudaSem5(e,true).deuda,ganJoan:ganLista5(e.ventas),u6:u6(e.ventas),extraGen:extraGen(e),extraRet:extraRet(e),vendido:e.vendidoSemana,salario:calcSal(e.vendidoSemana),efectivo:unidadesPago(e,'efectivo'),sinpe:cobrado(e,'sinpe'),ingresos:(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0)}));
   if(!S.semanas)S.semanas=[];
   S.semanas.push({fecha:ts(),empleados:res});
+  S.deudaAcum5=(S.deudaAcum5||0)+S.empleados.reduce(function(a,e){return a+deudaSem5(e,true).deuda;},0);
   ['gel','cera'].forEach(p=>{S.inv[p].vendidoAcum=(S.inv[p].vendidoAcum||0)+S.empleados.reduce((a,e)=>a+(e.ven[p]||0),0);});
   S.empleados.forEach(e=>{['gel','cera'].forEach(p=>{const m=enMano(e,p);e.ent[p]=m;e.ven[p]=0;e.dev[p]=0;});e.efvoArrastre=efectivoPorLiquidar(e);e.extraArrastre=extraPend(e);e.liquidaciones=[];e.ventas=[];e.histDiario=[];normEmp(e);});
   addLog('Semana cerrada y archivada (lo que sigue en mano pasa a la nueva semana)','gold');save(S);
@@ -1328,12 +1351,14 @@ function fixEmps(){
   const antes=S.empleados.length;
   S.empleados=S.empleados.filter(e=>e.name!=='Osman');
   let cambio=S.empleados.length!==antes;
-  [[1000002,'Jordán','Vendedor'],[1000003,'Allison','Vendedora']].forEach(d=>{
+  [[1000002,'Jordán','Vendedor']].forEach(d=>{
     if(!S.empleados.some(e=>e.name===d[1])){
       S.empleados.push({id:d[0],name:d[1],role:d[2],entregado:0,vendidoSemana:0,devuelto:0,recordSemana:0,histDiario:[],active:true});
       cambio=true;
     }
   });
+  if(!S.sinAllison){S.empleados.forEach(function(e){if(e.name==='Allison'&&e.active!==false){e.active=false;e.bajaISO=new Date().toISOString();}});S.sinAllison=1;cambio=true;}
+  if(!S.corte5){S.corte5={gel:(S.inv&&S.inv.gel&&S.inv.gel.vendidoAcum)||0,cera:(S.inv&&S.inv.cera&&S.inv.cera.vendidoAcum)||0};cambio=true;}
   S.empleados.forEach(normEmp);
   return cambio;
 }
@@ -1374,14 +1399,14 @@ function renderEmps(){
 const GAN_UNIT=30000/60;
 function renderRGE(){
   const emps=(S.empleados||[]).filter(function(e){return e.active!==false||(e.vendidoSemana||0)>0;});
-  const fs=emps.map(e=>{const u=e.vendidoSemana||0;const ing=(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0);const ch=u*COSTO_CH;const sal=calcSal(u);return {e:e,u:u,ing:ing,ch:ch,sal:sal,regla:u*GAN_UNIT,real:ing-ch-sal};});
+  const fs=emps.map(e=>{const u=e.vendidoSemana||0;const ing=(e.ventas||[]).reduce((a,v)=>a+(v.price||0),0);const d5=deudaSem5(e,false);const ch=d5.deuda;const sal=d5.ret;const g5=ganLista5(e.ventas);return {e:e,u:u,ing:ing,ch:ch,sal:sal,regla:g5,real:ing-ch-sal};});
   const T=fs.reduce((a,f)=>({u:a.u+f.u,ing:a.ing+f.ing,ch:a.ch+f.ch,sal:a.sal+f.sal,regla:a.regla+f.regla,real:a.real+f.real}),{u:0,ing:0,ch:0,sal:0,regla:0,real:0});
   const rm=document.getElementById('rge-metrics');
   if(rm)rm.innerHTML=`
     <div class="mc green"><div class="mc-label">Tu ganancia total semana</div><div class="mc-val green">${fmt(T.regla)}</div><div class="mc-sub">real según lo cobrado: ${fmt(T.real)}</div></div>
     <div class="mc blue"><div class="mc-label">Unidades vendidas (equipo)</div><div class="mc-val blue">${T.u}</div><div class="mc-sub">cobrado: ${fmt(T.ing)}</div></div>
     <div class="mc red"><div class="mc-label">Pago a Christian</div><div class="mc-val red">${fmt(T.ch)}</div></div>
-    <div class="mc gold"><div class="mc-label">Pago a vendedores</div><div class="mc-val gold">${fmt(T.sal)}</div></div>
+    <div class="mc gold"><div class="mc-label">Apartado para salarios</div><div class="mc-val gold">${fmt(T.sal)}</div></div>
   `;
   const rt=document.getElementById('rge-tbl');
   if(rt){
@@ -1391,13 +1416,11 @@ function renderRGE(){
   }
   const rd=document.getElementById('rge-desglose');
   if(rd){
-    const prom=T.u?T.ing/T.u:0, necesario=(30000+calcSal(60))/60+COSTO_CH, dif=T.real-T.regla;
-    rd.innerHTML=`<div class="prow"><span class="lbl">Cobrado en efectivo (equipo)</span><span>${fmt(emps.reduce((a,e)=>a+cobrado(e,'efectivo'),0))}</span></div><div class="prow"><span class="lbl">Cobrado por SINPE (equipo)</span><span style="color:var(--blue)">${fmt(emps.reduce((a,e)=>a+cobrado(e,'sinpe'),0))}</span></div><div class="sep"></div><div class="prow"><span class="lbl">Regla: cada 60 unidades de un vendedor</span><span style="color:var(--green);font-weight:700;">${fmt(30000)} para vos</span></div>`+
-      `<div class="prow"><span class="lbl">Por unidad</span><span>${fmt(GAN_UNIT)}</span></div>`+
-      `<div class="prow"><span class="lbl">Precio promedio cobrado esta semana</span><span>${T.u?fmt(prom):'—'}</span></div>`+
-      `<div class="prow"><span class="lbl">Promedio que hace falta para que sobren ₡30,000 a las 60</span><span>${fmt(necesario)}</span></div>`+
-      (T.u?`<div class="prow"><span class="lbl">Diferencia entre lo real y la regla</span><span style="color:${dif<0?'var(--red)':'var(--green)'}">${dif>=0?'+':''}${fmt(dif)}</span></div>`:'')+
-      `<div class="alert info" style="margin-top:10px;"><span>ℹ</span>Con ₡3,500 para Christian y ₡100,000 al vendedor a las 60 unidades, sobran ₡30,000 cuando el promedio cobrado es de ₡5,667 (por ejemplo 2 ventas de cada 3 a ₡6,000 y 1 a ₡5,000). Si el promedio es mayor te queda más que la regla; si es menor, te queda menos.</div>`;
+    const u6t=emps.reduce((a,e)=>a+(e.ventas||[]).filter(v=>!esVieja5(v)&&v.id==='suelto6').reduce((b,v)=>b+(v.units||0),0),0);
+    rd.innerHTML=`<div class="prow"><span class="lbl">Cobrado en efectivo (equipo)</span><span>${fmt(emps.reduce((a,e)=>a+cobrado(e,'efectivo'),0))}</span></div><div class="prow"><span class="lbl">Cobrado por SINPE (equipo)</span><span style="color:var(--blue)">${fmt(emps.reduce((a,e)=>a+cobrado(e,'sinpe'),0))}</span></div>`+
+      `<div class="prow"><span class="lbl">Ventas a ₡6,000 esta semana</span><span>${u6t} → ${fmt(u6t*1000)}</span></div>`+
+      `<div class="prow"><span class="lbl">Christian recibe por unidad</span><span>${fmt(PRECIO_CH5)}</span></div>`+
+      `<div class="alert info" style="margin-top:10px;"><span>ℹ</span>Cada unidad se liquida a Christian a ₡5,000. De la unidad 41 a la 60 de cada vendedor, esos ₡5,000 se apartan para su salario de ₡100,000 (y de la 151 a la 180 para llegar a ₡250,000). Tu ganancia es lo que se cobra arriba de ₡5,000: ₡1,000 por cada venta a ₡6,000; las de ₡5,000 y los combos no te dejan. Si un vendedor no llega a 60, lo apartado se le paga a Christian al cerrar la semana.</div>`;
   }
 }
 
@@ -1599,7 +1622,7 @@ function resumenV(list){
   const ef=list.filter(function(v){return pagoDe(v)==='efectivo';}).reduce(function(a,v){return a+(v.price||0);},0);
   const sp=list.filter(function(v){return pagoDe(v)==='sinpe';}).reduce(function(a,v){return a+(v.price||0);},0);
   const u=list.reduce(function(a,v){return a+(v.units||0);},0);
-  return {u:u,ef:ef,sp:sp,tot:ef+sp,ch:u*COSTO_CH};
+  return {u:u,ef:ef,sp:sp,tot:ef+sp,ch:costoLista5(list),gan:ganLista5(list)};
 }
 function resumenVP(list){
   const f=function(m){return list.filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.price||0)*(v.qty||0);},0);};
@@ -1613,11 +1636,11 @@ function renderHoy(){
   const hoyEq=function(e){return (e.ventas||[]).filter(function(v){return esHoyISO(v.fechaISO);});};
   const eq=resumenV([].concat.apply([],emps.map(hoyEq)));
   const pe=resumenVP((S.vp||[]).filter(esHoyVP));
-  const regla=eq.u*GAN_UNIT+pe.gan,bruta=(eq.tot-eq.ch)+pe.gan,aCh=eq.ch+pe.ch;
+  const regla=eq.gan+pe.gan,bruta=(eq.tot-eq.ch)+pe.gan,aCh=eq.ch+pe.ch;
   const hm=document.getElementById('hoy-metrics');
   if(hm)hm.innerHTML=mcard('green','Unidades vendidas hoy',eq.u+pe.u,'equipo '+eq.u+' · tuyas '+pe.u)+
     mcard('blue','Cobrado hoy',fmt(eq.tot+pe.ef+pe.sp),'💵 '+fmt(eq.ef+pe.ef)+' · 📲 '+fmt(eq.sp+pe.sp))+
-    mcard('gold','Tu ganancia del día',fmt(regla),'regla ₡500 por unidad del equipo + tus ventas')+
+    mcard('gold','Tu ganancia del día',fmt(regla),'₡1,000 por cada venta a ₡6,000 + tus ventas')+
     mcard('red','Producto del día para Christian',fmt(aCh),'menos SINPE '+fmt(eq.sp+pe.sp)+' = efectivo '+fmt(aCh-eq.sp-pe.sp));
   const ht=document.getElementById('hoy-tbl');
   if(ht)ht.innerHTML=emps.length?emps.map(function(e){const r=resumenV(hoyEq(e));
@@ -1635,15 +1658,15 @@ function renderHoy(){
   const gm=document.getElementById('gen-metrics');
   if(gm)gm.innerHTML=mcard('green','Unidades de la semana',eqS.u,'equipo de vendedores')+
     mcard('blue','Cobrado en la semana',fmt(eqS.tot),'💵 '+fmt(eqS.ef)+' · 📲 '+fmt(eqS.sp))+
-    mcard('gold','Tu ganancia (regla)',fmt(eqS.u*GAN_UNIT),'₡500 por unidad')+
-    mcard('red','Pago a Christian',fmt(eqS.ch),'₡3,500 por unidad');
-  const arch=(S.semanas||[]).reduce(function(a,s){(s.empleados||[]).forEach(function(x){a.u+=x.vendido||0;a.cob+=x.ingresos||0;});return a;},{u:0,cob:0});
+    mcard('gold','Tu ganancia',fmt(eqS.gan),'₡1,000 por venta a ₡6,000')+
+    mcard('red','Pago a Christian',fmt(emps.reduce(function(a,e){return a+deudaSem5(e,false).deuda;},0)),'₡5,000 por unidad − salario apartado');
+  const arch=(S.semanas||[]).reduce(function(a,s){(s.empleados||[]).forEach(function(x){a.u+=x.vendido||0;a.cob+=x.ingresos||0;a.gan+=(x.ganJoan!=null?x.ganJoan:500*(x.vendido||0));});return a;},{u:0,cob:0,gan:0});
   const pa=resumenVP(S.vp||[]);
-  const uTot=arch.u+eqS.u+pa.u,cobTot=arch.cob+eqS.tot+pa.ef+pa.sp,gTot=(arch.u+eqS.u)*GAN_UNIT+pa.gan;
+  const uTot=arch.u+eqS.u+pa.u,cobTot=arch.cob+eqS.tot+pa.ef+pa.sp,gTot=arch.gan+eqS.gan+pa.gan;
   const ga=document.getElementById('gen-acum');
   if(ga)ga.innerHTML='<div class="prow"><span class="lbl">Unidades vendidas (equipo + tuyas)</span><span style="color:var(--green);font-weight:700;">'+uTot+'</span></div>'+
     '<div class="prow"><span class="lbl">Cobrado en total</span><span>'+fmt(cobTot)+'</span></div>'+
-    '<div class="prow"><span class="lbl">Tu ganancia acumulada (regla + tus ventas)</span><span style="color:var(--green)">'+fmt(gTot)+'</span></div>'+
+    '<div class="prow"><span class="lbl">Tu ganancia acumulada (equipo + tus ventas)</span><span style="color:var(--green)">'+fmt(gTot)+'</span></div>'+
     '<div class="prow"><span class="lbl">Debés a Christian (producto vendido)</span><span style="color:var(--red)">'+fmt(debeChristian())+'</span></div>'+
     '<div class="prow"><span class="lbl">SINPE que recibió Christian (se descuenta)</span><span style="color:var(--blue)">'+fmt(sinpeAChristian())+'</span></div>'+
     '<div class="prow"><span class="lbl">Efectivo pagado a Christian</span><span>'+fmt(pagadoChristian())+'</span></div>'+
@@ -1701,8 +1724,7 @@ function fMetaEmerg(id){return F.movs.filter(function(m){return m.tipo==='meta'&
 function fSum(tipo,pred){return F.movs.filter(function(m){return m.tipo===tipo&&(!pred||pred(m));}).reduce(function(a,m){return a+m.monto;},0);}
 function fCatIco(tipo,cat){const l=tipo==='ingreso'?FCAT_I:FCAT_G;const f=l.find(function(x){return x[0]===cat;});return f?f[1]:'•';}
 function gananciaSemanaJoan(){
-  const u=(S.empleados||[]).reduce(function(a,e){return a+(e.vendidoSemana||0);},0);
-  return u*GAN_UNIT;
+  return (S.empleados||[]).reduce(function(a,e){return a+ganLista5(e.ventas);},0);
 }
 /* estado de una meta: cuánto falta, cuánto por semana, si va a tiempo */
 function fMetaInfo(m,ah){
@@ -2425,7 +2447,7 @@ function renderMil(){
       '<div class="prow"><span class="lbl">Total histórico · ventas a ₡6,000</span><span>'+f.uT+' → '+fmt(f.gen)+'</span></div>'+
       '<div class="prow"><span class="lbl">Se quedó él (liquidado sin los ₡1,000)</span><span style="color:var(--blue)">'+fmt(f.ret)+'</span></div>'+
       (f.pend?'<div class="prow"><span class="lbl">Todavía sin liquidar</span><span style="color:var(--gold)">'+fmt(f.pend)+'</span></div>':'')+'</div>';}).join('')+
-    '<div class="alert info" style="margin:4px 0 0;"><span>ℹ</span>Cada producto suelto vendido a ₡6,000 deja ₡1,000 extra. Las ventas a ₡5,000 y los combos no suman. Al liquidar elegís si te entrega todo o se queda sus ₡1,000.</div>';
+    '<div class="alert info" style="margin:4px 0 0;"><span>ℹ</span>Cada producto suelto vendido a ₡6,000 deja ₡1,000 extra. Las ventas a ₡5,000 y los combos no suman. Esos ₡1,000 son tu ganancia: el vendedor siempre entrega todo.</div>';
 }
 
 

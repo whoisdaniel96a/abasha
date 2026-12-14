@@ -266,6 +266,26 @@ const SBH={'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'applicatio
 const PASS='socio2024';
 const PRODS={gel:'Gel Desengrasador',cera:'Cera Smart Wax'};
 const COSTO=3500,COSTO_WEB=4000;
+/* ===== REGLA ₡5,000 (desde el 14-dic-2026) — vendedores de Joan =====
+   Cada unidad se liquida a Christian a ₡5,000. De la unidad 41 a la 60 de la semana esos ₡5,000
+   se apartan para el salario del vendedor (₡100,000); de la 151 a la 180 se apartan para llegar a ₡250,000.
+   Joan gana lo que se cobre arriba de ₡5,000 (₡1,000 por cada venta a ₡6,000; a ₡5,000 y combos, ₡0).
+   Las ventas anteriores al corte siguen a ₡3,500. */
+var CORTE5='2026-12-14T06:00:00.000Z',PRECIO_CH5=5000,COSTO_VIEJO=3500;
+function esVieja5(v){return !!v&&!!v.fechaISO&&v.fechaISO<CORTE5;}
+function salRegla5(u){return u>=180?250000:(u>=60?100000:0);}
+function apartado5(u){var c=function(x,m){return Math.max(0,Math.min(m,x));};return PRECIO_CH5*(c(u-40,20)+c(u-150,30));}
+function deudaSem5(e,final){
+  var u=e.vendidoSemana||0,uv=Math.min(u,(e.ventas||[]).filter(esVieja5).reduce(function(a,v){return a+(v.units||0);},0)),un=u-uv;
+  var ret=Math.min(final?salRegla5(u):apartado5(u),PRECIO_CH5*un),bruto=uv*COSTO_VIEJO+un*PRECIO_CH5;
+  return {u:u,un:un,uv:uv,bruto:bruto,ret:ret,deuda:bruto-ret};}
+function ganLista5(list){return (list||[]).reduce(function(a,v){return a+(esVieja5(v)?500*(v.units||0):(v.price||0)-PRECIO_CH5*(v.units||0));},0);}
+function costoLista5(list){return (list||[]).reduce(function(a,v){return a+(esVieja5(v)?COSTO_VIEJO:PRECIO_CH5)*(v.units||0);},0);}
+function deudaEquipo5(D){
+  var inv=(D&&D.inv)||{},ac=((inv.gel&&inv.gel.vendidoAcum)||0)+((inv.cera&&inv.cera.vendidoAcum)||0);
+  var viejo=D&&D.corte5?((D.corte5.gel||0)+(D.corte5.cera||0)):ac;
+  return viejo*COSTO_VIEJO+((D&&D.deudaAcum5)||0)+((D&&D.empleados)||[]).reduce(function(a,e){return a+deudaSem5(e,false).deuda;},0);}
+
 let M=null,SOC=null;
 
 function defSoc(){return {"inv": {"gel": {"ingreso": 0, "aDueno": 0, "aEmp": 0}, "cera": {"ingreso": 0, "aDueno": 0, "aEmp": 0}}, "empleados": [{"id": 2000001, "name": "Pablo", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}, {"id": 2000002, "name": "Moisés", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}], "entregasDueno": [], "log": [], "semanas": [], "pagos": []};}
@@ -350,7 +370,7 @@ function vendPersJ(p){return vp().filter(function(v){return v.prod===p;}).reduce
 function debeJoan(){
   const eq=vendEqJoan('gel')+vendEqJoan('cera');
   const pers=vp().reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO);},0);
-  return eq*COSTO+pers;
+  return deudaEquipo5(M)+pers;
 }
 /* SINPE: el cliente le paga a Christian, se descuenta de lo que deben */
 function sinpeJoan(){
@@ -450,7 +470,7 @@ function renderResumen(){
   const totC=filasC.reduce(function(a,f){return a+f[1];},0);
   document.getElementById('res-valor').innerHTML=filasC.map(function(f){return '<div class="prow"><span class="l">'+f[0]+'</span><span class="'+(f[1]>0?'c-y':'c-g')+'">'+fmt(f[1])+'</span></div>';}).join('')+
     '<div class="prow"><span class="l"><b>Total por cobrar</b></span><span class="c-g"><b>'+fmt(totC)+'</b></span></div>'+
-    '<div style="font-size:11px;color:var(--dim2);margin-top:8px;">Se cobra '+fmt(COSTO)+' por unidad vendida ('+fmt(COSTO_WEB)+' en las ventas por internet de Joan). No importa a cuánto venda cada uno. Los SINPE que te llegan se restan solos.</div>';
+    '<div style="font-size:11px;color:var(--dim2);margin-top:8px;">A Joan: '+fmt(PRECIO_CH5)+' por unidad de sus vendedores (de la 41 a la 60 de cada uno se aparta para su salario) y '+fmt(COSTO)+' en sus ventas propias ('+fmt(COSTO_WEB)+' por internet). A tus vendedores: '+fmt(COSTO)+' por unidad. Los SINPE que te llegan se restan solos.</div>';
   const all=teamD().map(function(e){return {n:e.name,u:e.vendidoSemana||0,t:'Joan'};}).concat(SOC.empleados.map(function(e){return {n:e.name,u:e.vendidoSemana||0,t:'mío'};}));
   all.sort(function(a,b){return b.u-a.u;});
   const medals=['🥇','🥈','🥉'];
@@ -587,14 +607,14 @@ function esHoyVP(v){return v.fechaISO?esHoyISO(v.fechaISO):String(v.fecha||'').i
 function renderHoyC(){
   const hoyL=function(e){return (e.ventas||[]).filter(function(v){return esHoyISO(v.fechaISO);});};
   const uSum=function(l){return l.reduce(function(a,v){return a+(v.units||0);},0);};
-  const uJ=teamD().reduce(function(a,e){return a+uSum(hoyL(e));},0);
+  const uJ=teamD().reduce(function(a,e){return a+uSum(hoyL(e));},0),cJ=teamD().reduce(function(a,e){return a+costoLista5(hoyL(e));},0);
   const vpH=vp().filter(esHoyVP);
   const uP=vpH.reduce(function(a,v){return a+(v.qty||0);},0);
   const vP=vpH.reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO);},0);
   const uM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e));},0);
   const efM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e).filter(function(v){return pagoDe(v)==='efectivo';}));},0);
   const sM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e).filter(function(v){return pagoDe(v)==='sinpe';}));},0);
-  const valor=uJ*COSTO+vP+uM*COSTO;
+  const valor=cJ+vP+uM*COSTO;
   const sinH=function(v){return pagoDe(v)==='sinpe';},sumP=function(l){return l.reduce(function(a,v){return a+(v.price||0);},0);};
   const spH=teamD().reduce(function(a,e){return a+sumP(hoyL(e).filter(sinH));},0)+vpH.filter(sinH).reduce(function(a,v){return a+(v.price||0)*(v.qty||0);},0)+SOC.empleados.reduce(function(a,e){return a+sumP(hoyL(e).filter(sinH));},0);
   document.getElementById('res-hoy').innerHTML=
