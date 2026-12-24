@@ -1260,15 +1260,17 @@ function renderDash(){
   const tv=(S.empleados||[]).reduce((a,e)=>a+e.vendidoSemana,0);
   const tpg=(S.vp||[]).reduce((a,v)=>a+v.total,0);
   const ts2=(S.empleados||[]).reduce((a,e)=>a+calcSal(e.vendidoSemana),0);
+  const g6=(S.empleados||[]).reduce((a,e)=>a+ganLista5(e.ventas),0);
+  const n6=(S.empleados||[]).reduce((a,e)=>a+(e.ventas||[]).filter(v=>!esVieja5(v)&&v.id==='suelto6').reduce((b,v)=>b+(v.units||0),0),0);
   const el=document.getElementById('dm');if(el)el.innerHTML=`
-    <div class="mc green"><div class="mc-label">Vendido semana (empleados)</div><div class="mc-val green">${tv}</div></div>
+    <div class="mc green"><div class="mc-label">Vendido semana (empleados)</div><div class="mc-val green">${tv}</div><div class="mc-sub" style="font-size:13px;margin-top:6px;">Tu ganancia: <b style="color:var(--gold)">${fmt(g6)}</b> · ${n6} a ₡6,000</div></div>
     <div class="mc blue"><div class="mc-label">Ganancia personal</div><div class="mc-val blue">${fmt(tpg)}</div></div>
     <div class="mc red"><div class="mc-label">Salarios proyectados</div><div class="mc-val red">${fmt(ts2)}</div></div>
     <div class="mc gold"><div class="mc-label">Recibido total</div><div class="mc-val gold">${recib('gel')+recib('cera')}</div></div>
   `;
   const cc=document.getElementById('dc');if(cc)cc.innerHTML=`
     <div class="canal-card personal"><div class="canal-name b">Personal</div><div class="canal-price" style="color:var(--blue)">₡6,000</div><div class="canal-sub">Ganás ₡2,500</div></div>
-    <div class="canal-card gasolinera"><div class="canal-name r">Gasolineras</div><div class="canal-price" style="color:var(--red)">₡6,000</div><div class="canal-sub">Christian cobra ₡3,500</div></div>
+    <div class="canal-card gasolinera"><div class="canal-name r">Gasolineras</div><div class="canal-price" style="color:var(--red)">₡6,000</div><div class="canal-sub">Vendedores: Christian ₡5,000 · ganás ₡1,000</div></div>
     <div class="canal-card internet"><div class="canal-name g">Internet</div><div class="canal-price" style="color:var(--gold)">₡8,000</div><div class="canal-sub">Christian cobra ₡4,000</div></div>
   `;
   const tr=document.getElementById('dr');if(tr){
