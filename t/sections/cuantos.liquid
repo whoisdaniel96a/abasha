@@ -1,0 +1,69 @@
+{%- liquid
+  assign s = section.settings
+  assign a = s.product_1
+  assign b = s.product_2
+-%}
+{%- if a != blank and b != blank -%}
+{%- liquid
+  assign va = a.selected_or_first_available_variant
+  assign vb = b.selected_or_first_available_variant
+  assign off = s.off | default: 0 | times: 100
+  assign env = s.shipping | default: 0 | times: 100
+  assign dos = va.price | plus: vb.price | minus: off
+  assign tot = dos | plus: env
+  assign num = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-'
+-%}
+{%- capture ia -%}{%- if s.image_1 != blank -%}{{ s.image_1 | image_url: width: 365 }}{%- else -%}{{ 'gel.webp' | asset_url }}{%- endif -%}{%- endcapture -%}
+{%- capture ib -%}{%- if s.image_2 != blank -%}{{ s.image_2 | image_url: width: 826 }}{%- else -%}{{ 'wax.webp' | asset_url }}{%- endif -%}{%- endcapture -%}
+<section class="cu" id="cuantos">
+  <div class="wrap cu-grid">
+    <div class="cu-escena">
+      <h2>{{ s.heading | escape }}</h2>
+      <div class="cu-piso" data-escena aria-hidden="true">
+        <span class="cu-pieza" data-pieza="1"><img src="{{ ia }}" alt="" class="es-gel" width="365" height="1180"></span>
+        <span class="cu-pieza" data-pieza="2"><img src="{{ ib }}" alt="" class="es-cera" width="826" height="760"></span>
+      </div>
+    </div>
+    <form class="cu-form" data-cuantos data-off="{{ off }}" data-envio="{{ env }}" data-add="{{ routes.cart_add_url }}.js" data-cart="{{ routes.cart_url }}">
+      <fieldset class="cu-cant">
+        <legend>Cantidad</legend>
+        <label><input type="radio" name="cuantos" value="2" checked><span class="cu-op"><span><b>Dos</b><small>{{ s.badge | escape }}</small></span><strong>{{ dos | money_without_trailing_zeros | replace: ' ', '' }}</strong></span></label>
+        <label><input type="radio" name="cuantos" value="1"><span class="cu-op"><span><b>Uno</b></span><strong>{{ va.price | money_without_trailing_zeros | replace: ' ', '' }}</strong></span></label>
+      </fieldset>
+      {%- for n in (1..2) -%}
+      <fieldset class="cu-prod"{% if n == 2 %} data-segundo{% endif %}>
+        <legend>{% if n == 1 %}¿Cuál llevás?{% else %}¿Y el segundo?{% endif %}</legend>
+        <div class="cu-dos">
+          <label><input type="radio" name="p{{ n }}" value="{{ va.id }}" data-precio="{{ va.price }}" data-nombre="{{ a.title | escape }}" data-img="{{ ia }}" data-tipo="es-gel"{% if n == 1 %} checked{% endif %}><span class="cu-op"><img src="{{ ia }}" alt="" width="365" height="1180" loading="lazy">{{ s.name_1 | escape }}</span></label>
+          <label><input type="radio" name="p{{ n }}" value="{{ vb.id }}" data-precio="{{ vb.price }}" data-nombre="{{ b.title | escape }}" data-img="{{ ib }}" data-tipo="es-cera"{% if n == 2 %} checked{% endif %}><span class="cu-op"><img src="{{ ib }}" alt="" width="826" height="760" loading="lazy">{{ s.name_2 | escape }}</span></label>
+        </div>
+      </fieldset>
+      {%- endfor -%}
+      <dl class="cu-suma">
+        <div><dt>Productos</dt><dd data-sub>{{ dos | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>
+        {%- if env > 0 -%}<div><dt>Envío a todo el país</dt><dd>{{ env | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>{%- endif -%}
+        <div class="cu-total"><dt>Total en tu casa</dt><dd data-total aria-live="polite">{{ tot | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>
+      </dl>
+      <p class="cu-err" role="alert" hidden>No se pudo agregar al carrito. Mandanos el pedido por WhatsApp y te lo preparamos.</p>
+      <button type="submit" class="btn-red">{{ s.button | escape }}</button>
+      <a class="cu-wa" data-wa="https://wa.me/{{ num }}" href="https://wa.me/{{ num }}" target="_blank" rel="noopener">{{ s.wa | escape }}</a>
+    </form>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{"name":"¿Cuántos te dejamos?","settings":[
+{"type":"text","id":"heading","label":"Título","default":"¿Cuántos te dejamos?"},
+{"type":"product","id":"product_1","label":"Producto 1"},
+{"type":"text","id":"name_1","label":"Nombre corto 1","default":"Gel para vidrios"},
+{"type":"image_picker","id":"image_1","label":"Producto 1 sin fondo"},
+{"type":"product","id":"product_2","label":"Producto 2"},
+{"type":"text","id":"name_2","label":"Nombre corto 2","default":"Smart Wax"},
+{"type":"image_picker","id":"image_2","label":"Producto 2 sin fondo"},
+{"type":"number","id":"off","label":"Rebaja al llevar dos (colones)","default":1000,"info":"Debe coincidir con el descuento automático de Shopify."},
+{"type":"number","id":"shipping","label":"Costo de envío que se muestra (colones)","default":2529,"info":"Debe coincidir con la tarifa de Configuración → Envío. En 0 se oculta."},
+{"type":"text","id":"badge","label":"Ventaja de llevar dos","default":"Ahorrás ₡1.000 y pagás un solo envío"},
+{"type":"text","id":"button","label":"Botón de compra","default":"Agregar al carrito"},
+{"type":"text","id":"wa","label":"Enlace de WhatsApp","default":"¿Preferís SINPE? Pedilo por WhatsApp"}
+],"presets":[{"name":"¿Cuántos te dejamos?"}]}
+{% endschema %}

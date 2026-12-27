@@ -1,0 +1,73 @@
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+-%}
+<section class="hv noche" data-vidrio aria-label="{{ s.heading | escape }}">
+  <div class="hv-vista">
+    {%- if s.alta_limpia != blank and s.ancha_limpia != blank -%}
+    <picture>
+      <source media="(min-width:881px)" srcset="{{ s.ancha_limpia | image_url: width: 2000 }}">
+      <img class="hv-limpio" src="{{ s.alta_limpia | image_url: width: 1000 }}" alt="Carretera de noche vista desde un carro, con un ciclista adelante" width="1000" height="1500" fetchpriority="low">
+    </picture>
+    {%- endif -%}
+    {%- if s.alta_sucia != blank and s.ancha_sucia != blank -%}
+    <picture>
+      <source media="(min-width:881px)" srcset="{{ s.ancha_sucia | image_url: width: 2000 }}">
+      <img class="hv-previa" src="{{ s.alta_sucia | image_url: width: 1000 }}" alt="La misma carretera a través de un vidrio con gota seca: casi no se distingue nada" width="1000" height="1500" fetchpriority="high">
+    </picture>
+    {%- endif -%}
+    <canvas class="hv-sucio" aria-hidden="true"></canvas>
+    <span class="hv-dedo" aria-hidden="true"></span>
+  </div>
+
+  <div class="hv-textos">
+    <div class="hv-t hv-antes">
+      <h1>{{ s.heading | escape }}</h1>
+      <p>{{ s.text | escape }}</p>
+    </div>
+    <div class="hv-t hv-luego" aria-live="polite" data-aviso data-titulo="{{ s.final | escape }}" data-texto="{{ s.final_text | escape }}"></div>
+  </div>
+
+  <div class="hv-tablero">
+    <div class="hv-in">
+      {%- if p != blank -%}
+      <div class="hv-prod">
+        <p class="hv-nombre">{{ s.product_name | escape }}</p>
+        <p class="hv-desc">{{ s.product_text | escape }}</p>
+      </div>
+      <div class="hv-compra">
+        <a class="btn-red" href="#cuantos">{{ s.button | escape }}</a>
+        <span class="hv-precio">{{ p.price | money_without_trailing_zeros | replace: ' ', '' }}</span>
+      </div>
+      {%- endif -%}
+      <button type="button" class="hv-link" data-limpiar>Limpiar todo</button>
+    </div>
+    {%- if s.recorte != blank -%}
+      <img class="hv-bote" src="{{ s.recorte | image_url: width: 365 }}" alt="{{ p.title | default: 'Gel Abasha' | escape }}" width="365" height="1180">
+    {%- endif -%}
+  </div>
+</section>
+<div class="barra"><span><b>{{ s.bar_text | escape }}</b><small>{{ s.bar_small | escape }}</small></span><a class="btn-red" href="#cuantos">{{ s.bar_button | escape }}</a></div>
+{% schema %}
+{"name":"Parabrisas interactivo","settings":[
+{"type":"text","id":"heading","label":"Título","default":"Hay alguien en esta carretera. ¿Lo ves?"},
+{"type":"text","id":"text","label":"Instrucción","default":"Limpiá el vidrio en círculos y mirá."},
+{"type":"text","id":"final","label":"Título al limpiar","default":"Ahí estaba."},
+{"type":"text","id":"final_text","label":"Texto al limpiar","default":"Con el vidrio sucio casi no se veía."},
+{"type":"header","content":"Producto"},
+{"type":"product","id":"product","label":"Producto"},
+{"type":"text","id":"product_name","label":"Nombre","default":"Gel desmanchador Abasha"},
+{"type":"text","id":"product_text","label":"Qué hace","default":"Quita gota seca, grasa y manchas del vidrio."},
+{"type":"text","id":"button","label":"Botón","default":"Quiero el mío"},
+{"type":"image_picker","id":"recorte","label":"Producto sin fondo"},
+{"type":"header","content":"Imágenes de la carretera"},
+{"type":"image_picker","id":"alta_sucia","label":"Celular, vidrio sucio"},
+{"type":"image_picker","id":"alta_limpia","label":"Celular, vidrio limpio"},
+{"type":"image_picker","id":"ancha_sucia","label":"Computadora, vidrio sucio"},
+{"type":"image_picker","id":"ancha_limpia","label":"Computadora, vidrio limpio"},
+{"type":"header","content":"Barra fija en celular"},
+{"type":"text","id":"bar_text","label":"Texto","default":"2 por ₡15.000"},
+{"type":"text","id":"bar_small","label":"Texto pequeño","default":"Un solo envío"},
+{"type":"text","id":"bar_button","label":"Botón","default":"Elegir"}
+],"presets":[{"name":"Parabrisas interactivo"}]}
+{% endschema %}

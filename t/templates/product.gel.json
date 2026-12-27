@@ -1,0 +1,200 @@
+{
+ "sections": {
+  "main": {
+   "type": "main-product",
+   "settings": {
+    "color": "b",
+    "fallback_asset": "gel.webp",
+    "show_description": true,
+    "show_buy": true,
+    "lists_layout": "columns",
+    "secret_title": "⭐ Consejo",
+    "perks": "🇨🇷 Hecho en Costa Rica\n💬 Asesoría por WhatsApp\n🔒 Pago seguro en el checkout",
+    "buy_text": "Agregar al carrito",
+    "wa_text": "💬 ¿Dudas? Preguntanos por WhatsApp",
+    "wa_message": "Hola Abasha, tengo una consulta sobre:",
+    "badge": "230 ML",
+    "tag": "Vidrios y superficies",
+    "subtitle": "Fórmula mejorada · Base activa Carbomer 940 · 230 ml",
+    "auth": "LIMPIA Y DESMANCHA PROFUNDAMENTE,\nDEJANDO UNA CAPA PROTECTORA",
+    "dual_tags": "🚗 Vehículo\n🏠 Hogar",
+    "steps": "Preparación | Retirá el polvo suelto de la superficie.\nAplicación | Aplicá el gel con una microfibra en movimientos circulares.\nAcabado | Retirá con un paño seco.",
+    "secret_text": "¿Gota seca muy pegada? Frotá el gel con un pedacito de bolsa plástica: ayuda a soltarla más rápido.",
+    "ghost_text": "",
+    "ghost_link": "",
+    "contrast": "",
+    "chips": "",
+    "warnings": "Leé y seguí las indicaciones y precauciones de la etiqueta antes de usar."
+   },
+   "blocks": {
+    "b1": {
+     "type": "list",
+     "settings": {
+      "title": "🚗 En el vehículo",
+      "color": "b",
+      "items": "Parabrisas y vidrios\nFocos y espejos laterales\nCromados"
+     }
+    },
+    "b2": {
+     "type": "list",
+     "settings": {
+      "title": "🏠 En el hogar",
+      "color": "g",
+      "items": "Puertas de baño\nVitrocerámica y azulejos\nJacuzzis y cromados"
+     }
+    }
+   },
+   "block_order": [
+    "b1",
+    "b2"
+   ]
+  },
+  "video": {
+   "type": "video-testimonial",
+   "settings": {
+    "anchor": "testimonios-clientes",
+    "tag": "Testimonio",
+    "heading": "Testimonio en video",
+    "video_url": "https://www.tiktok.com/player/v1/7629451802777357576?description=0&music_info=0&rel=0&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=0&timestamp=1&native_context_menu=0&closed_caption=0&autoplay=0"
+   }
+  },
+  "reviews": {
+   "type": "opiniones",
+   "settings": {},
+   "blocks": {
+    "q0": {
+     "type": "q",
+     "settings": {
+      "quote": "Excelente producto, resultados muy buenos y duraderos",
+      "name": "Donovan O.",
+      "detail": "en Facebook"
+     }
+    },
+    "q1": {
+     "type": "q",
+     "settings": {
+      "quote": "Buen trabajo, excelente producto 👌🏽",
+      "name": "Lourdes F.",
+      "detail": "en Facebook"
+     }
+    },
+    "q2": {
+     "type": "q",
+     "settings": {
+      "quote": "Super recomendado... Buenisimo",
+      "name": "Jose Manuel N.",
+      "detail": "en Facebook"
+     }
+    },
+    "q3": {
+     "type": "q",
+     "settings": {
+      "quote": "Un Exelente producto, 100% se los recomiendo 👏",
+      "name": "Iris B.",
+      "detail": "en Instagram"
+     }
+    },
+    "q4": {
+     "type": "q",
+     "settings": {
+      "quote": "Excelente producto, recomendado",
+      "name": "Josue R.",
+      "detail": "en Facebook"
+     }
+    }
+   },
+   "block_order": [
+    "q0",
+    "q1",
+    "q2",
+    "q3",
+    "q4"
+   ]
+  },
+  "faq": {
+   "type": "faq",
+   "settings": {
+    "anchor": "preguntas",
+    "tag": "Preguntas frecuentes",
+    "heading": "Antes de comprar"
+   },
+   "blocks": {
+    "b1": {
+     "type": "item",
+     "settings": {
+      "q": "¿Cuál producto necesito?",
+      "a": "El Gel Desmanchador es para vidrios y superficies compatibles: parabrisas, focos, espejos y cromados, y también superficies del hogar. La Smart Wax es para los plásticos: llantas, bumpers, molduras y dash. Si tenés dudas, escribinos por WhatsApp con una foto."
+     }
+    },
+    "b2": {
+     "type": "item",
+     "settings": {
+      "q": "¿Qué hago si la gota seca está muy pegada?",
+      "a": "Frotá el gel con un pedacito de bolsa plástica: ayuda a soltarla más rápido. Después retirá con un paño seco."
+     }
+    },
+    "b3": {
+     "type": "item",
+     "settings": {
+      "q": "¿El Gel sirve también en la casa?",
+      "a": "Sí, es multiusos. En el hogar se usa en puertas de baño, vitrocerámica, azulejos, jacuzzis y cromados."
+     }
+    },
+    "b4": {
+     "type": "item",
+     "settings": {
+      "q": "¿Cómo pago y cuánto cuesta el envío?",
+      "a": "Pagás en línea en el checkout seguro de la tienda, con las opciones de pago habilitadas. Enviamos a todo el país y el costo del envío se muestra antes de pagar, según tu dirección."
+     }
+    },
+    "b5": {
+     "type": "item",
+     "settings": {
+      "q": "¿Puedo verlo antes de comprar?",
+      "a": "Sí. Mirá los videos de demostración en la página o escribinos por WhatsApp con una foto de tu vidrio y te ayudamos a elegir."
+     }
+    },
+    "combo2": {
+     "type": "item",
+     "settings": {
+      "q": "¿Hay precio por llevar dos?",
+      "a": "Sí: 2 productos por ₡15.000. Podés combinar un Gel y una Smart Wax, o llevar dos iguales. El descuento se aplica solo en el carrito."
+     }
+    }
+   },
+   "block_order": [
+    "b1",
+    "combo2",
+    "b2",
+    "b3",
+    "b4",
+    "b5"
+   ]
+  },
+  "related": {
+   "type": "related-products",
+   "settings": {
+    "heading": "Completá tu pedido",
+    "limit": 4
+   }
+  },
+  "cuantos": {
+   "type": "cuantos",
+   "settings": {
+    "heading": "Llevá dos y pagá menos.",
+    "product_1": "gel-desmanchador-abasha",
+    "product_2": "smart-wax",
+    "image_1": "shopify://shop_images/abasha-gel-recorte.webp",
+    "image_2": "shopify://shop_images/abasha-wax-recorte.webp"
+   }
+  }
+ },
+ "order": [
+  "main",
+  "video",
+  "reviews",
+  "cuantos",
+  "faq",
+  "related"
+ ]
+}

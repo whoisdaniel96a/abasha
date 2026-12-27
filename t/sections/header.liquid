@@ -1,0 +1,84 @@
+{%- capture nav_links -%}
+  {%- assign menu = linklists[section.settings.menu] -%}
+  {%- if menu != blank and menu.links.size > 0 -%}
+    {%- for link in menu.links -%}<a href="{{ link.url }}">{{ link.title | escape }}</a>{%- endfor -%}
+  {%- else -%}
+    <a href="{{ routes.root_url }}#cuantos">Comprar</a>
+    <a href="{{ routes.root_url }}#demostraciones">Demostraciones</a>
+    <a href="{{ routes.root_url }}#clientes">Opiniones</a>
+    <a href="{{ routes.root_url }}#preguntas">Preguntas</a>
+    <a href="{{ routes.root_url }}#contacto">Contacto</a>
+  {%- endif -%}
+{%- endcapture -%}
+<nav id="nav">
+  {%- assign offer_end_ts = settings.offer_end | date: '%s' | plus: 0 -%}
+  {%- assign now_ts = 'now' | date: '%s' | plus: 0 -%}
+  {%- if settings.offer_text != blank and offer_end_ts > now_ts -%}
+    <div class="ann ann-offer" data-offer-end="{{ offer_end_ts }}" data-fallback="{{ section.settings.announce_text | escape }}">
+      <span data-offer-text>{{ settings.offer_text | escape }}</span>
+      <b class="ann-timer" data-timer>--:--:--</b>
+    </div>
+  {%- elsif section.settings.announce_text != blank -%}
+    <div class="ann">{%- if section.settings.announce_link != blank -%}<a href="{{ section.settings.announce_link }}">{{ section.settings.announce_text | escape }}</a>{%- else -%}<span>{{ section.settings.announce_text | escape }}</span>{%- endif -%}</div>
+  {%- endif -%}
+  <div class="nav-i">
+    <a href="{{ routes.root_url }}" class="nav-logo" aria-label="{{ shop.name | escape }}">
+      {%- if settings.logo != blank -%}
+        {{ settings.logo | image_url: width: 400 | image_tag: alt: shop.name, loading: 'eager' }}
+      {%- else -%}
+        <img src="{{ 'logo.jpg' | asset_url }}" alt="{{ shop.name | escape }}" width="84" height="36">
+      {%- endif -%}
+    </a>
+    <div class="nav-links">{{ nav_links }}</div>
+    <div class="nav-right">
+      <a href="{{ routes.cart_url }}" class="nav-cart" aria-label="Carrito, {{ cart.item_count }} productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20.4 8H6.1"/><circle cx="9.6" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="nav-cart-lbl">Carrito</span><span class="cart-count">{{ cart.item_count }}</span></a>
+      <button type="button" class="ham" id="ham" aria-label="Menú"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="mob-menu" id="mob">
+  {{ nav_links }}
+  <a href="{% render 'wa-link', msg: section.settings.wa_message %}" class="btn-red" target="_blank" rel="noopener">WhatsApp</a>
+  <a href="{{ routes.cart_url }}">Carrito ({{ cart.item_count }})</a>
+  <div class="mob-social">
+    {%- if settings.instagram_url != blank -%}<a href="{{ settings.instagram_url }}" target="_blank" rel="noopener">Instagram</a>{%- endif -%}
+    {%- if settings.facebook_url != blank -%}<a href="{{ settings.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Encabezado",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menú de navegación (opcional)",
+      "info": "Si se deja vacío se usan los enlaces de la página de inicio."
+    },
+    {
+      "type": "text",
+      "id": "wa_text",
+      "label": "Texto del botón de WhatsApp",
+      "default": "📲 Asesoría"
+    },
+    {
+      "type": "text",
+      "id": "wa_message",
+      "label": "Mensaje de WhatsApp",
+      "default": "Hola Abasha, quiero asesoría."
+    },
+    {
+      "type": "text",
+      "id": "announce_text",
+      "label": "Barra superior de anuncio (vacío = oculta)",
+      "default": "Envíos a todo Costa Rica"
+    },
+    {
+      "type": "text",
+      "id": "announce_link",
+      "label": "Enlace de la barra (opcional)"
+    }
+  ]
+}
+{% endschema %}

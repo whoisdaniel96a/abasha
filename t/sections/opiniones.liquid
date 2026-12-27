@@ -1,0 +1,23 @@
+<section class="op" id="clientes">
+  <div class="wrap">
+    <h2 class="op-h">{{ section.settings.heading | escape }}</h2>
+    <div class="op-grid">
+    {%- for block in section.blocks -%}
+      <figure class="op-q{% if forloop.first %} op-1{% endif %}" {{ block.shopify_attributes }}>
+        <blockquote>{{ block.settings.quote | escape }}</blockquote>
+        <figcaption><b>{{ block.settings.name | escape }}</b> {{ block.settings.detail | escape }}</figcaption>
+      </figure>
+    {%- endfor -%}
+    </div>
+    {%- if settings.facebook_url != blank and section.settings.link != blank -%}<p class="op-ver"><a href="{{ settings.facebook_url }}" target="_blank" rel="noopener">{{ section.settings.link | escape }}</a></p>{%- endif -%}
+  </div>
+</section>
+{% schema %}
+{"name":"Opiniones reales","settings":[
+{"type":"text","id":"heading","label":"Título","default":"Lo que escribieron después de usarlo"},
+{"type":"text","id":"link","label":"Enlace a Facebook","default":"Ver los comentarios en Facebook"}
+],"blocks":[{"type":"q","name":"Opinión","settings":[
+{"type":"textarea","id":"quote","label":"Comentario (copiado tal cual)"},
+{"type":"text","id":"name","label":"Nombre"},
+{"type":"text","id":"detail","label":"Dónde lo escribió"}]}],"presets":[{"name":"Opiniones reales"}]}
+{% endschema %}

@@ -1,0 +1,32 @@
+{%- assign a = section.settings.list_1 | newline_to_br | split: '<br />' -%}
+{%- assign b = section.settings.list_2 | newline_to_br | split: '<br />' -%}
+<section class="us" id="usos">
+  <div class="wrap">
+    <h2>{{ section.settings.heading | escape }}</h2>
+    <div class="us-grid">
+      <div class="us-lista us-1">
+        <h3>{{ section.settings.title_1 | escape }}</h3>
+        <ul>{%- for i in a -%}{%- assign i = i | strip -%}{%- if i != blank -%}<li>{{ i | escape }}</li>{%- endif -%}{%- endfor -%}</ul>
+      </div>
+      <figure class="us-bote">
+        {%- if section.settings.recorte != blank -%}<img src="{{ section.settings.recorte | image_url: width: 365 }}" alt="Frasco del gel desmanchador Abasha" width="365" height="1180" loading="lazy">{%- endif -%}
+        <figcaption>{{ section.settings.size | escape }}</figcaption>
+      </figure>
+      <div class="us-lista us-2">
+        <h3>{{ section.settings.title_2 | escape }}</h3>
+        <ul>{%- for i in b -%}{%- assign i = i | strip -%}{%- if i != blank -%}<li>{{ i | escape }}</li>{%- endif -%}{%- endfor -%}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% schema %}
+{"name":"Usos del gel","settings":[
+{"type":"text","id":"heading","label":"Título","default":"Un frasco. El carro y la casa."},
+{"type":"text","id":"title_1","label":"Título 1","default":"En el carro"},
+{"type":"textarea","id":"list_1","label":"Lista 1"},
+{"type":"text","id":"title_2","label":"Título 2","default":"En la casa"},
+{"type":"textarea","id":"list_2","label":"Lista 2"},
+{"type":"text","id":"size","label":"Tamaño","default":"230 ml"},
+{"type":"image_picker","id":"recorte","label":"Producto sin fondo"}
+],"presets":[{"name":"Usos del gel"}]}
+{% endschema %}

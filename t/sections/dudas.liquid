@@ -1,0 +1,25 @@
+<section class="du" id="preguntas">
+  <div class="wrap du-grid">
+    <div class="du-izq" id="contacto">
+      <h2>{{ section.settings.heading | escape }}</h2>
+      <p>{{ section.settings.text | escape }}</p>
+      <a class="btn-wa" href="{% render 'wa-link', msg: section.settings.wa_message %}" target="_blank" rel="noopener">{{ section.settings.wa | escape }}</a>
+      <p class="du-datos"><a href="tel:+{{ settings.whatsapp_number }}">{{ section.settings.phone | escape }}</a><br><a href="mailto:{{ settings.email }}">{{ settings.email }}</a></p>
+    </div>
+    <div class="faq-list">
+      {%- for block in section.blocks -%}
+      <details class="faq-item" {{ block.shopify_attributes }}><summary>{{ block.settings.q | escape }}</summary><div class="faq-a">{{ block.settings.a | escape | newline_to_br }}</div></details>
+      {%- endfor -%}
+    </div>
+  </div>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{%- for block in section.blocks -%}{"@type":"Question","name":{{ block.settings.q | json }},"acceptedAnswer":{"@type":"Answer","text":{{ block.settings.a | json }}}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]}</script>
+</section>
+{% schema %}
+{"name":"Dudas y contacto","settings":[
+{"type":"text","id":"heading","label":"Título","default":"¿Te quedó una duda?"},
+{"type":"textarea","id":"text","label":"Texto","default":"Mandanos una foto de tu vidrio y te decimos si el gel te sirve."},
+{"type":"text","id":"wa","label":"Botón","default":"Mandar una foto por WhatsApp"},
+{"type":"text","id":"wa_message","label":"Mensaje","default":"Hola Abasha, les mando una foto de mi vidrio para saber si el gel me sirve."},
+{"type":"text","id":"phone","label":"Teléfono visible","default":"8875 9554"}
+],"blocks":[{"type":"item","name":"Pregunta","settings":[{"type":"text","id":"q","label":"Pregunta"},{"type":"textarea","id":"a","label":"Respuesta"}]}],"presets":[{"name":"Dudas y contacto"}]}
+{% endschema %}

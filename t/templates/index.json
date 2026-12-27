@@ -1,0 +1,171 @@
+{
+ "sections": {
+  "vidrio": {
+   "type": "vidrio",
+   "settings": {
+    "product": "gel-desmanchador-abasha",
+    "recorte": "shopify://shop_images/abasha-gel-recorte.webp",
+    "alta_sucia": "shopify://shop_images/abasha-noche-alta-sucia.webp",
+    "alta_limpia": "shopify://shop_images/abasha-noche-alta-limpia.webp",
+    "ancha_sucia": "shopify://shop_images/abasha-noche-ancha-sucia.webp",
+    "ancha_limpia": "shopify://shop_images/abasha-noche-ancha-limpia.webp"
+   }
+  },
+  "prueba": {
+   "type": "prueba",
+   "settings": {
+    "video": "shopify://files/videos/VID-20261209-WA0004.mp4",
+    "steps": "Quitá el polvo | Que no quede tierra suelta en el vidrio.\nAplicá el gel | Con microfibra, en círculos.\nRetiralo y compará | Con un paño seco."
+   }
+  },
+  "usos": {
+   "type": "usos",
+   "settings": {
+    "list_1": "Parabrisas\nEspejos\nFocos\nCromados",
+    "list_2": "Puertas de baño\nLavamanos\nAzulejos\nVitrocerámica",
+    "recorte": "shopify://shop_images/abasha-gel-recorte.webp"
+   }
+  },
+  "opiniones": {
+   "type": "opiniones",
+   "settings": {},
+   "blocks": {
+    "q0": {
+     "type": "q",
+     "settings": {
+      "quote": "Excelente producto, resultados muy buenos y duraderos",
+      "name": "Donovan O.",
+      "detail": "en Facebook"
+     }
+    },
+    "q1": {
+     "type": "q",
+     "settings": {
+      "quote": "Buen trabajo, excelente producto 👌🏽",
+      "name": "Lourdes F.",
+      "detail": "en Facebook"
+     }
+    },
+    "q2": {
+     "type": "q",
+     "settings": {
+      "quote": "Super recomendado... Buenisimo",
+      "name": "Jose Manuel N.",
+      "detail": "en Facebook"
+     }
+    },
+    "q3": {
+     "type": "q",
+     "settings": {
+      "quote": "Un Exelente producto, 100% se los recomiendo 👏",
+      "name": "Iris B.",
+      "detail": "en Instagram"
+     }
+    },
+    "q4": {
+     "type": "q",
+     "settings": {
+      "quote": "Excelente producto, recomendado",
+      "name": "Josue R.",
+      "detail": "en Facebook"
+     }
+    }
+   },
+   "block_order": [
+    "q0",
+    "q1",
+    "q2",
+    "q3",
+    "q4"
+   ]
+  },
+  "cera": {
+   "type": "cera",
+   "settings": {
+    "text": "La Smart Wax realza el negro de llantas, bumpers, molduras y dash, sin dejar sensación grasosa. Trae 300 ml y la esponja incluida."
+   }
+  },
+  "cuantos": {
+   "type": "cuantos",
+   "settings": {
+    "product_1": "gel-desmanchador-abasha",
+    "product_2": "smart-wax",
+    "image_1": "shopify://shop_images/abasha-gel-recorte.webp",
+    "image_2": "shopify://shop_images/abasha-wax-recorte.webp"
+   }
+  },
+  "dudas": {
+   "type": "dudas",
+   "settings": {},
+   "blocks": {
+    "b1": {
+     "type": "item",
+     "settings": {
+      "q": "¿Cuál producto necesito?",
+      "a": "El Gel Desmanchador es para vidrios y superficies compatibles: parabrisas, focos, espejos y cromados, y también superficies del hogar. La Smart Wax es para los plásticos: llantas, bumpers, molduras y dash. Si tenés dudas, escribinos por WhatsApp con una foto."
+     }
+    },
+    "b2": {
+     "type": "item",
+     "settings": {
+      "q": "¿Cómo se usa el Gel Desmanchador?",
+      "a": "1. Retirá el polvo suelto de la superficie.\n2. Aplicá el gel con una microfibra en movimientos circulares.\n3. Retirá con un paño seco.\nSeguí siempre las indicaciones de la etiqueta."
+     }
+    },
+    "b3": {
+     "type": "item",
+     "settings": {
+      "q": "¿Cómo se usa la Smart Wax?",
+      "a": "1. Limpiá la superficie y dejala secar por completo.\n2. Aplicá de forma uniforme con la esponja incluida.\n3. Pasá un paño suave para retirar el exceso.\nSeguí siempre las indicaciones de la etiqueta."
+     }
+    },
+    "b4": {
+     "type": "item",
+     "settings": {
+      "q": "¿El Gel sirve también en la casa?",
+      "a": "Sí, es multiusos. En el hogar se usa en puertas de baño, vitrocerámica, azulejos, jacuzzis y cromados."
+     }
+    },
+    "b5": {
+     "type": "item",
+     "settings": {
+      "q": "¿Cómo pago y cuánto cuesta el envío?",
+      "a": "Pagás en línea en el checkout seguro de la tienda, con las opciones de pago habilitadas. Enviamos a todo el país y el costo del envío se muestra antes de pagar, según tu dirección."
+     }
+    },
+    "b6": {
+     "type": "item",
+     "settings": {
+      "q": "¿Puedo verlo antes de comprar?",
+      "a": "Sí. Mirá los videos de demostración en la página o escribinos por WhatsApp con una foto de tu vidrio y te ayudamos a elegir."
+     }
+    },
+    "combo2": {
+     "type": "item",
+     "settings": {
+      "q": "¿Hay precio por llevar dos?",
+      "a": "Sí: 2 productos por ₡15.000. Podés combinar un Gel y una Smart Wax, o llevar dos iguales. El descuento se aplica solo en el carrito."
+     }
+    }
+   },
+   "block_order": [
+    "b1",
+    "combo2",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6"
+   ]
+  }
+ },
+ "order": [
+  "vidrio",
+  "prueba",
+  "usos",
+  "opiniones",
+  "cera",
+  "cuantos",
+  "dudas"
+ ]
+}

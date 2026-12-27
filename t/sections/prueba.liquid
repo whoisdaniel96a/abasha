@@ -1,0 +1,23 @@
+<section class="pr" id="demostraciones">
+  <div class="wrap pr-grid">
+    <div class="pr-video" data-video>
+      {%- if section.settings.video != blank -%}{{ section.settings.video | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '720x' }}<button type="button" class="pr-pausa" aria-pressed="false">Reproducir</button>{%- endif -%}
+    </div>
+    <div class="pr-txt">
+      <h2>{{ section.settings.heading | escape }}</h2>
+      {%- assign pasos = section.settings.steps | newline_to_br | split: '<br />' -%}
+      <ol class="pr-pasos">
+        {%- for s in pasos -%}{%- assign s = s | strip -%}{%- if s != blank -%}{%- assign q = s | split: '|' -%}
+        <li><b>{{ q[0] | strip | escape }}</b><span>{{ q[1] | strip | escape }}</span></li>
+        {%- endif -%}{%- endfor -%}
+      </ol>
+    </div>
+  </div>
+</section>
+{% schema %}
+{"name":"Prueba real","settings":[
+{"type":"video","id":"video","label":"Video"},
+{"type":"text","id":"heading","label":"Título","default":"Esto ya es un vidrio de verdad."},
+{"type":"textarea","id":"steps","label":"Pasos (uno por línea: título | detalle)"}
+],"presets":[{"name":"Prueba real"}]}
+{% endschema %}
