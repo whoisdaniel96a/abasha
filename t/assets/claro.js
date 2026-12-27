@@ -121,11 +121,20 @@
 
   /* ---------- barra fija ---------- */
   var barra = document.querySelector('.barra'), arriba = document.querySelector('.hv'), cu = document.querySelector('.cu');
-  if (barra && arriba && cu && 'IntersectionObserver' in window) {
-    var v = { a: true, c: false }, o = new IntersectionObserver(function (es) {
+  if (barra && cu && 'IntersectionObserver' in window) {
+    var v = { a: !!arriba, c: !arriba }, o = new IntersectionObserver(function (es) {
       es.forEach(function (e) { v[e.target === arriba ? 'a' : 'c'] = e.isIntersecting; });
       barra.classList.toggle('ver', !v.a && !v.c);
     });
-    o.observe(arriba); o.observe(cu);
+    if (arriba) o.observe(arriba); o.observe(cu);
   }
+
+  /* ---------- carrito: cambiar la cantidad actualiza solo ---------- */
+  document.querySelectorAll('[data-carro]').forEach(function (f) {
+    var b = f.querySelector('[name=update]'); if (!b) return; b.hidden = true;
+    f.addEventListener('change', function (e) { if (e.target.name === 'updates[]') b.click(); });
+    f.querySelectorAll('[data-paso]').forEach(function (p) {
+      p.hidden = false; p.addEventListener('click', function () { var i = p.parentNode.querySelector('input'); i.value = Math.max(0, (+i.value || 0) + (+p.getAttribute('data-paso'))); b.click(); });
+    });
+  });
 })();

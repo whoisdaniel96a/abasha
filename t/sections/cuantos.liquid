@@ -2,6 +2,14 @@
   assign s = section.settings
   assign a = s.product_1
   assign b = s.product_2
+  assign ficha = false
+  if s.principal and product != blank
+    assign ficha = true
+    unless product.id == a.id
+      assign a = product
+      assign otro = true
+    endunless
+  endif
 -%}
 {%- if a != blank and b != blank -%}
 {%- liquid
@@ -11,36 +19,55 @@
   assign env = s.shipping | default: 0 | times: 100
   assign dos = va.price | plus: vb.price | minus: off
   assign tot = dos | plus: env
+  if ficha
+    assign tot = va.price | plus: env
+  endif
   assign num = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-'
 -%}
-{%- capture ia -%}{%- if s.image_1 != blank -%}{{ s.image_1 | image_url: width: 365 }}{%- else -%}{{ 'gel.webp' | asset_url }}{%- endif -%}{%- endcapture -%}
+{%- capture ia -%}{%- if otro and product.featured_image != blank -%}{{ product.featured_image | image_url: width: 826 }}{%- elsif s.image_1 != blank -%}{{ s.image_1 | image_url: width: 826 }}{%- else -%}{{ 'gel.webp' | asset_url }}{%- endif -%}{%- endcapture -%}
 {%- capture ib -%}{%- if s.image_2 != blank -%}{{ s.image_2 | image_url: width: 826 }}{%- else -%}{{ 'wax.webp' | asset_url }}{%- endif -%}{%- endcapture -%}
-<section class="cu" id="cuantos">
+{%- liquid
+  assign ta = 'es-gel'
+  assign tb = 'es-gel'
+  if otro or s.image_1.aspect_ratio > 0.6
+    assign ta = 'es-cera'
+  endif
+  if s.image_2.aspect_ratio > 0.6 or s.image_2 == blank
+    assign tb = 'es-cera'
+  endif
+-%}
+<section class="cu{% if ficha %} cu-ficha{% endif %}" id="cuantos">
   <div class="wrap cu-grid">
     <div class="cu-escena">
+      {%- if ficha -%}
+      <h1>{{ product.title | escape }}</h1>
+      {%- if s.lead != blank -%}<p class="cu-lead">{{ s.lead | escape }}</p>{%- endif -%}
+      {%- else -%}
       <h2>{{ s.heading | escape }}</h2>
+      {%- endif -%}
       <div class="cu-piso" data-escena aria-hidden="true">
-        <span class="cu-pieza" data-pieza="1"><img src="{{ ia }}" alt="" class="es-gel" width="365" height="1180"></span>
-        <span class="cu-pieza" data-pieza="2"><img src="{{ ib }}" alt="" class="es-cera" width="826" height="760"></span>
+        <span class="cu-pieza" data-pieza="1"><img src="{{ ia }}" alt="" class="{{ ta }}"></span>
+        <span class="cu-pieza{% if ficha %} no{% endif %}" data-pieza="2"><img src="{{ ib }}" alt="" class="{{ tb }}"></span>
       </div>
     </div>
     <form class="cu-form" data-cuantos data-off="{{ off }}" data-envio="{{ env }}" data-add="{{ routes.cart_add_url }}.js" data-cart="{{ routes.cart_url }}">
       <fieldset class="cu-cant">
         <legend>Cantidad</legend>
-        <label><input type="radio" name="cuantos" value="2" checked><span class="cu-op"><span><b>Dos</b><small>{{ s.badge | escape }}</small></span><strong>{{ dos | money_without_trailing_zeros | replace: ' ', '' }}</strong></span></label>
-        <label><input type="radio" name="cuantos" value="1"><span class="cu-op"><span><b>Uno</b></span><strong>{{ va.price | money_without_trailing_zeros | replace: ' ', '' }}</strong></span></label>
+        {%- capture op_dos -%}<label><input type="radio" name="cuantos" value="2"{% unless ficha %} checked{% endunless %}><span class="cu-op"><span><b>Dos</b><small>{{ s.badge | escape }}</small></span><strong>{{ dos | money_without_trailing_zeros | replace: ' ', '' }}</strong></span></label>{%- endcapture -%}
+        {%- capture op_uno -%}<label><input type="radio" name="cuantos" value="1"{% if ficha %} checked{% endif %}><span class="cu-op"><span><b>Uno</b></span><strong>{{ va.price | money_without_trailing_zeros | replace: ' ', '' }}</strong></span></label>{%- endcapture -%}
+        {%- if ficha -%}{{ op_uno }}{{ op_dos }}{%- else -%}{{ op_dos }}{{ op_uno }}{%- endif -%}
       </fieldset>
       {%- for n in (1..2) -%}
-      <fieldset class="cu-prod"{% if n == 2 %} data-segundo{% endif %}>
+      <fieldset class="cu-prod"{% if n == 2 %} data-segundo{% endif %}{% if ficha %} hidden{% endif %}>
         <legend>{% if n == 1 %}¿Cuál llevás?{% else %}¿Y el segundo?{% endif %}</legend>
         <div class="cu-dos">
-          <label><input type="radio" name="p{{ n }}" value="{{ va.id }}" data-precio="{{ va.price }}" data-nombre="{{ a.title | escape }}" data-img="{{ ia }}" data-tipo="es-gel"{% if n == 1 %} checked{% endif %}><span class="cu-op"><img src="{{ ia }}" alt="" width="365" height="1180" loading="lazy">{{ s.name_1 | escape }}</span></label>
-          <label><input type="radio" name="p{{ n }}" value="{{ vb.id }}" data-precio="{{ vb.price }}" data-nombre="{{ b.title | escape }}" data-img="{{ ib }}" data-tipo="es-cera"{% if n == 2 %} checked{% endif %}><span class="cu-op"><img src="{{ ib }}" alt="" width="826" height="760" loading="lazy">{{ s.name_2 | escape }}</span></label>
+          <label><input type="radio" name="p{{ n }}" value="{{ va.id }}" data-precio="{{ va.price }}" data-nombre="{{ a.title | escape }}" data-img="{{ ia }}" data-tipo="{{ ta }}"{% if n == 1 %} checked{% endif %}><span class="cu-op"><img src="{{ ia }}" alt="" width="34" height="50" loading="lazy">{% if otro %}{{ a.title | escape }}{% else %}{{ s.name_1 | escape }}{% endif %}</span></label>
+          <label><input type="radio" name="p{{ n }}" value="{{ vb.id }}" data-precio="{{ vb.price }}" data-nombre="{{ b.title | escape }}" data-img="{{ ib }}" data-tipo="{{ tb }}"{% if n == 2 %} checked{% endif %}><span class="cu-op"><img src="{{ ib }}" alt="" width="34" height="50" loading="lazy">{{ s.name_2 | escape }}</span></label>
         </div>
       </fieldset>
       {%- endfor -%}
       <dl class="cu-suma">
-        <div><dt>Productos</dt><dd data-sub>{{ dos | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>
+        <div><dt>Productos</dt><dd data-sub>{% if ficha %}{{ va.price | money_without_trailing_zeros | replace: ' ', '' }}{% else %}{{ dos | money_without_trailing_zeros | replace: ' ', '' }}{% endif %}</dd></div>
         {%- if env > 0 -%}<div><dt>Envío a todo el país</dt><dd>{{ env | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>{%- endif -%}
         <div class="cu-total"><dt>Total en tu casa</dt><dd data-total aria-live="polite">{{ tot | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>
       </dl>
@@ -50,10 +77,14 @@
     </form>
   </div>
 </section>
+{%- if ficha -%}<div class="barra"><span><b>{{ va.price | money_without_trailing_zeros | replace: ' ', '' }}</b><small>{{ product.title | escape }}</small></span><a class="btn-red" href="#cuantos">{{ s.bar_button | escape }}</a></div>{%- endif -%}
 {%- endif -%}
 {% schema %}
 {"name":"¿Cuántos te dejamos?","settings":[
 {"type":"text","id":"heading","label":"Título","default":"¿Cuántos te dejamos?"},
+{"type":"checkbox","id":"principal","label":"Usar como ficha del producto","default":false,"info":"Solo en páginas de producto: muestra el nombre del producto y arranca con una unidad."},
+{"type":"textarea","id":"lead","label":"Descripción corta (ficha)"},
+{"type":"text","id":"bar_button","label":"Botón de la barra fija (ficha)","default":"Lo quiero"},
 {"type":"product","id":"product_1","label":"Producto 1"},
 {"type":"text","id":"name_1","label":"Nombre corto 1","default":"Gel para vidrios"},
 {"type":"image_picker","id":"image_1","label":"Producto 1 sin fondo"},

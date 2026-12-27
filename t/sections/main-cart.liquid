@@ -1,0 +1,100 @@
+{%- assign env = section.settings.shipping | default: 0 | times: 100 -%}
+<section class="ca">
+  <div class="wrap">
+    {%- if cart.item_count == 0 -%}
+    <h1>Tu carrito está vacío.</h1>
+    <p class="ca-lead">Un frasco para el vidrio, una cera para los plásticos.</p>
+    <a href="{{ routes.root_url }}#cuantos" class="btn-red">Escoger productos</a>
+    {%- else -%}
+    <h1>Tu pedido</h1>
+    <form class="ca-grid" action="{{ routes.cart_url }}" method="post" data-carro>
+      <div class="ca-items">
+        {%- for item in cart.items -%}
+        <div class="ca-item">
+          <a class="ca-img" href="{{ item.url }}" tabindex="-1" aria-hidden="true">{%- if item.image -%}{{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</a>
+          <div class="ca-info">
+            <a class="ca-nom" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+            {%- unless item.product.has_only_default_variant -%}<small>{{ item.variant.title | escape }}</small>{%- endunless -%}
+            <div class="ca-cant">
+              <button type="button" data-paso="-1" hidden aria-label="Quitar uno">−</button>
+              <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric" aria-label="Cantidad de {{ item.product.title | escape }}">
+              <button type="button" data-paso="1" hidden aria-label="Agregar uno">+</button>
+            </div>
+          </div>
+          <div class="ca-precio">
+            <b>{{ item.original_line_price | money_without_trailing_zeros | replace: ' ', '' }}</b>
+            <a href="{{ item.url_to_remove }}">Quitar</a>
+          </div>
+        </div>
+        {%- endfor -%}
+        <button type="submit" name="update" class="ca-act">Actualizar cantidades</button>
+      </div>
+      <div class="cu-form ca-caja">
+        <dl class="cu-suma">
+          <div><dt>Productos</dt><dd>{{ cart.original_total_price | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>
+          {%- if cart.total_discount > 0 -%}<div class="ca-desc"><dt>Descuento</dt><dd>−{{ cart.total_discount | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>{%- endif -%}
+          {%- if env > 0 -%}<div><dt>Envío a todo el país</dt><dd>{{ env | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>{%- endif -%}
+          <div class="cu-total"><dt>Total en tu casa</dt><dd>{{ cart.total_price | plus: env | money_without_trailing_zeros | replace: ' ', '' }}</dd></div>
+        </dl>
+        <button type="submit" name="checkout" class="btn-red">Ir a pagar</button>
+        {%- if settings.show_wa_order -%}
+        {%- capture wa_order -%}
+Hola Abasha, quiero hacer este pedido:
+{% for item in cart.items %}• {{ item.quantity }} x {{ item.product.title }}{% unless item.product.has_only_default_variant %} ({{ item.variant.title }}){% endunless %}
+{% endfor %}Total con envío: {{ cart.total_price | plus: env | money_without_trailing_zeros | strip_html | replace: ' ', '' }}
+        {%- endcapture -%}
+        {%- assign wa_order_msg = wa_order | strip -%}
+        <a class="cu-wa" href="{% render 'wa-link', msg: wa_order_msg %}" target="_blank" rel="noopener">{{ section.settings.wa | escape }}</a>
+        {%- endif -%}
+      </div>
+    </form>
+    {%- if settings.cross_sell_cart and cart.item_count == 1 -%}
+      {%- assign puesto = cart.items.first.product_id -%}
+      {%- assign xs_shown = 0 -%}
+      {%- capture xs_cards -%}
+        {%- for p in collections.all.products -%}
+          {%- if p.id != puesto and p.available and p.variants.size == 1 and xs_shown < 1 -%}
+          {%- assign xs_shown = xs_shown | plus: 1 -%}
+          <div class="ca-item">
+            <a class="ca-img" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{%- if p.featured_image -%}{{ p.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</a>
+            <div class="ca-info"><a class="ca-nom" href="{{ p.url }}">{{ p.title | escape }}</a></div>
+            {%- form 'product', p, class: 'ca-sumar' -%}
+              <input type="hidden" name="id" value="{{ p.selected_or_first_available_variant.id }}">
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="btn-red">Sumar</button>
+            {%- endform -%}
+          </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if xs_shown > 0 -%}<div class="ca-mas"><h2>{{ section.settings.xs_heading | escape }}</h2>{{ xs_cards }}</div>{%- endif -%}
+    {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+ "name": "Carrito",
+ "settings": [
+  {
+   "type": "number",
+   "id": "shipping",
+   "label": "Costo de envío que se muestra (colones)",
+   "default": 2529,
+   "info": "Debe coincidir con la tarifa de Configuración → Envío. En 0 se oculta."
+  },
+  {
+   "type": "text",
+   "id": "xs_heading",
+   "label": "Título para sumar otro producto",
+   "default": "Llevá dos por ₡15.000 y pagá un solo envío"
+  },
+  {
+   "type": "text",
+   "id": "wa",
+   "label": "Enlace de WhatsApp",
+   "default": "¿Preferís SINPE? Mandanos este pedido por WhatsApp"
+  }
+ ]
+}
+{% endschema %}

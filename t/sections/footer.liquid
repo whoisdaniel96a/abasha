@@ -1,0 +1,71 @@
+<footer>
+  <div class="wrap foot-i">
+    <a href="{{ routes.root_url }}" class="foot-logo" aria-label="{{ shop.name | escape }}">
+      {%- if settings.logo != blank -%}
+        {{ settings.logo | image_url: width: 300 | image_tag: alt: shop.name, loading: 'lazy' }}
+      {%- else -%}
+        <img src="{{ 'logo.jpg' | asset_url }}" alt="{{ shop.name | escape }}" width="70" height="30" loading="lazy">
+      {%- endif -%}
+    </a>
+    <p class="foot-copy">© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}{% if settings.email != blank %} · {{ settings.email }}{% endif %}</p>
+    {%- if settings.verse != blank -%}<p class="foot-verse">{{ settings.verse | escape }}</p>{%- endif -%}
+  </div>
+  {%- if settings.instagram_url != blank or settings.facebook_url != blank -%}
+  <div class="wrap foot-social">
+    {%- if settings.instagram_url != blank -%}<a href="{{ settings.instagram_url }}" target="_blank" rel="noopener">Instagram</a>{%- endif -%}
+    {%- if settings.facebook_url != blank -%}<a href="{{ settings.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{%- endif -%}
+  </div>
+  {%- endif -%}
+  {%- if section.settings.info_line != blank -%}<p class="wrap foot-info">{{ section.settings.info_line | remove: '🚚' | remove: '💬' | strip | escape }}</p>{%- endif -%}
+  {%- assign fmenu = settings.footer_menu -%}
+  {%- if fmenu.links.size > 0 -%}
+  <nav class="wrap foot-nav" aria-label="Pie de página">
+    {%- for l in fmenu.links -%}<a href="{{ l.url }}">{{ l.title | escape }}</a>{%- endfor -%}
+  </nav>
+  {%- endif -%}
+  {%- if settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+  <ul class="wrap foot-pay" aria-label="Formas de pago">
+    {%- for t in shop.enabled_payment_types -%}<li>{{ t | payment_type_svg_tag: class: 'pay-ico' }}</li>{%- endfor -%}
+  </ul>
+  {%- endif -%}
+  {%- if shop.policies.size > 0 -%}
+  <div class="wrap" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;">
+    {%- for policy in shop.policies -%}
+      <a href="{{ policy.url }}" class="foot-copy" style="text-decoration:underline">{{ policy.title | escape }}</a>
+    {%- endfor -%}
+  </div>
+  {%- endif -%}
+</footer>
+{%- if section.settings.show_float -%}
+<a class="wa-float" href="{% render 'wa-link', msg: section.settings.float_message %}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/></svg> <span>WhatsApp</span></a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pie de página",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "El logo, correo y texto se editan en Configuración del tema → Marca / Contacto."
+    },
+    {
+      "type": "text",
+      "id": "info_line",
+      "label": "Línea de pagos y envíos",
+      "default": "🚚 Envíos a todo el país · 💬 Pedidos y consultas por WhatsApp"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_float",
+      "label": "Mostrar botón flotante de WhatsApp",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "float_message",
+      "label": "Mensaje del botón flotante",
+      "default": "Hola Abasha, quiero asesoría."
+    }
+  ]
+}
+{% endschema %}

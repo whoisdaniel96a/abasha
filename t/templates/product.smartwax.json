@@ -1,165 +1,143 @@
 {
- "sections": {
-  "main": {
-   "type": "main-product",
-   "settings": {
-    "color": "r",
-    "fallback_asset": "wax.webp",
-    "show_description": true,
-    "show_buy": true,
-    "lists_layout": "stacked",
-    "secret_title": "",
-    "perks": "🇨🇷 Hecho en Costa Rica\n💬 Asesoría por WhatsApp\n🔒 Pago seguro en el checkout",
-    "buy_text": "Agregar al carrito",
-    "wa_text": "💬 ¿Dudas? Preguntanos por WhatsApp",
-    "wa_message": "Hola Abasha, tengo una consulta sobre:",
-    "badge": "300 ML",
-    "tag": "Plásticos y molduras",
-    "subtitle": "Restaurador con carnauba · Contenido neto 300 ml",
-    "contrast": "",
-    "chips": "🛞|Llantas\n🚘|Bumpers\n🪟|Molduras\n🧰|Dash",
-    "steps": "Preparación | Limpiá la superficie y dejala secar por completo.\nAplicación | Aplicá de forma uniforme con la esponja incluida.\nAcabado | Pasá un paño suave para retirar el exceso.",
-    "auth": "",
-    "dual_tags": "",
-    "secret_text": "",
-    "warnings": "Leé y seguí las indicaciones y precauciones de la etiqueta antes de usar.",
-    "ghost_text": "",
-    "ghost_link": ""
-   },
-   "blocks": {
-    "b1": {
-     "type": "list",
-     "settings": {
-      "title": "Lo que hace",
-      "color": "r",
-      "items": "Cuida y realza el tono negro de los plásticos\nAcabado sin sensación grasosa\nSe aplica con la esponja incluida"
-     }
+  "sections": {
+    "main": {
+      "type": "cuantos",
+      "settings": {
+        "principal": true,
+        "lead": "Realza el negro de llantas, bumpers, molduras y dash, sin sensación grasosa. 300 ml, con esponja.",
+        "product_1": "smart-wax",
+        "name_1": "Smart Wax",
+        "image_1": "shopify://shop_images/abasha-wax-recorte.webp",
+        "product_2": "gel-desmanchador-abasha",
+        "name_2": "Gel para vidrios",
+        "image_2": "shopify://shop_images/abasha-gel-recorte.webp"
+      }
+    },
+    "pasos": {
+      "type": "prueba",
+      "settings": {
+        "respaldo": "wax.webp",
+        "heading": "La esponja ya viene incluida.",
+        "steps": "Limpiá y secá | El plástico tiene que estar seco por completo.\nAplicá la cera | Pareja, con la esponja.\nRepasá | Con un paño suave, para retirar el exceso."
+      }
+    },
+    "reviews": {
+      "type": "opiniones",
+      "settings": {
+        "heading": "Lo que escriben los clientes de Abasha"
+      },
+      "blocks": {
+        "q0": {
+          "type": "q",
+          "settings": {
+            "quote": "Excelente producto, resultados muy buenos y duraderos",
+            "name": "Donovan O.",
+            "detail": "en Facebook"
+          }
+        },
+        "q1": {
+          "type": "q",
+          "settings": {
+            "quote": "Buen trabajo, excelente producto 👌🏽",
+            "name": "Lourdes F.",
+            "detail": "en Facebook"
+          }
+        },
+        "q2": {
+          "type": "q",
+          "settings": {
+            "quote": "Super recomendado... Buenisimo",
+            "name": "Jose Manuel N.",
+            "detail": "en Facebook"
+          }
+        },
+        "q3": {
+          "type": "q",
+          "settings": {
+            "quote": "Un Exelente producto, 100% se los recomiendo 👏",
+            "name": "Iris B.",
+            "detail": "en Instagram"
+          }
+        },
+        "q4": {
+          "type": "q",
+          "settings": {
+            "quote": "Excelente producto, recomendado",
+            "name": "Josue R.",
+            "detail": "en Facebook"
+          }
+        }
+      },
+      "block_order": [
+        "q0",
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ]
+    },
+    "faq": {
+      "type": "dudas",
+      "settings": {
+        "text": "Mandanos una foto del plástico y te decimos si la cera te sirve.",
+        "wa_message": "Hola Abasha, les mando una foto del plástico de mi carro para saber si la Smart Wax me sirve."
+      },
+      "blocks": {
+        "b1": {
+          "type": "item",
+          "settings": {
+            "q": "¿Cuál producto necesito?",
+            "a": "El Gel Desmanchador es para vidrios y superficies compatibles: parabrisas, focos, espejos y cromados, y también superficies del hogar. La Smart Wax es para los plásticos: llantas, bumpers, molduras y dash. Si tenés dudas, escribinos por WhatsApp con una foto."
+          }
+        },
+        "b2": {
+          "type": "item",
+          "settings": {
+            "q": "¿Cómo pago y cuánto cuesta el envío?",
+            "a": "Pagás en línea en el checkout seguro de la tienda, con las opciones de pago habilitadas. Enviamos a todo el país y el costo del envío se muestra antes de pagar, según tu dirección."
+          }
+        },
+        "b3": {
+          "type": "item",
+          "settings": {
+            "q": "¿Puedo verlo antes de comprar?",
+            "a": "Sí. Mirá los videos de demostración en la página o escribinos por WhatsApp con una foto de tu vidrio y te ayudamos a elegir."
+          }
+        },
+        "combo2": {
+          "type": "item",
+          "settings": {
+            "q": "¿Hay precio por llevar dos?",
+            "a": "Sí: 2 productos por ₡15.000. Podés combinar un Gel y una Smart Wax, o llevar dos iguales. El descuento se aplica solo en el carrito."
+          }
+        },
+        "prec": {
+          "type": "item",
+          "settings": {
+            "q": "¿Qué precauciones debo tener?",
+            "a": "Leé y seguí las indicaciones y precauciones de la etiqueta antes de usar."
+          }
+        },
+        "uso": {
+          "type": "item",
+          "settings": {
+            "q": "¿En qué partes del carro se usa?",
+            "a": "En los plásticos: llantas, bumpers, molduras y dash. Para los vidrios está el Gel Desmanchador."
+          }
+        }
+      },
+      "block_order": [
+        "uso",
+        "combo2",
+        "b2",
+        "prec"
+      ]
     }
-   },
-   "block_order": [
-    "b1"
-   ]
   },
-  "reviews": {
-   "type": "opiniones",
-   "settings": {},
-   "blocks": {
-    "q0": {
-     "type": "q",
-     "settings": {
-      "quote": "Excelente producto, resultados muy buenos y duraderos",
-      "name": "Donovan O.",
-      "detail": "en Facebook"
-     }
-    },
-    "q1": {
-     "type": "q",
-     "settings": {
-      "quote": "Buen trabajo, excelente producto 👌🏽",
-      "name": "Lourdes F.",
-      "detail": "en Facebook"
-     }
-    },
-    "q2": {
-     "type": "q",
-     "settings": {
-      "quote": "Super recomendado... Buenisimo",
-      "name": "Jose Manuel N.",
-      "detail": "en Facebook"
-     }
-    },
-    "q3": {
-     "type": "q",
-     "settings": {
-      "quote": "Un Exelente producto, 100% se los recomiendo 👏",
-      "name": "Iris B.",
-      "detail": "en Instagram"
-     }
-    },
-    "q4": {
-     "type": "q",
-     "settings": {
-      "quote": "Excelente producto, recomendado",
-      "name": "Josue R.",
-      "detail": "en Facebook"
-     }
-    }
-   },
-   "block_order": [
-    "q0",
-    "q1",
-    "q2",
-    "q3",
-    "q4"
-   ]
-  },
-  "faq": {
-   "type": "faq",
-   "settings": {
-    "anchor": "preguntas",
-    "tag": "Preguntas frecuentes",
-    "heading": "Antes de comprar"
-   },
-   "blocks": {
-    "b1": {
-     "type": "item",
-     "settings": {
-      "q": "¿Cuál producto necesito?",
-      "a": "El Gel Desmanchador es para vidrios y superficies compatibles: parabrisas, focos, espejos y cromados, y también superficies del hogar. La Smart Wax es para los plásticos: llantas, bumpers, molduras y dash. Si tenés dudas, escribinos por WhatsApp con una foto."
-     }
-    },
-    "b2": {
-     "type": "item",
-     "settings": {
-      "q": "¿Cómo pago y cuánto cuesta el envío?",
-      "a": "Pagás en línea en el checkout seguro de la tienda, con las opciones de pago habilitadas. Enviamos a todo el país y el costo del envío se muestra antes de pagar, según tu dirección."
-     }
-    },
-    "b3": {
-     "type": "item",
-     "settings": {
-      "q": "¿Puedo verlo antes de comprar?",
-      "a": "Sí. Mirá los videos de demostración en la página o escribinos por WhatsApp con una foto de tu vidrio y te ayudamos a elegir."
-     }
-    },
-    "combo2": {
-     "type": "item",
-     "settings": {
-      "q": "¿Hay precio por llevar dos?",
-      "a": "Sí: 2 productos por ₡15.000. Podés combinar un Gel y una Smart Wax, o llevar dos iguales. El descuento se aplica solo en el carrito."
-     }
-    }
-   },
-   "block_order": [
-    "b1",
-    "combo2",
-    "b2",
-    "b3"
-   ]
-  },
-  "related": {
-   "type": "related-products",
-   "settings": {
-    "heading": "Completá tu pedido",
-    "limit": 4
-   }
-  },
-  "cuantos": {
-   "type": "cuantos",
-   "settings": {
-    "heading": "Llevá dos y pagá menos.",
-    "product_1": "gel-desmanchador-abasha",
-    "product_2": "smart-wax",
-    "image_1": "shopify://shop_images/abasha-gel-recorte.webp",
-    "image_2": "shopify://shop_images/abasha-wax-recorte.webp"
-   }
-  }
- },
- "order": [
-  "main",
-  "reviews",
-  "cuantos",
-  "faq",
-  "related"
- ]
+  "order": [
+    "main",
+    "pasos",
+    "reviews",
+    "faq"
+  ]
 }

@@ -1,7 +1,9 @@
 <section class="pr" id="demostraciones">
   <div class="wrap pr-grid">
     <div class="pr-video" data-video>
-      {%- if section.settings.video != blank -%}{{ section.settings.video | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '720x' }}<button type="button" class="pr-pausa" aria-pressed="false">Reproducir</button>{%- endif -%}
+      {%- if section.settings.video != blank -%}{{ section.settings.video | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '720x' }}<button type="button" class="pr-pausa" aria-pressed="false">Reproducir</button>
+      {%- elsif section.settings.foto != blank -%}{{ section.settings.foto | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width:881px) 430px, 100vw' }}
+      {%- else -%}<img src="{{ section.settings.respaldo | default: 'gel.webp' | asset_url }}" alt="" width="800" height="1000" loading="lazy">{%- endif -%}
     </div>
     <div class="pr-txt">
       <h2>{{ section.settings.heading | escape }}</h2>
@@ -17,6 +19,8 @@
 {% schema %}
 {"name":"Prueba real","settings":[
 {"type":"video","id":"video","label":"Video"},
+{"type":"image_picker","id":"foto","label":"Foto (si no hay video)"},
+{"type":"select","id":"respaldo","label":"Imagen de respaldo","options":[{"value":"gel.webp","label":"Gel"},{"value":"wax.webp","label":"Smart Wax"}],"default":"gel.webp"},
 {"type":"text","id":"heading","label":"Título","default":"Esto ya es un vidrio de verdad."},
 {"type":"textarea","id":"steps","label":"Pasos (uno por línea: título | detalle)"}
 ],"presets":[{"name":"Prueba real"}]}
