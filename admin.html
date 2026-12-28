@@ -361,6 +361,37 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
 .mv-s{font-size:11px;color:var(--dim2);}
 .mv-v{font-family:'Rajdhani';font-size:15px;font-weight:700;white-space:nowrap;}
 .mv-x{background:transparent;border:none;color:var(--dim2);cursor:pointer;font-size:14px;padding:4px 6px;}
+/* CALENDARIO DE VENTAS */
+.cal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.cal-mes{font-family:'Bebas Neue';font-size:27px;letter-spacing:.04em;line-height:1;text-align:center;}
+.cal-nav{width:46px;height:46px;border-radius:11px;border:1px solid rgba(var(--ink),.14);background:var(--onyx3);color:var(--white);font-size:24px;line-height:1;cursor:pointer;}
+.cal-nav:disabled{opacity:.25;}
+.cal-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.cal-sum div{min-width:0;}
+.cal-sum b{display:block;font-family:'Bebas Neue';font-weight:400;font-size:24px;line-height:1.05;letter-spacing:.02em;white-space:nowrap;}
+.cal-sum span{font-size:12px;color:var(--dim);}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+.cal-w{font-size:12px;font-weight:600;color:var(--dim);text-align:center;padding-bottom:2px;}
+.cal-d{position:relative;min-height:62px;border-radius:10px;border:1px solid transparent;background:var(--onyx3);color:var(--white);overflow:hidden;padding:4px 2px 5px;font-family:'Exo 2',sans-serif;text-align:center;display:flex;flex-direction:column;justify-content:space-between;}
+.cal-d i{position:absolute;inset:0;background:var(--green);pointer-events:none;}
+.cal-d span,.cal-d b,.cal-d small{position:relative;}
+.cal-d span{font-size:12px;line-height:1.1;color:var(--dim);}
+.cal-d b{font-family:'Bebas Neue';font-weight:400;font-size:23px;line-height:1;}
+.cal-d small{font-size:11px;line-height:1;color:var(--white);}
+.cal-d.con{cursor:pointer;}.cal-d.con span{color:var(--white);}
+.cal-d.nada{background:transparent;border-color:rgba(var(--ink),.07);}
+.cal-d.fut{opacity:.4;}
+.cal-d.hoy{border-color:var(--dim);}
+.cal-d.sel{border-color:var(--white);box-shadow:0 0 0 1px var(--white);}
+.cal-det{margin-top:18px;}
+.cal-det h3{font-family:'Bebas Neue';font-weight:400;font-size:23px;letter-spacing:.03em;line-height:1.1;margin-bottom:8px;}
+.cal-det h3::first-letter{text-transform:uppercase;}
+.cal-det .prow{font-size:15px;padding:7px 0;}.cal-det .prow .lbl{color:var(--dim);}
+.cal-l{margin-top:12px;}
+.cal-v{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(var(--ink),.07);font-size:14px;}
+.cal-v time{color:var(--dim);font-size:13px;}.cal-v small{display:block;color:var(--dim);font-size:12px;}.cal-v b{font-weight:600;white-space:nowrap;}
+@media(min-width:760px){.cal-box{display:grid;grid-template-columns:1.25fr 1fr;gap:30px;}.cal-det{margin-top:0;}.cal-d{min-height:74px;}}
+@media(max-width:420px){#cal-card{padding:16px 13px;}.cal-g{gap:4px;}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
 .chip{font-family:'Rajdhani';font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:20px;border:1px solid rgba(var(--ink),.12);background:transparent;color:var(--dim);cursor:pointer;}
 .chip.on{background:var(--white);color:var(--onyx);border-color:var(--white);}
@@ -579,6 +610,7 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
     <div class="card"><div class="card-title"><div class="dot gr"></div>Venta por líneas · agregá todas las que quieras</div><div id="pxl-box"></div></div>
     <div class="card"><div class="card-title"><div class="dot b"></div>Hoy · tus ventas</div><div id="pv-hoy"></div></div>
   </div>
+  <div class="card" id="cal-card"><div class="card-title"><div class="dot gr"></div>Calendario de ventas</div><div id="cal-ventas"></div></div>
   <div class="g2">
     <div class="card">
       <div class="card-title"><div class="dot b"></div>Registrar Venta Personal</div>
@@ -1296,7 +1328,56 @@ function renderDash(){
   }
 }
 
+/* CALENDARIO: lo que Joan vende, día por día */
+let CALM=null,CALD=null;
+function diaKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function diaVP(v){
+  if(v.fechaISO){const d=new Date(v.fechaISO);if(!isNaN(d))return diaKey(d);}
+  const m=String(v.fecha||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):'';
+}
+function calMover(n){const p=CALM.split('-');CALM=diaKey(new Date(+p[0],+p[1]-1+n,1)).slice(0,7);CALD=null;renderCal();}
+function calDia(k){CALD=k;renderCal();}
+function calMil(n){return n>=1000?'₡'+(Math.round(n/100)/10).toLocaleString('es-CR',{maximumFractionDigits:1})+'k':fmt(n);}
+function renderCal(){
+  const el=document.getElementById('cal-ventas');if(!el)return;
+  const dias={};(S.vp||[]).forEach(function(v){const k=diaVP(v);if(k)(dias[k]=dias[k]||[]).push(v);});
+  const ks=Object.keys(dias).sort(),hoy=diaKey(new Date()),mesHoy=hoy.slice(0,7);
+  if(!CALM)CALM=mesHoy;
+  const ini=ks.length&&ks[0].slice(0,7)<mesHoy?ks[0].slice(0,7):mesHoy;
+  const delMes=ks.filter(function(k){return k.slice(0,7)===CALM;});
+  if(!CALD||CALD.slice(0,7)!==CALM)CALD=(CALM===mesHoy&&dias[hoy])?hoy:(delMes[delMes.length-1]||null);
+  const loc=LANG==='en'?'en-US':'es-CR',p=CALM.split('-'),y=+p[0],m=+p[1]-1;
+  const r=resumenVP([].concat.apply([],delMes.map(function(k){return dias[k];})));
+  const uD=function(k){return dias[k].reduce(function(a,v){return a+(v.qty||0);},0);};
+  const mx=Math.max.apply(null,delMes.map(uD).concat([1]));
+  let g=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(function(d){return '<div class="cal-w">'+d+'</div>';}).join('');
+  for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)g+='<div></div>';
+  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){
+    const k=CALM+'-'+String(d).padStart(2,'0'),c=k===hoy?' hoy':'';
+    if(dias[k]){const x=resumenVP(dias[k]);
+      g+='<button type="button" class="cal-d con'+c+(k===CALD?' sel':'')+'" onclick="calDia(\''+k+'\')" aria-label="'+d+': '+x.u+' uds, '+fmt(x.ef+x.sp)+'"><i style="opacity:'+(.12+.4*x.u/mx).toFixed(2)+'"></i><span>'+d+'</span><b>'+x.u+'</b><small>'+calMil(x.ef+x.sp)+'</small></button>';
+    }else g+='<div class="cal-d nada'+c+(k>hoy?' fut':'')+'"><span>'+d+'</span></div>';
+  }
+  let det='<div style="color:var(--dim);font-size:14px;">Sin ventas registradas este mes.</div>';
+  if(CALD&&dias[CALD]){
+    const l=dias[CALD].slice().sort(function(a,b){return String(b.fechaISO||'').localeCompare(String(a.fechaISO||''));}),x=resumenVP(l),q=CALD.split('-');
+    const de=function(pr){return l.filter(function(v){return v.prod===pr;}).reduce(function(a,v){return a+(v.qty||0);},0);};
+    det='<h3>'+new Date(+q[0],+q[1]-1,+q[2]).toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'})+'</h3>'+
+      '<div class="prow"><span class="lbl">Unidades</span><span>'+x.u+' <small style="color:var(--dim)">('+de('gel')+' gel · '+de('cera')+' cera)</small></span></div>'+
+      '<div class="prow"><span class="lbl">Cobrado</span><span>'+fmt(x.ef+x.sp)+'</span></div>'+
+      '<div class="prow"><span class="lbl">💵 Efectivo / 📲 SINPE</span><span>'+fmt(x.ef)+' / '+fmt(x.sp)+'</span></div>'+
+      '<div class="prow"><span class="lbl">Tu ganancia</span><span style="color:var(--green);">'+fmt(x.gan)+'</span></div>'+
+      '<div class="cal-l">'+l.map(function(v){
+        const h=v.fechaISO?new Date(v.fechaISO).toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+        return '<div class="cal-v"><time>'+h+'</time><div>'+(v.qty||0)+' × '+(v.prod==='cera'?'Cera':'Gel')+'<small>'+aesc(v.canalLabel)+' · '+(pagoDe(v)==='sinpe'?'SINPE':'Efectivo')+'</small></div><b>'+fmt((v.price||0)*(v.qty||0))+'</b></div>';}).join('')+'</div>';
+  }
+  el.innerHTML='<div class="cal-box"><div><div class="cal-top"><button type="button" class="cal-nav" aria-label="Mes anterior" onclick="calMover(-1)"'+(CALM<=ini?' disabled':'')+'>‹</button><div class="cal-mes">'+new Date(y,m,1).toLocaleDateString(loc,{month:'long'})+' '+y+'</div><button type="button" class="cal-nav" aria-label="Mes siguiente" onclick="calMover(1)"'+(CALM>=mesHoy?' disabled':'')+'>›</button></div>'+
+    '<div class="cal-sum"><div><b>'+r.u+'</b><span>Unidades</span></div><div><b style="color:var(--blue)">'+fmt(r.ef+r.sp)+'</b><span>Cobrado</span></div><div><b style="color:var(--green)">'+fmt(r.gan)+'</b><span>Tu ganancia</span></div></div>'+
+    '<div class="cal-g">'+g+'</div></div><div class="cal-det">'+det+'</div></div>';
+}
 function renderPers(){
+  renderCal();
   const vp=S.vp||[];
   const tg=vp.reduce((a,v)=>a+v.total,0);const tu=vp.reduce((a,v)=>a+v.qty,0);
   const pm=document.getElementById('pm');if(pm)pm.innerHTML=`
@@ -2189,7 +2270,7 @@ const EN={"Sumar producto":"Add product","Restar producto":"Subtract product","�
 "Venta por líneas · agregá todas las que quieras":"Sale by lines · add as many as you want","+ Agregar línea":"+ Add line","Guardar venta":"Save sale","Total de esta venta":"Total for this sale","Canal / Precio":"Channel / Price","Cant.":"Qty","¿Cómo te pagaron?":"How were you paid?",
 "Pulidor":"Polisher","Cera":"Wax","Gel":"Gel","usás / en bodega":"using / in stock","Combo 2 ₡10,000":"2-pack ₡10,000","Pulidor+Cera ₡10,000":"Polisher+Wax ₡10,000","Internet ₡8,000":"Online ₡8,000","Personal ₡6k":"In person ₡6k","Personal ₡5k":"In person ₡5k",
 "ganás":"you earn","Ganás":"You earn","Registrar Venta Personal":"Record Personal Sale","Registrar Venta":"Record Sale","Producto":"Product","Canal":"Channel","Cantidad":"Quantity","Precio":"Price","Ganancia":"Profit","Total":"Total","Fecha":"Date",
-"Historial de Ventas Personales":"Personal Sales History","Resumen Personal":"Personal Summary","Ganancia personal":"Personal profit","Ganancia total personal":"Total personal profit","Hoy · tus ventas":"Today · your sales","Ventas de hoy":"Today's sales",
+"Historial de Ventas Personales":"Personal Sales History","Calendario de ventas":"Sales calendar","Sin ventas registradas este mes.":"No sales recorded this month.","Resumen Personal":"Personal Summary","Ganancia personal":"Personal profit","Ganancia total personal":"Total personal profit","Hoy · tus ventas":"Today · your sales","Ventas de hoy":"Today's sales",
 "Solo vos ves esta sección — no aparece en rankings ni reportes de empleados":"Only you see this section — it doesn't show in rankings or staff reports",
 "En persona — ₡6,000 · Ganás ₡2,500":"In person — ₡6,000 · You earn ₡2,500","Con descuento — ₡5,000 · Ganás ₡1,500":"Discount — ₡5,000 · You earn ₡1,500","Internet — ₡8,000 · Ganás ₡4,000":"Online — ₡8,000 · You earn ₡4,000",
 "Combo 2 iguales — ₡10,000 · Ganás ₡3,000 (cantidad = combos)":"2 of the same — ₡10,000 · You earn ₡3,000 (quantity = packs)","Combo Pulidor + Cera — ₡10,000 · Ganás ₡3,000 (cantidad = combos)":"Polisher + Wax pack — ₡10,000 · You earn ₡3,000 (quantity = packs)",
