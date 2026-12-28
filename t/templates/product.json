@@ -6,16 +6,16 @@
         "principal": true,
         "lead": "Quita gota seca, grasa y manchas del vidrio. 230 ml, para el carro y la casa.",
         "product_1": "gel-desmanchador-abasha",
-        "image_1": "shopify://shop_images/abasha-gel-recorte.webp",
+        "image_1": "shopify://shop_images/abasha-gel-nuevo-recorte.webp",
         "product_2": "smart-wax",
-        "image_2": "shopify://shop_images/abasha-wax-recorte.webp"
+        "image_2": "shopify://shop_images/abasha-cera-blanca-recorte.webp"
       }
     },
     "prueba": {
       "type": "prueba",
       "settings": {
         "video": "shopify://files/videos/VID-20261209-WA0004.mp4",
-        "steps": "Quitá el polvo | Que no quede tierra suelta en el vidrio.\nAplicá el gel | Con microfibra, en círculos.\nRetiralo y compará | Con un paño seco.",
+        "steps": "Quitá el polvo | Que no quede tierra suelta en el vidrio.\nAplicá el gel | Agitá el frasco y aplicalo con microfibra, en círculos.\nRetiralo y compará | Con un paño seco.",
         "heading": "Así trabaja en un vidrio de verdad."
       }
     },
@@ -24,7 +24,7 @@
       "settings": {
         "list_1": "Parabrisas\nEspejos\nFocos\nCromados",
         "list_2": "Puertas de baño\nLavamanos\nAzulejos\nVitrocerámica",
-        "recorte": "shopify://shop_images/abasha-gel-recorte.webp"
+        "recorte": "shopify://shop_images/abasha-gel-nuevo-recorte.webp"
       }
     },
     "reviews": {
@@ -130,7 +130,7 @@
           "type": "item",
           "settings": {
             "q": "¿Qué precauciones debo tener?",
-            "a": "Leé y seguí las indicaciones y precauciones de la etiqueta antes de usar."
+            "a": "Agitá el frasco antes de usarlo y mantenelo fuera del alcance de los niños. Leé y seguí las indicaciones y precauciones de la etiqueta."
           }
         }
       },

@@ -1,0 +1,33 @@
+{%- comment -%} Tarjeta de producto: etiquetas de oferta/agotado + botón Comprar {%- endcomment -%}
+{%- assign on_sale = false -%}
+{%- if product.compare_at_price > product.price -%}{%- assign on_sale = true -%}{%- endif -%}
+<div class="pcard-wrap">
+  <a class="pcard" href="{{ product.url }}">
+    <div class="pcard-img">
+      {%- if on_sale and product.available -%}
+        {%- assign off = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+        <span class="pcard-badge sale">-{{ off }}%</span>
+      {%- elsif product.available == false -%}
+        <span class="pcard-badge out">Agotado</span>
+      {%- endif -%}
+      {%- if product.featured_image -%}
+        {{ product.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: product.title, width: 600, height: 600 }}
+      {%- endif -%}
+    </div>
+    <p class="pcard-title">{{ product.title | escape }}</p>
+    <p class="pcard-price">{% if product.price_varies %}Desde {% endif %}{{ product.price | money_without_trailing_zeros | replace: ' ', '' }}{% if on_sale %} <s class="pcard-was">{{ product.compare_at_price | money_without_trailing_zeros | replace: ' ', '' }}</s>{% endif %}</p>
+  </a>
+  {%- if product.available -%}
+    {%- if product.variants.size == 1 -%}
+      {%- form 'product', product, class: 'pcard-buy' -%}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="btn-red pcard-btn">Agregar al carrito</button>
+      {%- endform -%}
+    {%- else -%}
+      <a class="btn-ghost pcard-btn" href="{{ product.url }}">Elegir opción</a>
+    {%- endif -%}
+  {%- else -%}
+    <span class="btn-ghost pcard-btn disabled">Agotado</span>
+  {%- endif -%}
+</div>

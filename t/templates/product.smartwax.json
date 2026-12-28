@@ -7,10 +7,10 @@
         "lead": "Realza el negro de llantas, bumpers, molduras y dash, sin sensación grasosa. 300 ml, con esponja.",
         "product_1": "smart-wax",
         "name_1": "Smart Wax",
-        "image_1": "shopify://shop_images/abasha-wax-recorte.webp",
+        "image_1": "shopify://shop_images/abasha-cera-blanca-recorte.webp",
         "product_2": "gel-desmanchador-abasha",
         "name_2": "Gel para vidrios",
-        "image_2": "shopify://shop_images/abasha-gel-recorte.webp"
+        "image_2": "shopify://shop_images/abasha-gel-nuevo-recorte.webp"
       }
     },
     "pasos": {
@@ -18,7 +18,8 @@
       "settings": {
         "respaldo": "wax.webp",
         "heading": "La esponja ya viene incluida.",
-        "steps": "Limpiá y secá | El plástico tiene que estar seco por completo.\nAplicá la cera | Pareja, con la esponja.\nRepasá | Con un paño suave, para retirar el exceso."
+        "steps": "Limpiá y secá | El plástico tiene que estar seco por completo.\nAplicá la cera | Pareja, con la esponja.\nRepasá | Con un paño suave, para retirar el exceso.",
+        "foto": "shopify://shop_images/abasha-cera-blanca-noche.webp"
       }
     },
     "reviews": {
