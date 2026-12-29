@@ -1765,12 +1765,14 @@ function sinpesHoy(){
     const k=v.tx?'t'+v.tx:v.canal==='mix'?'m'+v.fechaISO:'v'+i;
     if(!g[k]){g[k]={iso:v.fechaISO||'',de:'',gel:0,cera:0,m:0};o.push(g[k]);}
     g[k][v.prod==='cera'?'cera':'gel']+=v.qty||0;g[k].m+=(v.price||0)*(v.qty||0);});
-  (S.empleados||[]).forEach(function(e){(e.ventas||[]).forEach(function(v){if(v.pago!=='sinpe'||!esHoyISO(v.fechaISO))return;
-    o.push({iso:v.fechaISO,de:e.name,gel:v.prod==='cera'?0:(v.units||0),cera:v.prod==='cera'?(v.units||0):0,m:v.price||0,mix:v.id==='mix'});});});
+  (S.empleados||[]).forEach(function(e){(e.ventas||[]).forEach(function(v,i){if(v.pago!=='sinpe'||!esHoyISO(v.fechaISO))return;
+    const k='e'+e.id+(v.tx||'#'+i),mx=v.id==='mix'?(v.units||0)/2:0;
+    if(!g[k]){g[k]={iso:v.fechaISO,de:e.name,gel:0,cera:0,m:0};o.push(g[k]);}
+    g[k].gel+=mx||(v.prod==='cera'?0:(v.units||0));g[k].cera+=mx||(v.prod==='cera'?(v.units||0):0);g[k].m+=v.price||0;});});
   return o.sort(function(a,b){return String(b.iso).localeCompare(String(a.iso));});
 }
 function spHora(iso){return iso?new Date(iso).toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';}
-function spQue(x){return x.mix?'1 pulidor + 1 cera':cjQue(x.gel,x.cera);}
+function spQue(x){return cjQue(x.gel,x.cera);}
 function renderSinpeHoy(){
   const el=document.getElementById('sinpe-hoy');if(!el)return;
   const l=sinpesHoy(),t=l.reduce(function(a,x){return a+x.m;},0),eq={};l.forEach(function(x){if(x.de)eq[x.de]=(eq[x.de]||0)+x.m;});
@@ -1815,7 +1817,7 @@ function cajaCambia(){
 }
 function caja3dCarga(){
   if(D3T||cajaVista()!=='3d'||!window.WebGL2RenderingContext)return;D3T=true;
-  const sc=document.createElement('script');sc.src='caja3d.js?v=1';sc.onerror=function(){D3T=false;sc.remove();};
+  const sc=document.createElement('script');sc.src='caja3d.js?v=2';sc.onerror=function(){D3T=false;sc.remove();};
   sc.onload=function(){
     const listo=function(){if(cajaVista()!=='3d'||D3T==='roto')return;if(CSEL.length||CBUSY||CVUELO){setTimeout(listo,600);return;}cajaModo(true);setTimeout(function(){if(D3&&!cajaQuieto())Caja3D.saluda();},1500);};
     document.getElementById('caja-box').classList.add('cj-es3');
