@@ -265,7 +265,8 @@ const SBU='https://jabyzohcabmabgvctarq.supabase.co',SBK='sb_publishable_OnSKgU_
 const SBH={'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'};
 const PASS='socio2024';
 const PRODS={gel:'Gel Desengrasador',cera:'Cera Smart Wax'};
-const COSTO=3500,COSTO_WEB=4000;
+const COSTO=3500,COSTO_WEB=4000,COSTO_CALLE=2500;
+function costoPV(v){return v.canal==='internet'?COSTO_WEB:(v.calle?COSTO_CALLE:COSTO);}
 /* ===== REGLA ₡5,000 (desde el 14-dic-2026) — vendedores de Joan =====
    Cada unidad se liquida a Christian a ₡5,000. De la unidad 41 a la 60 de la semana esos ₡5,000
    se apartan para el salario del vendedor (₡100,000); de la 151 a la 180 se apartan para llegar a ₡250,000.
@@ -369,7 +370,7 @@ function vendEqJoan(p){return ((M&&M.inv&&M.inv[p]&&M.inv[p].vendidoAcum)||0)+te
 function vendPersJ(p){return vp().filter(function(v){return v.prod===p;}).reduce(function(a,v){return a+(v.qty||0);},0);}
 function debeJoan(){
   const eq=vendEqJoan('gel')+vendEqJoan('cera');
-  const pers=vp().reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO);},0);
+  const pers=vp().reduce(function(a,v){return a+(v.qty||0)*costoPV(v);},0);
   return deudaEquipo5(M)+pers;
 }
 /* SINPE: el cliente le paga a Christian, se descuenta de lo que deben */
@@ -470,7 +471,7 @@ function renderResumen(){
   const totC=filasC.reduce(function(a,f){return a+f[1];},0);
   document.getElementById('res-valor').innerHTML=filasC.map(function(f){return '<div class="prow"><span class="l">'+f[0]+'</span><span class="'+(f[1]>0?'c-y':'c-g')+'">'+fmt(f[1])+'</span></div>';}).join('')+
     '<div class="prow"><span class="l"><b>Total por cobrar</b></span><span class="c-g"><b>'+fmt(totC)+'</b></span></div>'+
-    '<div style="font-size:11px;color:var(--dim2);margin-top:8px;">A Joan: '+fmt(PRECIO_CH5)+' por unidad de sus vendedores (de la 41 a la 60 de cada uno se aparta para su salario) y '+fmt(COSTO)+' en sus ventas propias ('+fmt(COSTO_WEB)+' por internet). A tus vendedores: '+fmt(COSTO)+' por unidad. Los SINPE que te llegan se restan solos.</div>';
+    '<div style="font-size:11px;color:var(--dim2);margin-top:8px;">A Joan: '+fmt(PRECIO_CH5)+' por unidad de sus vendedores (de la 41 a la 60 de cada uno se aparta para su salario) y '+fmt(COSTO)+' en sus ventas propias en la bomba ('+fmt(COSTO_CALLE)+' en la calle, '+fmt(COSTO_WEB)+' por internet). A tus vendedores: '+fmt(COSTO)+' por unidad. Los SINPE que te llegan se restan solos.</div>';
   const all=teamD().map(function(e){return {n:e.name,u:e.vendidoSemana||0,t:'Joan'};}).concat(SOC.empleados.map(function(e){return {n:e.name,u:e.vendidoSemana||0,t:'mío'};}));
   all.sort(function(a,b){return b.u-a.u;});
   const medals=['🥇','🥈','🥉'];
@@ -482,14 +483,14 @@ function renderResumen(){
 function renderDueno(){
   document.getElementById('due-aviso').innerHTML=(M===null)?'<div class="alert info">No se pudo leer los datos de Joan. Revisá la conexión.</div>':'';
   const list=vp(),pers=list.reduce(function(a,v){return a+(v.qty||0);},0);
-  const valP=list.reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO);},0);
+  const valP=list.reduce(function(a,v){return a+(v.qty||0)*costoPV(v);},0);
   document.getElementById('due-metrics').innerHTML=
     '<div class="sc"><div class="sc-l">Unidades personales</div><div class="sc-v c-b">'+pers+'</div><div class="sc-s">acumulado</div></div>'+
     '<div class="sc"><div class="sc-l">Valor del producto</div><div class="sc-v c-y">'+fmt(valP)+'</div><div class="sc-s">a tu precio</div></div>';
   const t=teamD();
   document.getElementById('due-equipo').innerHTML=t.length?t.filter(function(e){return e.active!==false;}).map(function(e){return empCard(e);}).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin vendedores.</div>';
   document.getElementById('due-ventas').innerHTML=list.length?list.slice(0,15).map(function(v){
-    const c=(v.canal==='internet'?COSTO_WEB:COSTO)*(v.qty||0);
+    const c=costoPV(v)*(v.qty||0);
     return '<div class="prow"><span class="l">'+v.fecha+' · '+v.canalLabel+' × '+v.qty+'</span><span class="c-y">'+(v.qty||0)+' uds · '+fmt(c)+'</span></div>';
   }).join(''):'<div style="color:var(--dim2);font-size:13px;">Sin ventas personales registradas.</div>';
 }
@@ -610,7 +611,7 @@ function renderHoyC(){
   const uJ=teamD().reduce(function(a,e){return a+uSum(hoyL(e));},0),cJ=teamD().reduce(function(a,e){return a+costoLista5(hoyL(e));},0);
   const vpH=vp().filter(esHoyVP);
   const uP=vpH.reduce(function(a,v){return a+(v.qty||0);},0);
-  const vP=vpH.reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO);},0);
+  const vP=vpH.reduce(function(a,v){return a+(v.qty||0)*costoPV(v);},0);
   const uM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e));},0);
   const efM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e).filter(function(v){return pagoDe(v)==='efectivo';}));},0);
   const sM=SOC.empleados.reduce(function(a,e){return a+uSum(hoyL(e).filter(function(v){return pagoDe(v)==='sinpe';}));},0);

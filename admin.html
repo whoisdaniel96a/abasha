@@ -380,7 +380,8 @@ nav.menu-open .nav-drawer{display:block;animation:drawerIn .18s ease-out;}
 .cj-op .et{flex:none;align-self:center;font-size:13px;color:var(--dim);width:66px;line-height:1.15;}
 .cj-ok small{display:block;font-size:14px;font-weight:600;margin-top:1px;}
 .cj-mas small{display:block;font-family:'Exo 2',sans-serif;font-weight:600;font-size:16px;color:#fff;margin:2px 0 5px;text-align:center;}
-.cj-sht{margin-bottom:9px;}
+.cj-sht{margin-bottom:9px;}.cj-sht small{display:block;font:500 13px/1.1 'Exo 2',sans-serif;letter-spacing:0;color:var(--dim);}
+#cj-lug{margin-bottom:14px;}.cj-lt{font-size:14px;color:var(--dim);margin-bottom:7px;}#cj-lug .cj-op{margin:0;}#cj-lug small{display:block;font-weight:500;font-size:12.5px;opacity:.8;margin-top:2px;}#cj-lug button{min-height:52px;}
 /* SINPE DE HOY */
 .sp-tot{font-family:'Bebas Neue';font-size:50px;line-height:1;letter-spacing:.01em;color:var(--blue);}
 .sp-sub{font-size:14px;color:var(--dim);margin:4px 0 12px;line-height:1.4;}
@@ -674,7 +675,7 @@ body.cj-on #toast{bottom:236px;}
   <div class="page-title">Mis <span class="b">Ventas</span></div>
   <div class="page-sub">Registro personal · Privado · No visible para empleados</div>
   <div class="private-banner">🔒 Solo vos ves esta sección — no aparece en rankings ni reportes de empleados</div>
-  <div class="card" id="caja-card"><div class="card-title"><div class="dot g"></div>Mi caja</div><div id="caja-box"></div></div>
+  <div class="card" id="caja-card"><div class="card-title"><div class="dot g"></div>Mi caja</div><div id="cj-lug"></div><div id="caja-box"></div></div>
   <div class="card" id="sinpe-card"><div class="card-title"><div class="dot b"></div>SINPE de hoy</div><div id="sinpe-hoy"></div></div>
   <div class="cj-sh" id="cj-sh"><div id="cj-shb"></div></div>
   <div class="metrics" id="pm"></div>
@@ -1051,7 +1052,19 @@ function normEmp(e){
   return e;
 }
 function enMano(e,p){return (e.ent[p]||0)-(e.ven[p]||0)-(e.dev[p]||0);}
-const COSTO_CH=3500, COSTO_WEB=4000;
+const COSTO_CH=3500, COSTO_WEB=4000, COSTO_CALLE=2500;
+/* DÓNDE VENDE JOAN: en la calle no paga los ₡1,000 de la gasolinera. Cada venta guarda calle:1; las viejas siguen a ₡3,500. */
+function costoPV(v){return v.canal==='internet'?COSTO_WEB:(v.calle?COSTO_CALLE:COSTO_CH);}
+function lugarPV(){try{return localStorage.getItem('ab_lugar')==='bomba'?'bomba':'calle';}catch(e){return 'calle';}}
+function enCalle(canal){return canal!=='internet'&&lugarPV()==='calle';}
+function gPV(canal){return PV_DATA[canal].ganancia+(enCalle(canal)?COSTO_CH-COSTO_CALLE:0);}
+function lblPV(canal){return PV_DATA[canal].label+(enCalle(canal)?' · calle':'');}
+function setLugar(l){try{localStorage.setItem('ab_lugar',l);}catch(e){}renderAll();renderPLin();upPVP();cajaHoja();}
+function renderLugar(){
+  const el=document.getElementById('cj-lug');if(!el)return;const c=lugarPV();
+  const b=function(k,t,p){return '<button type="button" aria-pressed="'+(k===c)+'" onclick="setLugar(\''+k+'\')">'+t+'<small>'+fmt(p)+' a Christian</small></button>';};
+  el.innerHTML='<div class="cj-lt">¿Dónde estás vendiendo?</div><div class="cj-op">'+b('calle','🚗 En la calle',COSTO_CALLE)+b('bomba','⛽ En la bomba',COSTO_CH)+'</div>';
+}
 /* ===== REGLA ₡5,000 (desde el 14-dic-2026) — vendedores de Joan =====
    Cada unidad se liquida a Christian a ₡5,000. De la unidad 41 a la 60 de la semana esos ₡5,000
    se apartan para el salario del vendedor (₡100,000); de la 151 a la 180 se apartan para llegar a ₡250,000.
@@ -1079,7 +1092,7 @@ function manoEquipo(p){return (S.empleados||[]).reduce(function(a,e){return a+(e
 function cuadreProd(p){const ent=(S.inv[p]&&S.inv[p].entregado)||0;const v=vendEquipo(p),m=manoEquipo(p);return {ent:ent,vend:v,mano:m,dif:ent-v-m};}
 function debeChristian(){
   const eq=vendEquipo('gel')+vendEquipo('cera');
-  const pers=(S.vp||[]).reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO_CH);},0);
+  const pers=(S.vp||[]).reduce(function(a,v){return a+(v.qty||0)*costoPV(v);},0);
   return deudaEquipo5(S)+pers;
 }
 function pagadoChristian(){return ((SOC&&SOC.pagos)||[]).filter(function(p){return p.de==='Joan';}).reduce(function(a,p){return a+(p.monto||0);},0);}
@@ -1186,7 +1199,7 @@ function upPVP(){
   el.innerHTML=`<div class="pbox"><div class="ptitle">Resumen</div>
     <div class="prow"><span class="lbl">${combo?'Precio del combo':'Precio'}</span><span>${fmt(combo?cd.price*2:cd.price)}</span></div>
     <div class="prow"><span class="lbl">Unidades${canal==='mix'?' (1 pulidor + 1 cera por combo)':''}</span><span>${u}</span></div>
-    <div class="prow"><span class="lbl">Ganancia total</span><span style="color:var(--green)">${fmt(cd.ganancia*u)}</span></div>
+    <div class="prow"><span class="lbl">Ganancia total</span><span style="color:var(--green)">${fmt(gPV(canal)*u)}</span></div>
   </div>`;
 }
 async function regVentaPersonal(){
@@ -1198,7 +1211,7 @@ async function regVentaPersonal(){
   if(!(await refreshS())){toast('Sin conexión. No se guardó.','error');return;}
   const cd=PV_DATA[canal];if(!S.vp)S.vp=[];
   const iso=new Date().toISOString();
-  const nuevo=function(p,n){return {fecha:ts(),fechaISO:iso,prod:p,prodName:PRODS[p],canal,canalLabel:cd.label,price:cd.price,ganancia:cd.ganancia,qty:n,total:cd.ganancia*n,pago:pago};};
+  const nuevo=function(p,n){return {fecha:ts(),fechaISO:iso,prod:p,prodName:PRODS[p],canal,canalLabel:lblPV(canal),price:cd.price,ganancia:gPV(canal),qty:n,total:gPV(canal)*n,pago:pago,...(enCalle(canal)?{calle:1}:{})};};
   let unidades=qty,detalle=PRODS[prod];
   if(canal==='mix'){
     const dg=disponible('gel'),dc=disponible('cera');
@@ -1216,7 +1229,7 @@ async function regVentaPersonal(){
   addLog(`Venta personal: ${unidades}× ${detalle} vía ${cd.label}`,'blue');
   save(S);renderAll();
   document.getElementById('pvqty').value='1';document.getElementById('pvprev').innerHTML='';
-  toast(`Venta registrada: ${fmt(cd.ganancia*unidades)} de ganancia`);
+  toast(`Venta registrada: ${fmt(gPV(canal)*unidades)} de ganancia`);
 }
 
 /* EMPLEADOS */
@@ -1592,10 +1605,11 @@ function renderRep(){
   `;
   const pct=S.cfg?.md||0;
   const rcb=document.getElementById('rcb');if(rcb){
+    const prom=function(c,b){const l=vp.filter(function(v){return v.canal===c;}),u=l.reduce(function(a,v){return a+(v.qty||0);},0);return u?l.reduce(function(a,v){return a+(v.total||0);},0)/u:b;};
     const items=[
       {l:'Gasolinera/Empleados',u:tv,b:2500,c:3500},
-      {l:'Personal ₡6k',u:vp.filter(v=>v.canal==='normal').reduce((a,v)=>a+v.qty,0),b:2500,c:0},
-      {l:'Descuento ₡5k',u:vp.filter(v=>v.canal==='descuento').reduce((a,v)=>a+v.qty,0),b:1500,c:0},
+      {l:'Personal ₡6k',u:vp.filter(v=>v.canal==='normal').reduce((a,v)=>a+v.qty,0),b:prom('normal',2500),c:0},
+      {l:'Descuento ₡5k',u:vp.filter(v=>v.canal==='descuento').reduce((a,v)=>a+v.qty,0),b:prom('descuento',1500),c:0},
       {l:'Internet ₡8k',u:vp.filter(v=>v.canal==='internet').reduce((a,v)=>a+v.qty,0),b:4000,c:4000},
     ];
     rcb.innerHTML=items.map(it=>{const md=Math.round(it.b*pct/100);const n=it.b-md;
@@ -1702,7 +1716,7 @@ const PCANAL_LBL={normal:'₡6,000',descuento:'₡5,000',internet:'Internet ₡8
 function plInfo(l){
   const q=Math.max(0,parseInt(l.qty)||0),cd=PV_DATA[l.canal]||PV_DATA.normal,s={gel:0,cera:0};let u=q;
   if(l.canal==='mix'){s.gel=q;s.cera=q;u=q*2;}else if(l.canal==='combo2'){s[l.prod]=q*2;u=q*2;}else s[l.prod]=q;
-  return {q:q,cd:cd,split:s,units:u,price:cd.price*u,gan:cd.ganancia*u};
+  return {q:q,cd:cd,split:s,units:u,price:cd.price*u,gu:gPV(l.canal in PV_DATA?l.canal:'normal'),gan:gPV(l.canal in PV_DATA?l.canal:'normal')*u};
 }
 function plSub(l){const i=plInfo(l);return '= '+(l.canal==='mix'?(i.q+' Gel + '+i.q+' Cera'):(i.units+' '+(l.prod==='cera'?'Cera':'Gel')))+' · '+fmt(i.price)+' · ganás '+fmt(i.gan);}
 function renderPLin(){
@@ -1751,7 +1765,7 @@ async function venderLineas(val,junta){
   if(!S.vp)S.vp=[];
   const iso=new Date().toISOString();let tu=0,tg=0;
   val.forEach(function(l){const i=plInfo(l),pago=l.pago==='sinpe'?'sinpe':'efectivo';
-    ['gel','cera'].forEach(function(p){if(i.split[p]>0)S.vp.unshift({fecha:ts(),fechaISO:iso,prod:p,prodName:PRODS[p],canal:l.canal,canalLabel:i.cd.label,price:i.cd.price,ganancia:i.cd.ganancia,qty:i.split[p],total:i.cd.ganancia*i.split[p],pago:pago,...(junta?{tx:iso}:{})});});
+    ['gel','cera'].forEach(function(p){if(i.split[p]>0)S.vp.unshift({fecha:ts(),fechaISO:iso,prod:p,prodName:PRODS[p],canal:l.canal,canalLabel:lblPV(l.canal),price:i.cd.price,ganancia:i.gu,qty:i.split[p],total:i.gu*i.split[p],pago:pago,...(enCalle(l.canal)?{calle:1}:{}),...(junta?{tx:iso}:{})});});
     tu+=i.units;tg+=i.gan;});
   addLog('Venta personal: '+tu+' uds en '+val.length+' línea(s)','blue');
   save(S);renderAll();toast('Venta registrada: '+fmt(tg)+' de ganancia');
@@ -1841,6 +1855,7 @@ function cajaPinta(n){
 function cjEl(k){return document.querySelector('#cj-box [data-k="'+k+'"]');}
 function cajaOutGuarda(){try{localStorage.setItem('ab_caja_out',JSON.stringify(COUT));}catch(e){}}
 function renderCaja(){
+  renderLugar();
   const el=document.getElementById('caja-box');if(!el)return;
   if(el.offsetParent)setTimeout(caja3dCarga,60);
   if(!el.firstChild)el.innerHTML='<div class="cj-top" id="cj-top"></div><div class="cj" id="cj-box"></div><div class="cj3" id="cj-3d"></div><div id="cj-pan"></div><div id="cj-tray"></div>';
@@ -1899,7 +1914,7 @@ function cajaHoja(){
   const bt=function(k,v,cur,t){return '<button type="button" aria-pressed="'+(v===cur)+'" onclick="cajaPone(\''+k+'\',\''+v+'\')">'+t+'</button>';};
   const bi=CPAGO==='efectivo'?cajaBilletes(tot):[];if(bi.indexOf(CPAGA)<0)CPAGA=0;
   const fo=[];for(let i=0;i<Math.min(q.g,5);i++)fo.push('<img src="prod-gel.webp" alt="">');for(let i=0;i<Math.min(q.c,3);i++)fo.push('<img class="w" src="prod-cera.webp" alt="">');
-  document.getElementById('cj-shb').innerHTML='<div class="cj-sht"><div class="cj-th">'+fo.join('')+'</div><span>'+cjQue(q.g,q.c)+'</span><button type="button" aria-label="Cancelar" onclick="cajaSuelta()">✕</button></div>'+
+  document.getElementById('cj-shb').innerHTML='<div class="cj-sht"><div class="cj-th">'+fo.join('')+'</div><span>'+cjQue(q.g,q.c)+'<small>'+(CCANAL==='internet'?'Internet':lugarPV()==='calle'?'En la calle':'En la bomba')+'</small></span><button type="button" aria-label="Cancelar" onclick="cajaSuelta()">✕</button></div>'+
     '<div class="cj-op">'+ops.map(function(o){return bt('canal',o[0],CCANAL,o[1]);}).join('')+'</div>'+
     '<div class="cj-op">'+bt('pago','efectivo',CPAGO,'💵 Efectivo')+bt('pago','sinpe',CPAGO,'📲 SINPE')+'</div>'+
     (bi.length?'<div class="cj-op"><span class="et">Paga con</span>'+bt('paga',0,CPAGA,'Exacto')+bi.map(function(b){return bt('paga',b,CPAGA,fmt(b));}).join('')+'</div>':'')+
@@ -1987,7 +2002,7 @@ function renderCuenta(){
   const pagos=((SOC&&SOC.pagos)||[]).filter(function(p){return p.de==='Joan';}).slice(0,5).map(function(p){return '<div class="prow"><span class="lbl">'+p.fecha+'</span><span class="td-gr">'+fmt(p.monto)+'</span></div>';}).join('');
   el.innerHTML='<div class="card"><div class="card-title"><div class="dot r"></div>Cuenta con Christian</div>'+
     '<div class="metrics" style="margin-bottom:10px;">'+
-    '<div class="mc red"><div class="mc-label">Producto vendido (a ₡3,500; internet ₡4,000)</div><div class="mc-val red">'+fmt(deb)+'</div></div>'+
+    '<div class="mc red"><div class="mc-label">Producto vendido (a ₡3,500; calle ₡2,500; internet ₡4,000)</div><div class="mc-val red">'+fmt(deb)+'</div></div>'+
     '<div class="mc blue"><div class="mc-label">SINPE que recibió Christian (se descuenta)</div><div class="mc-val blue">'+fmt(spn)+'</div></div>'+
     '<div class="mc green"><div class="mc-label">Efectivo pagado (confirmado por Christian)</div><div class="mc-val green">'+fmt(pag)+'</div></div>'+
     '<div class="mc gold"><div class="mc-label">'+(sal>=0?'Efectivo que le debés':'Christian te debe')+'</div><div class="mc-val gold">'+fmt(Math.abs(sal))+'</div></div></div>'+
@@ -2007,7 +2022,7 @@ function resumenV(list){
 function resumenVP(list){
   const f=function(m){return list.filter(function(v){return pagoDe(v)===m;}).reduce(function(a,v){return a+(v.price||0)*(v.qty||0);},0);};
   return {u:list.reduce(function(a,v){return a+(v.qty||0);},0),ef:f('efectivo'),sp:f('sinpe'),gan:list.reduce(function(a,v){return a+(v.total||0);},0),
-          ch:list.reduce(function(a,v){return a+(v.qty||0)*(v.canal==='internet'?COSTO_WEB:COSTO_CH);},0)};
+          ch:list.reduce(function(a,v){return a+(v.qty||0)*costoPV(v);},0)};
 }
 function mcard(c,l,v,s){return '<div class="mc '+c+'"><div class="mc-label">'+l+'</div><div class="mc-val '+c+'">'+v+'</div>'+(s?'<div class="mc-sub">'+s+'</div>':'')+'</div>';}
 function renderHoy(){
@@ -2559,7 +2574,7 @@ const EN={"Sumar producto":"Add product","Restar producto":"Subtract product","�
 "equipo de vendedores":"sales team","Unidades vendidas (equipo + tuyas)":"Units sold (team + yours)","Cobrado en total":"Total collected","Tu ganancia acumulada (regla + tus ventas)":"Your accumulated profit (rule + your sales)",
 "Debés a Christian (producto vendido)":"You owe Christian (stock sold)","SINPE que recibió Christian (se descuenta)":"SINPE received by Christian (deducted)","Efectivo pagado a Christian":"Cash paid to Christian","Saldo":"Balance","Christian te debe":"Christian owes you",
 "Cuenta con Christian":"Account with Christian","Producto vendido":"Stock sold","SINPE que recibió Christian":"SINPE received by Christian","Efectivo pagado":"Cash paid","Efectivo que le debés":"Cash you owe",
-"Efectivo pagado (confirmado por Christian)":"Cash paid (confirmed by Christian)","Producto vendido (a ₡3,500; internet ₡4,000)":"Stock sold (₡3,500; online ₡4,000)",
+"Efectivo pagado (confirmado por Christian)":"Cash paid (confirmed by Christian)","Producto vendido (a ₡3,500; calle ₡2,500; internet ₡4,000)":"Stock sold (₡3,500; street ₡2,500; online ₡4,000)","¿Dónde estás vendiendo?":"Where are you selling?","🚗 En la calle":"🚗 On the street","⛽ En la bomba":"⛽ At the gas station",
 "Top Vendedores":"Top Sellers","Sin ventas aún.":"No sales yet.","Sin ventas hoy.":"No sales today.","Últimos movimientos":"Recent activity","Últimos Movimientos":"Recent Activity","Sin movimientos.":"No activity.","Esta semana":"This week","Semana":"Week",
 "Ventas esta semana":"Sales this week","Salarios proyectados":"Projected salaries","Stock":"Stock","Disponible":"Available","Disponible ahora":"Available now","Sin stock":"Out of stock","Estado inventario":"Stock status",
 "Sin stock disponible de":"No stock available of","pedí más":"order more","Poco stock":"Low stock",
