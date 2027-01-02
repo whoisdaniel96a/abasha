@@ -46,9 +46,9 @@ async function tapas(){
 
 /* ---------- lector ---------- */
 const CSS=`
-#lb{position:fixed;inset:0;z-index:2500;display:none;flex-direction:column;background:var(--lf);color:var(--lt);--lf:#f6ecd9;--lt:#3a2d1c;--lg:#8b7657;--ll:rgba(58,45,28,.16);--la:#9a4a1c;font-family:'Exo 2',system-ui,sans-serif;}
+#lb{position:fixed;inset:0;z-index:2500;display:none;flex-direction:column;background:var(--lf);color:var(--lt);--lf:#f6ecd9;--lt:#3a2d1c;--lg:#8b7657;--ll:rgba(58,45,28,.16);--la:#9a4a1c;font-family:-apple-system,Inter,Roboto,system-ui,sans-serif;}
 #lb.on{display:flex;}#lb[data-c=claro]{--lf:#fff;--lt:#1d2129;--lg:#6a7180;--ll:rgba(20,25,35,.14);--la:#0067c5;}#lb[data-c=noche]{--lf:#0d0f13;--lt:#c9cbd0;--lg:#8a8f9a;--ll:rgba(255,255,255,.14);--la:#e5b769;}
-#lb button{font:600 15px 'Exo 2',system-ui,sans-serif;color:var(--lt);background:transparent;border:0;min-height:48px;min-width:48px;padding:0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#lb button{font:600 15px -apple-system,Inter,Roboto,system-ui,sans-serif;color:var(--lt);background:transparent;border:0;min-height:48px;min-width:48px;padding:0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 #lb button:focus-visible{outline:2px solid var(--la);outline-offset:-3px;border-radius:8px;}
 .lb-t{display:flex;align-items:center;border-bottom:1px solid var(--ll);padding-top:env(safe-area-inset-top);}.lb-t b{flex:1;min-width:0;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #lb-c{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
