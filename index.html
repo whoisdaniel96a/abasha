@@ -556,45 +556,39 @@ html[data-theme="light"][data-hc="1"]{--dim:rgba(16,24,39,.95);--dim2:rgba(16,24
   <div class="fs-sw" id="fs-hc" onclick="toggleHc()"><span>Letra más clara y fuerte<br><span style="font-size:12px;color:rgba(238,242,255,.6);">Más contraste, se lee mejor con sol</span></span><i id="fs-hc-i">NO</i></div>
   <button class="fs-done" onclick="cerrarFs()">Listo</button>
 </div></div>
-<div id="who-screen">
-  <button class="fs-btn" id="who-fs" onclick="abrirFs()">A<small>A</small>+ Letra grande</button>
-  <div class="who-box">
-    <div class="who-logo">ABASHA <span>CR</span></div>
-    <div class="who-sub">Abasha Pro · Plataforma de ventas</div>
-
-    <div class="who-card" id="ws-welcome" style="display:none">
-      <div class="ws-hi">👋</div>
-      <div class="ws-t">¡Hola! Bienvenido a<br><span>Abasha Pro</span></div>
-      <div class="ws-p">La plataforma oficial de ventas de Abasha CR. Todo tu trabajo, en un solo lugar.</div>
-      <div class="ws-f"><i>⚡</i><div>Registrá ventas en segundos<small>Efectivo o SINPE, sueltos o combos</small></div></div>
-      <div class="ws-f"><i>📈</i><div>Tu progreso en vivo<small>Unidades, nivel y lo que vas ganando</small></div></div>
-      <div class="ws-f"><i>🎯</i><div>Metas y ahorro<small>Planificá lo que querés lograr</small></div></div>
-      <button class="who-btn" onclick="wsComenzar()">Comenzar →</button>
-    </div>
-
-    <div class="who-card" id="ws-who" style="display:none">
-      <label class="who-label">¿Quién sos?</label>
-      <select id="who-sel" class="who-select">
-        <option value="">Cargando vendedores...</option>
-      </select>
-      <button class="who-btn" onclick="selectWho()">Continuar →</button>
-      <div class="who-err" id="who-err"></div>
-    </div>
-
-    <div class="who-card" id="ws-pass" style="display:none">
-      <div class="ws-t" id="ws-ptit" style="font-size:26px;">Por favor, creá tu contraseña</div>
-      <div class="ws-pp" id="ws-psub"></div>
-      <label class="who-label">Contraseña</label>
-      <div class="ws-in"><input type="password" id="ws-p1" class="who-select" autocomplete="current-password" placeholder="••••••" onkeydown="if(event.key==='Enter')wsPass()"><button class="ws-eye" type="button" onclick="wsVer()">👁</button></div>
-      <div id="ws-p2wrap"><label class="who-label">Repetí la contraseña</label>
-      <input type="password" id="ws-p2" class="who-select" autocomplete="new-password" placeholder="••••••" onkeydown="if(event.key==='Enter')wsPass()"></div>
-      <button class="who-btn" id="ws-pbtn" onclick="wsPass()">Entrar →</button>
-      <div class="who-err" id="ws-perr"></div>
-      <div class="ws-link" id="ws-olvido"></div>
-      <button class="ws-back" onclick="populateWho();wsPaso('ws-who')">← No soy yo</button>
-    </div>
-  </div>
-</div>
+<style>
+#ax{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:22px;overflow-y:auto;
+  background:radial-gradient(1200px 600px at 50% -10%,rgba(0,191,255,.10),transparent 60%),radial-gradient(800px 500px at 50% 110%,rgba(232,25,44,.08),transparent 60%),#07090D;color:#EEF2FF;font-family:'Exo 2',sans-serif;}
+#ax .ax-box{width:100%;max-width:360px;margin:auto;}
+#ax .ax-logo{font-family:'Bebas Neue';font-size:44px;letter-spacing:.1em;text-align:center;line-height:1;}
+#ax .ax-logo span{color:#E8192C;}
+#ax .ax-sub{font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:rgba(238,242,255,.45);text-align:center;margin:6px 0 24px;}
+#ax .ax-card{background:#0C0F16;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.45);}
+#ax .ax-hi{font-size:34px;text-align:center;margin-bottom:6px;animation:axWave 1.6s ease-in-out 2;transform-origin:70% 70%;}
+@keyframes axWave{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(14deg)}80%{transform:rotate(-4deg)}}
+#ax .ax-t{font-family:'Bebas Neue';font-size:30px;letter-spacing:.04em;text-align:center;line-height:1.08;margin-bottom:8px;}
+#ax .ax-t.sm{font-size:26px;}
+#ax .ax-t span{color:#00BFFF;}
+#ax .ax-p{font-size:14px;color:rgba(238,242,255,.72);text-align:center;line-height:1.5;margin-bottom:16px;}
+#ax .ax-p.l{text-align:left;font-size:13px;}
+#ax .ax-f{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px;}
+#ax .ax-f:last-of-type{border-bottom:none;margin-bottom:16px;}
+#ax .ax-f i{font-style:normal;font-size:19px;width:34px;height:34px;border-radius:10px;background:rgba(0,191,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+#ax .ax-f small{display:block;color:rgba(238,242,255,.45);font-size:12px;}
+#ax .ax-l{display:block;font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(238,242,255,.45);margin-bottom:6px;}
+#ax input{width:100%;background:#131820;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#EEF2FF;font-family:'Exo 2';font-size:16px;padding:13px 42px 13px 14px;outline:none;margin-bottom:14px;}
+#ax input:focus{border-color:rgba(0,191,255,.5);}
+#ax .ax-in{position:relative;}
+#ax .ax-eye{position:absolute;right:8px;top:9px;background:transparent;border:none;color:rgba(238,242,255,.5);font-size:16px;cursor:pointer;padding:4px;}
+#ax .ax-btn{width:100%;font-family:'Rajdhani';font-size:14px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:14px;border-radius:11px;border:none;cursor:pointer;color:#05121a;background:linear-gradient(135deg,#00BFFF,#0090d0);box-shadow:0 8px 26px rgba(0,191,255,.28);}
+#ax .ax-err{color:#ff4d5e;font-size:13px;text-align:center;margin-top:10px;min-height:18px;}
+#ax .ax-link{display:block;width:100%;background:transparent;border:none;color:rgba(238,242,255,.55);font-size:13px;cursor:pointer;margin-top:6px;padding:6px;}
+#ax .ax-code{font-family:"Rajdhani",monospace;font-size:28px;font-weight:700;letter-spacing:.14em;white-space:nowrap;text-align:center;padding:16px;border-radius:12px;border:1px dashed rgba(200,168,75,.6);background:rgba(200,168,75,.08);color:#C8A84B;margin-bottom:16px;user-select:all;}
+#ax .ax-b2{background:transparent;color:#EEF2FF;border:1px solid rgba(255,255,255,.22);box-shadow:none;margin-top:10px;}
+#ax .ax-btn:disabled{opacity:.6;}
+#ax .ax-code{font-size:23px!important;letter-spacing:.06em!important;user-select:all;}
+</style>
+<div id="ax"><div class="ax-box"><button type="button" class="fs-btn" style="display:block;margin:0 auto 16px;" onclick="abrirFs()">A<small>A</small>+ Letra grande</button><div class="ax-logo">ABASHA <span>CR</span></div><div class="ax-sub" id="ax-sub">Abasha Pro · Plataforma de ventas</div><div class="ax-card" id="ax-card"></div></div></div>
 
 <!-- TOPBAR -->
 <nav class="vnav">
@@ -821,7 +815,7 @@ function saveL(d){localStorage.setItem(LKEY,JSON.stringify(d));}
 /* EQUIPOS: dueño (fila main) y socio (fila socio) */
 function TEAM(){return localStorage.getItem('ab_my_team')==='socio'?'socio':'dueno';}
 function teamData(){return TEAM()==='socio'?SOC:S;}
-function defSoc(){return {"inv": {"gel": {"ingreso": 0, "aDueno": 0, "aEmp": 0}, "cera": {"ingreso": 0, "aDueno": 0, "aEmp": 0}}, "empleados": [{"id": 2000001, "name": "Pablo", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}, {"id": 2000002, "name": "Moisés", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}], "entregasDueno": [], "log": [], "semanas": []};}
+function defSoc(){return {inv:{},empleados:[],log:[],semanas:[]};}
 async function syncTeam(){
   const soc=TEAM()==='socio';
   const cl=await getCloud(soc?'socio':'main');
@@ -832,112 +826,20 @@ async function syncTeam(){
 
 /* SYNC */
 function setSS(st){const d=document.getElementById('sdot');if(!d)return;const c={ok:'var(--green)',syncing:'var(--gold)',offline:'var(--red)'};d.style.background=c[st]||c.offline;}
+/* el servidor solo entrega lo de este vendedor, y solo le acepta sus ventas, metas y academia */
 async function getCloud(id){
-  try{const r=await fetch(SBU+'/rest/v1/sistema?id=eq.'+(id||'main'),{headers:SBH});if(!r.ok)return false;const d=await r.json();if(d&&d.length>0&&d[0].data&&Object.keys(d[0].data).length)return d[0].data;return null;}catch(e){return false;}
+  if((id||'main')!==(TEAM()==='socio'?'socio':'main'))return null;
+  try{const r=await rpc('vend_leer');
+    if(r.status===403){auFuera('Tu acceso no está activo. Hablá con '+jefe()+'.');return false;}
+    if(!r.ok)return false;const d=await r.json();ACAD=d.acad||null;ACAD_LOADED=true;return d;}catch(e){return false;}
 }
 async function saveCloud(){
-  setSS('syncing');
-  try{await fetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},SBH,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:(TEAM()==='socio'?'socio':'main'),data:(TEAM()==='socio'?SOC:S),updated_at:new Date().toISOString()}])});setSS('ok');}
-  catch(e){setSS('offline');}
+  setSS('syncing');const D=teamData()||{},e=getMyEmp();
+  try{const r=await rpc('vend_guardar',{p_emp:e,p_log:(D.log||[]).slice(0,5)});if(!r.ok)throw 0;D.log=[];setSS('ok');return true;}
+  catch(x){setSS('offline');toast('No se guardó. Revisá la señal y volvé a anotarla.','error');if(await syncTeam())renderAll();return false;}
 }
 
-/* WHO */
-function populateWho(){
-  const sel=document.getElementById('who-sel');if(!sel)return;
-  const d=((S&&S.empleados)||[]).filter(function(e){return e.name!=='Osman'&&e.active!==false;}).map(function(e){return {v:'d:'+e.id,n:e.name};});
-  const s=((SOC&&SOC.empleados)||[]).filter(function(e){return e.active!==false;}).map(function(e){return {v:'s:'+e.id,n:e.name};});
-  const all=d.concat(s);
-  if(!all.length){sel.innerHTML='<option value="">No hay vendedores creados aún</option>';return;}
-  sel.innerHTML='<option value="">Seleccioná tu nombre...</option>'+all.map(function(o){return '<option value="'+o.v+'">'+o.n+'</option>';}).join('');
-  const saved=localStorage.getItem('ab_my_id');
-  if(saved)sel.value=(TEAM()==='socio'?'s:':'d:')+saved;
-}
-
-/* ===== BIENVENIDA + CONTRASEÑA DEL VENDEDOR ===== */
-let NUBE_OK=true,WS_EMP=null;
-async function hashPwd(id,p){
-  const t=String(id)+':'+p+':abasha-pro';
-  try{if(window.crypto&&crypto.subtle&&window.TextEncoder){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}}catch(e){}
-  let h=5381,h2=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=((h<<5)+h+c)|0;h2=((h2<<5)+h2^c)|0;}
-  return 'h'+(h>>>0).toString(16)+(h2>>>0).toString(16);
-}
-function sesionValida(e){
-  if(!e)return false;
-  if(!NUBE_OK)return !!localStorage.getItem('ab_vpass');
-  return !!e.pwd&&localStorage.getItem('ab_vpass')===e.pwd;
-}
-function wsPaso(p){
-  ['ws-welcome','ws-who','ws-pass'].forEach(function(id){const d=document.getElementById(id);if(d)d.style.display=id===p?'block':'none';});
-  document.getElementById('who-screen').style.display='flex';
-  ['who-err','ws-perr'].forEach(function(id){const d=document.getElementById(id);if(d)d.textContent='';});
-}
-function wsComenzar(){try{localStorage.setItem('ab_welcomed','1');}catch(e){}populateWho();wsPaso('ws-who');}
-function selectWho(){
-  const v=document.getElementById('who-sel').value;
-  if(!v){document.getElementById('who-err').textContent='Seleccioná tu nombre.';return;}
-  const parts=v.split(':');
-  localStorage.setItem('ab_my_team',parts[0]==='s'?'socio':'dueno');
-  localStorage.setItem('ab_my_id',parts[1]);myEmpId=parts[1];
-  const emp=getMyEmp();
-  if(!emp){document.getElementById('who-err').textContent='No se encontró ese vendedor.';return;}
-  if(sesionValida(emp)){entrarApp();return;}
-  mostrarPass(emp);
-}
-function mostrarPass(emp){
-  WS_EMP=emp;const nueva=!emp.pwd;const j=esSocio()?'Christian':'Joan';
-  document.getElementById('ws-ptit').innerHTML=nueva?'Por favor, <span style="color:var(--blue)">creá tu contraseña</span>':'Ingresá tu <span style="color:var(--blue)">contraseña</span>';
-  document.getElementById('ws-psub').innerHTML=nueva?('Hola <b>'+emp.name+'</b> 👋 Esta contraseña protege tu cuenta y tus ventas. La vas a usar cada vez que entres desde un teléfono nuevo.'):('Hola de nuevo, <b>'+emp.name+'</b> 👋');
-  document.getElementById('ws-p2wrap').style.display=nueva?'block':'none';
-  document.getElementById('ws-pbtn').textContent=nueva?'Crear contraseña y entrar →':'Entrar →';
-  document.getElementById('ws-olvido').innerHTML=nueva?'Mínimo 4 caracteres. Que solo vos la sepas.':('¿Se te olvidó? Pedile a '+j+' que la restablezca desde su app.');
-  document.getElementById('ws-p1').value='';document.getElementById('ws-p2').value='';
-  wsPaso('ws-pass');
-  setTimeout(function(){const i=document.getElementById('ws-p1');if(i)i.focus();},80);
-}
-function wsVer(){const t=document.getElementById('ws-p1').type==='password'?'text':'password';document.getElementById('ws-p1').type=t;document.getElementById('ws-p2').type=t;}
-async function wsPass(){
-  const err=document.getElementById('ws-perr');err.textContent='';
-  const p1=document.getElementById('ws-p1').value,p2=document.getElementById('ws-p2').value;
-  const emp=WS_EMP;if(!emp)return;
-  if(!emp.pwd){
-    if(p1.length<4){err.textContent='La contraseña necesita al menos 4 caracteres.';return;}
-    if(p1!==p2){err.textContent='Las dos contraseñas no coinciden.';return;}
-    if(!(await syncTeam())){err.textContent='Necesitás internet para crear tu contraseña.';return;}
-    const me=getMyEmp();if(!me){err.textContent='No se encontró tu perfil.';return;}
-    if(me.pwd){err.textContent='Ya tenés contraseña. Ingresala.';mostrarPass(me);return;}
-    const h=await hashPwd(me.id,p1);
-    me.pwd=h;me.pwdISO=new Date().toISOString();
-    const D=teamData();if(!D.log)D.log=[];
-    D.log.unshift({msg:me.name+' creó su contraseña',c:'blue',time:new Date().toLocaleString('es-CR',{hour12:false})});
-    await saveCloud();
-    localStorage.setItem('ab_vpass',h);
-    entrarApp();toast('¡Contraseña creada! Bienvenido a Abasha Pro 🚀');
-  }else{
-    const h=await hashPwd(emp.id,p1);
-    if(h!==emp.pwd){err.textContent='Contraseña incorrecta.';return;}
-    localStorage.setItem('ab_vpass',h);
-    entrarApp();toast('¡Bienvenido, '+emp.name.split(' ')[0]+'! 💪');
-  }
-}
-function entrarApp(){
-  const emp=getMyEmp();
-  document.getElementById('who-screen').style.display='none';
-  document.getElementById('tuser').textContent=emp?emp.name.split(' ')[0].toUpperCase():'VEND';
-  renderAll();setTimeout(migrarMetas,300);
-}
-function cambiarVendedor(){
-  if(!confirm('¿Cerrar tu sesión en este teléfono?'))return;
-  localStorage.removeItem('ab_vpass');
-  populateWho();wsPaso('ws-who');
-}
-/* al abrir o cuando la nube cambia: si la contraseña ya no es válida, la pide */
-function chkSesion(){
-  if(document.getElementById('who-screen').style.display==='flex')return;
-  const emp=getMyEmp();
-  if(!emp){populateWho();wsPaso('ws-who');return;}
-  if(!sesionValida(emp))mostrarPass(emp);
-}
-
+function cambiarVendedor(){if(!confirm('¿Cerrar tu sesión en este teléfono?'))return;axSalir();}
 
 /* ===== TAMAÑO DE LETRA ===== */
 const FS_OPTS=[[1,'Normal','Como viene de fábrica',15],[1.2,'Grande','Un poco más grande',18],[1.4,'Muy grande','Recomendado para leer fácil',21],[1.6,'Gigante','El más grande',24]];
@@ -1915,7 +1817,7 @@ function acadHora(h){if(h<0)return '—';var f=function(n){return (n%12||12)+(n<
 var ACAD=null,QZ=null,ACAD_LOADED=false;
 function aesc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function acadC(){return acadCont(ACAD);}
-async function loadAcad(){try{var r=await fetch(SBU+'/rest/v1/sistema?id=eq.academia',{headers:SBH});if(!r.ok)return;var d=await r.json();ACAD=(d&&d[0]&&d[0].data&&Object.keys(d[0].data).length)?d[0].data:null;ACAD_LOADED=true;renderAcad();}catch(e){}}
+async function loadAcad(){ACAD_LOADED=true;renderAcad();}
 function acadMe(){var e=getMyEmp();if(!e)return null;if(!e.acad)e.acad={done:{},quiz:null,chk:{}};if(!e.acad.done)e.acad.done={};if(!e.acad.chk)e.acad.chk={};return e.acad;}
 function hoyKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function acadTips(e){
@@ -2052,30 +1954,180 @@ async function initApp(){
   aplicarTema();
   LOCAL=loadL();
   setSS('syncing');
-  const cloud=await getCloud();
-  if(cloud&&cloud.empleados&&cloud.empleados.length){S=cloud;setSS('ok');}else{S={"inv": {"gel": {"recibido": 0, "entregado": 0}, "cera": {"recibido": 0, "entregado": 0}}, "empleados": [{"id": 1000002, "name": "Jordán", "role": "Vendedor", "entregado": 0, "vendidoSemana": 0, "devuelto": 0, "recordSemana": 0, "histDiario": [], "active": true}], "vp": [], "log": [], "semanas": [], "cfg": {"md": 10}};setSS('offline');NUBE_OK=false;toast('Sin conexión — usando datos locales','info');}
-  const cs=await getCloud('socio');
-  SOC=(cs&&cs.empleados&&cs.empleados.length)?cs:defSoc();
-  populateWho();
-  const saved=localStorage.getItem('ab_my_id');
-  const emp=saved?(myEmpId=saved,getMyEmp()):null;
-  if(emp&&sesionValida(emp)){
-    document.getElementById('who-screen').style.display='none';
-    document.getElementById('tuser').textContent=emp.name.split(' ')[0].toUpperCase();
-  }else if(!localStorage.getItem('ab_welcomed'))wsPaso('ws-welcome');
-  else if(emp)mostrarPass(emp);
-  else wsPaso('ws-who');
+  S={inv:{},empleados:[],log:[],semanas:[]};SOC=defSoc();
+  const ok0=await syncTeam();setSS(ok0?'ok':'offline');
+  const emp=getMyEmp();document.getElementById('tuser').textContent=(emp?emp.name:AU.yo.nombre).split(' ')[0].toUpperCase();
   renderAll();
   setTimeout(migrarMetas,800);
   setInterval(async()=>{
-    const cloud=await getCloud();
-    if(cloud&&cloud.empleados&&cloud.empleados.length&&JSON.stringify(cloud)!==JSON.stringify(S)){S=cloud;renderAll();setSS('ok');}
-    const cs2=await getCloud('socio');
-    if(cs2&&cs2.empleados&&cs2.empleados.length&&JSON.stringify(cs2)!==JSON.stringify(SOC)){SOC=cs2;renderAll();}
-    if(cloud&&cloud.empleados){NUBE_OK=true;chkSesion();}
+    const D0=JSON.stringify(teamData());if(CBUSY)return;
+    const ok=await syncTeam();setSS(ok?'ok':'offline');if(ok&&JSON.stringify(teamData())!==D0)renderAll();
   },20000);
 }
-initApp();
+const AX={app:'vend',roles:['vendedor'],emergencia:false,sinRed:false,
+  lema:'Registrá tus ventas, mirá tu progreso y cuidá tus metas.',
+  deCodigo:'Es el código de un solo uso que te mandó tu encargado.',
+  olvido:'Pedile a tu encargado un código nuevo. Con ese código ponés otra contraseña.',
+  alSalir:['ab_my_id','ab_my_team','ab_emp_v3','ab_vcaja'],
+  onOk:function(yo){localStorage.setItem('ab_my_team',yo.equipo==='socio'?'socio':'dueno');localStorage.setItem('ab_my_id',String(yo.emp_id));myEmpId=String(yo.emp_id);initApp();}};
+
+/* ===== ENTRADA CON CORREO Y CONTRASEÑA (Supabase Auth) =====
+   Cada persona tiene su cuenta y la base solo le entrega lo suyo. */
+var AUK='ab_s_'+AX.app,AU=null,AURP=null,AX_DONE=false,AX_STEP='',AX_COD='',AX_INV=null,AX_MSG='';
+function auLee(){try{AU=JSON.parse(localStorage.getItem(AUK));}catch(e){AU=null;}return AU;}
+function auPone(s){AU=s;try{if(s)localStorage.setItem(AUK,JSON.stringify(s));else localStorage.removeItem(AUK);}catch(e){}}
+function auDe(j){return {at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};}
+async function auPide(ruta,cuerpo,tok,met){
+  var h={apikey:SBK,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+  var r=await fetch(SBU+ruta,{method:met||'POST',headers:h,body:cuerpo?JSON.stringify(cuerpo):undefined}),j={};
+  try{j=await r.json();}catch(e){}
+  return {ok:r.ok,st:r.status,j:j||{}};
+}
+function auRefresca(){
+  if(AURP)return AURP;
+  var f=async function(){
+    var s=auLee();if(!s)return null;if(s.exp-Date.now()>60000)return s.at;
+    var r=await auPide('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.rt});
+    if(r.ok){auPone(Object.assign({},s,auDe(r.j)));return AU.at;}
+    if(r.st>=400&&r.st<500&&r.st!==429){auFuera('Tu sesión se cerró. Entrá otra vez.');return null;}
+    throw new Error('auth '+r.st);
+  };
+  AURP=(navigator.locks&&navigator.locks.request?navigator.locks.request(AUK,f):f());
+  var fin=function(){AURP=null;};AURP.then(fin,fin);
+  return AURP;
+}
+async function auTok(){var s=AU||auLee();if(!s)return null;return s.exp-Date.now()>60000?s.at:auRefresca();}
+/* fetch con la sesión de la persona */
+async function sfetch(u,o){
+  o=Object.assign({},o||{});
+  var ir=function(t){return fetch(u,Object.assign({},o,{headers:Object.assign({},o.headers||{},{apikey:SBK,Authorization:'Bearer '+t})}));};
+  var t=await auTok();if(!t)throw new Error('sin sesión');
+  var r=await ir(t);
+  if(r.status===401&&AU){auPone(Object.assign({},AU,{exp:0}));t=await auRefresca();if(t)r=await ir(t);}
+  return r;
+}
+async function rpc(n,a){return sfetch(SBU+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a||{})});}
+async function rpcJ(n,a){var r=await rpc(n,a),j=null;try{j=await r.json();}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('Error '+r.status));return j;}
+
+function axEl(id){return document.getElementById(id);}
+function axV(id){var e=axEl(id);return e?e.value:'';}
+function axErr(m){var e=axEl('ax-err');if(e)e.textContent=m||'';}
+function axHide(){axEl('ax').style.display='none';}
+function axToast(m){try{toast(m);}catch(e){}}
+function axIn(id,ph,auto){return '<div class="ax-in"><input type="password" id="'+id+'" placeholder="'+(ph||'••••••••')+'" autocomplete="'+(auto||'current-password')+'"><button type="button" class="ax-eye" aria-label="Ver contraseña" onclick="axVer()">👁</button></div>';}
+function axVer(){document.querySelectorAll('#ax input[type=password],#ax input[data-v]').forEach(function(i){if(i.type==='password'){i.type='text';i.setAttribute('data-v','1');}else{i.type='password';}});}
+function axSan(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function axShow(step){
+  AX_STEP=step;var h='',b=function(t){return '<button class="ax-btn" id="ax-b">'+t+'</button><div class="ax-err" id="ax-err" role="alert"></div>';};
+  var link=function(p,t){return '<button type="button" class="ax-link" onclick="axShow(\''+p+'\')">'+t+'</button>';};
+  if(step==='inicio'){
+    h='<div class="ax-hi">👋</div><div class="ax-t">Bienvenido a <span>Abasha Pro</span></div><div class="ax-p">'+AX.lema+'</div>'+
+      '<button type="button" class="ax-btn" onclick="axShow(\'codigo\')">Tengo un código</button><button type="button" class="ax-btn ax-b2" onclick="axShow(\'entrar\')">Ya tengo cuenta</button>';
+  }else if(step==='entrar'){
+    h='<div class="ax-t sm">Entrá a <span>tu cuenta</span></div>'+
+      '<label class="ax-l" for="ax-mail">Correo</label><input type="email" id="ax-mail" autocomplete="username" inputmode="email" autocapitalize="none" placeholder="tucorreo@gmail.com" value="'+axSan(axMail())+'">'+
+      '<label class="ax-l" for="ax-p1">Contraseña</label>'+axIn('ax-p1')+b('Entrar')+link('olvido','Olvidé mi contraseña')+link('codigo','Tengo un código');
+  }else if(step==='codigo'){
+    h='<div class="ax-t sm">Poné tu <span>código</span></div><div class="ax-p l">'+AX.deCodigo+'</div>'+
+      '<label class="ax-l" for="ax-rc">Código</label><input type="text" id="ax-rc" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" style="text-transform:uppercase;letter-spacing:.1em;" value="'+axSan(AX_COD)+'">'+
+      b('Seguir')+link('entrar','Ya tengo cuenta');
+  }else if(step==='crear'){
+    h='<div class="ax-t sm">Hola, '+axSan(AX_INV.nombre)+'.<br><span>Creá tu cuenta</span></div><div class="ax-p l">Solo vos vas a saber la contraseña. Nadie más la puede ver, ni siquiera en la base de datos.</div>'+
+      '<label class="ax-l" for="ax-mail">Tu correo</label><input type="email" id="ax-mail" autocomplete="username" inputmode="email" autocapitalize="none" placeholder="tucorreo@gmail.com">'+
+      '<label class="ax-l" for="ax-p1">Contraseña</label>'+axIn('ax-p1','Mínimo 8 caracteres','new-password')+
+      '<label class="ax-l" for="ax-p2">Repetila</label>'+axIn('ax-p2','','new-password')+b('Crear cuenta');
+  }else if(step==='nueva'){
+    h='<div class="ax-t sm">Hola, '+axSan(AX_INV.nombre)+'.<br><span>Poné una contraseña nueva</span></div>'+
+      '<label class="ax-l" for="ax-p1">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 8 caracteres','new-password')+
+      '<label class="ax-l" for="ax-p2">Repetila</label>'+axIn('ax-p2','','new-password')+b('Guardar y entrar');
+  }else if(step==='emergencia'){
+    h='<div class="ax-t sm">Tu código de <span>emergencia</span></div><div class="ax-p l">Si olvidás la contraseña, con este código ponés otra. <b>Tomale captura o anotalo.</b> Solo se muestra esta vez.</div>'+
+      '<div class="ax-code" id="ax-code">'+axSan(AX_COD)+'</div><button type="button" class="ax-btn" onclick="AX_COD=\'\';axOk()">Ya lo guardé</button>';
+  }else if(step==='olvido'){
+    h='<div class="ax-t sm">¿Olvidaste tu <span>contraseña</span>?</div><div class="ax-p l">'+AX.olvido+'</div>'+
+      '<button type="button" class="ax-btn" onclick="axShow(\'codigo\')">Tengo un código</button>'+link('entrar','Volver');
+  }else if(step==='cambiar'){
+    h='<div class="ax-t sm">Cambiar <span>contraseña</span></div><label class="ax-l" for="ax-p0">Contraseña actual</label>'+axIn('ax-p0')+
+      '<label class="ax-l" for="ax-p1">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 8 caracteres','new-password')+
+      '<label class="ax-l" for="ax-p2">Repetila</label>'+axIn('ax-p2','','new-password')+b('Guardar')+'<button type="button" class="ax-link" onclick="axHide()">Cancelar</button>';
+  }else if(step==='offline'){
+    h='<div class="ax-hi">📡</div><div class="ax-t sm">Sin <span>conexión</span></div><div class="ax-p l">Necesitás internet para entrar. Revisá los datos o el wifi.</div><button type="button" class="ax-btn" onclick="axInit()">Reintentar</button>';
+  }
+  axEl('ax-card').innerHTML='<form id="ax-f" onsubmit="axGo();return false;">'+h+'</form>';axEl('ax').style.display='flex';
+  if(AX_MSG){axErr(AX_MSG);AX_MSG='';}
+}
+function axMail(){try{return localStorage.getItem(AUK+'_m')||'';}catch(e){return '';}}
+function axClaves(){
+  var a=axV('ax-p1'),b=axV('ax-p2');
+  if(a.length<8){axErr('La contraseña necesita al menos 8 caracteres.');return null;}
+  if(a!==b){axErr('Las dos contraseñas no son iguales.');return null;}
+  return a;
+}
+var AX_BUSY=false;
+async function axGo(){
+  if(AX_BUSY)return;AX_BUSY=true;axErr('');var bt=axEl('ax-b'),tx=bt?bt.textContent:'';if(bt){bt.disabled=true;bt.textContent='Un momento…';}
+  try{await axPaso(AX_STEP);}catch(e){axErr('Sin conexión. Revisá la señal e intentá de nuevo.');}
+  AX_BUSY=false;bt=axEl('ax-b');if(bt&&bt.disabled){bt.disabled=false;bt.textContent=tx;}
+}
+async function axPaso(s){
+  var c,r;
+  if(s==='entrar'){
+    var m=axV('ax-mail').trim().toLowerCase();if(!m||!axV('ax-p1'))return axErr('Poné tu correo y tu contraseña.');
+    await axEntrar(m,axV('ax-p1'));
+  }else if(s==='codigo'){
+    c=axV('ax-rc').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==12)return axErr('El código tiene 12 letras y números.');
+    r=await auPide('/functions/v1/activar',{codigo:c,ver:true});
+    if(!r.ok)return axErr(r.j.error||'No se pudo revisar el código.');
+    if(AX.roles.indexOf(r.j.rol)<0)return axErr('Ese código es para otra app de Abasha.');
+    AX_COD=c;AX_INV=r.j;axShow(r.j.tipo==='cuenta'?'crear':'nueva');
+  }else if(s==='crear'||s==='nueva'){
+    var mail=s==='crear'?axV('ax-mail').trim().toLowerCase():'';
+    if(s==='crear'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))return axErr('Revisá el correo.');
+    c=axClaves();if(c===null)return;
+    r=await auPide('/functions/v1/activar',{codigo:AX_COD,correo:mail,clave:c});
+    if(!r.ok)return axErr(r.j.error||'No se pudo guardar. Intentá de nuevo.');
+    AX_COD='';await axEntrar(r.j.correo,c,AX.emergencia);
+  }else if(s==='cambiar'){
+    c=axClaves();if(c===null)return;
+    r=await auPide('/auth/v1/token?grant_type=password',{email:AU.yo.correo,password:axV('ax-p0')});
+    if(!r.ok)return axErr('La contraseña actual no es correcta.');
+    auPone(Object.assign({},AU,auDe(r.j)));
+    r=await auPide('/auth/v1/user',{password:c},AU.at,'PUT');
+    if(!r.ok)return axErr(/different|same/i.test(r.j.msg||r.j.message||'')?'Poné una distinta a la actual.':'No se pudo cambiar. Probá con otra contraseña.');
+    axHide();axToast('Contraseña cambiada');
+  }
+}
+async function axEntrar(mail,clave,conCodigo){
+  var r=await auPide('/auth/v1/token?grant_type=password',{email:mail,password:clave});
+  if(!r.ok){if(AX_STEP!=='entrar')axShow('entrar');return axErr(r.st===429?'Muchos intentos seguidos. Esperá un minuto.':'El correo o la contraseña no son correctos.');}
+  AU=auDe(r.j);var yo=await rpcJ('seg_yo');
+  if(!yo){AU=null;return axErr('Esa cuenta ya no tiene acceso.');}
+  if(AX.roles.indexOf(yo.rol)<0){AU=null;return axErr('Esa cuenta es de otra app de Abasha.');}
+  auPone(Object.assign({},AU,{yo:yo}));try{localStorage.setItem(AUK+'_m',mail);}catch(e){}
+  if(conCodigo){try{AX_COD=await rpcJ('seg_codigo_propio');axShow('emergencia');return;}catch(e){}}
+  axOk();
+}
+function axOk(){if(AX_DONE){location.reload();return;}AX_DONE=true;axHide();AX.onOk(AU.yo);}
+function axCambiar(){axShow('cambiar');}
+function auFuera(msg){auPone(null);AX_MSG=msg||'';axShow('entrar');}
+async function axSalir(){var t=AU&&AU.at;auPone(null);AX.alSalir.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});try{if(t)await auPide('/auth/v1/logout?scope=local',null,t);}catch(e){}location.reload();}
+async function axInit(){
+  /* 2027: se empieza de cero; lo guardado en el teléfono ya no sirve */
+  try{if(localStorage.getItem('ab_2027')!=='1'){['ab_v4','ab_fin_v1','ab_fab_v1','ab_emp_v3','ab_caja_out','ab_vcaja','ab_users','ab_sess','ab_socio_sess','ab_vpass','ab_welcomed','ab_my_id','ab_my_team','ab_acc_joan','ab_acc_christian','ab_axw_joan','ab_axw_christian'].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem('ab_2027','1');}}catch(e){}
+  axEl('ax').style.display='flex';axEl('ax-card').innerHTML='<div class="ax-p">Cargando…</div>';
+  var m=/[#&]codigo=([A-Za-z0-9-]+)/.exec(location.hash);if(m){AX_COD=m[1].toUpperCase();try{history.replaceState(null,'',location.pathname);}catch(e){}}
+  var s=auLee();
+  if(!s||!s.yo){axShow(AX_COD?'codigo':axMail()?'entrar':'inicio');return;}
+  try{
+    var yo=await rpcJ('seg_yo');
+    if(!AU)return;
+    if(!yo){auFuera('Esa cuenta ya no tiene acceso.');return;}
+    auPone(Object.assign({},AU,{yo:yo}));
+  }catch(e){if(!AU)return;if(!AX.sinRed){axShow('offline');return;}}
+  axOk();
+}
+
+axInit();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body>

@@ -128,21 +128,11 @@ input:focus,select:focus{border-color:rgba(200,168,75,.5);}
 #ax .ax-err{color:#ff4d5e;font-size:13px;text-align:center;margin-top:10px;min-height:18px;}
 #ax .ax-link{display:block;width:100%;background:transparent;border:none;color:rgba(238,242,255,.55);font-size:13px;cursor:pointer;margin-top:6px;padding:6px;}
 #ax .ax-code{font-family:"Rajdhani",monospace;font-size:28px;font-weight:700;letter-spacing:.14em;white-space:nowrap;text-align:center;padding:16px;border-radius:12px;border:1px dashed rgba(200,168,75,.6);background:rgba(200,168,75,.08);color:#C8A84B;margin-bottom:16px;user-select:all;}
+#ax .ax-b2{background:transparent;color:#EEF2FF;border:1px solid rgba(255,255,255,.22);box-shadow:none;margin-top:10px;}
+#ax .ax-btn:disabled{opacity:.6;}
+#ax .ax-code{font-size:23px!important;letter-spacing:.06em!important;user-select:all;}
 </style>
 <div id="ax"><div class="ax-box"><div class="ax-logo">ABASHA <span>CR</span></div><div class="ax-sub" id="ax-sub">Abasha Pro · Centro de Distribución</div><div class="ax-card" id="ax-card"></div></div></div>
-
-<div id="login" style="display:none!important">
-  <div class="lbox">
-    <div class="llogo">ABASHA <span>CR</span></div>
-    <div class="lsub">Panel de Christian</div>
-    <div class="lcard">
-      <label class="flabel">Contraseña</label>
-      <input type="password" id="lp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="btn gold full" onclick="doLogin()">Entrar</button>
-      <div class="lerr" id="lerr"></div>
-    </div>
-  </div>
-</div>
 
 <div id="app">
 <div class="topbar">
@@ -263,7 +253,6 @@ input:focus,select:focus{border-color:rgba(200,168,75,.5);}
 <script>
 const SBU='https://jabyzohcabmabgvctarq.supabase.co',SBK='sb_publishable_OnSKgU_VU8leCmpz9NWWQg_TPJW882u';
 const SBH={'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'};
-const PASS='socio2024';
 const PRODS={gel:'Gel Desengrasador',cera:'Cera Smart Wax'};
 const COSTO=3500,COSTO_WEB=4000,COSTO_CALLE=2500;
 function costoPV(v){return v.canal==='internet'?COSTO_WEB:(v.calle?COSTO_CALLE:COSTO);}
@@ -320,7 +309,7 @@ function fixSoc(){
 
 /* nube: false = error de conexión, null = la fila no existe */
 async function getRow(id){
-  try{const r=await fetch(SBU+'/rest/v1/sistema?id=eq.'+id,{headers:SBH});
+  try{const r=await sfetch(SBU+'/rest/v1/sistema?id=eq.'+id,{headers:SBH});
     if(!r.ok)return false;const d=await r.json();
     if(d&&d.length&&d[0].data&&Object.keys(d[0].data).length)return d[0].data;return null;
   }catch(e){return false;}
@@ -334,7 +323,7 @@ function setSS(st){
 async function putSoc(){
   setSS('syncing');
   try{
-    const r=await fetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},SBH,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:'socio',data:SOC,updated_at:new Date().toISOString()}])});
+    const r=await sfetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},SBH,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:'socio',data:SOC,updated_at:new Date().toISOString()}])});
     setSS(r.ok?'ok':'offline');return r.ok;
   }catch(e){setSS('offline');return false;}
 }
@@ -417,17 +406,40 @@ function modoCtl(e){
     '<div style="display:flex;gap:6px;margin-bottom:6px;">'+b('comision','💸 Comisión')+b('meta','🎯 Por meta')+'</div>'+
     '<div class="emp-x"><span>Por comisión ganaría: '+fmt(com)+'</span><span>Por meta: '+fmt(sal)+'</span></div>'+
     '<label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);margin-top:6px;cursor:pointer;"><input type="checkbox" style="width:auto;" '+(puedeElegir(e)?'checked':'')+' onchange="permitirModo('+e.id+',this.checked)"> Puede elegir el modo en su app</label>'+
-    '<div class="emp-x" style="margin-top:6px;"><span>🔑 Contraseña: '+(e.pwd?'creada':'aún no la crea')+'</span>'+(e.pwd?'<span><a href="#" style="color:var(--gold)" onclick="resetPwd('+e.id+');return false;">Restablecer</a></span>':'')+'</div></div>';
+    '<div class="emp-x" style="margin-top:6px;"><span>🔑 '+accLinea(e.id)+'</span></div></div>';
 }
 async function cambiarModo(id,m){
   const e=SOC.empleados.find(function(x){return x.id===id;});if(!e||modoDe(e)===m)return;
   if(!confirm('¿Pasar a '+e.name+' a '+(m==='meta'?'POR META (entrega todo lo cobrado; le pagás ₡100,000 a las 60 y ₡250,000 a las 180)':'POR COMISIÓN (te debe ₡3,500 por unidad)')+'?\n\nAplica a toda la semana actual.'))return;
   await mutar(function(D){const x=D.empleados.find(function(y){return y.id===id;});if(!x)return false;x.modo=m;addLog(x.name+' pasa a '+(m==='meta'?'por meta':'por comisión'),'gold');},e.name+': '+(m==='meta'?'por meta':'por comisión'));
 }
-async function resetPwd(id){
-  const e=SOC.empleados.find(function(x){return x.id===id;});if(!e)return;
-  if(!confirm('¿Restablecer la contraseña de '+e.name+'? La próxima vez que entre va a crear una nueva.'))return;
-  await mutar(function(D){const x=D.empleados.find(function(y){return y.id===id;});if(!x)return false;delete x.pwd;delete x.pwdISO;addLog('Contraseña restablecida: '+x.name,'gold');},'Contraseña de '+e.name+' restablecida');
+const ACC_EMPS=function(){return SOC.empleados;};
+/* ACCESOS: quién puede entrar */
+let MIEM=null;
+async function cargaMiem(){try{MIEM=await rpcJ('seg_miembros');}catch(e){}return MIEM;}
+function miemDe(id){return (MIEM||[]).find(function(m){return m.rol==='vendedor'&&String(m.emp_id)===String(id);})||null;}
+function accLinea(id){const m=miemDe(id);return MIEM===null?'…':(m?aesc2(m.correo):'Sin cuenta')+' · <a href="#" style="color:var(--gold)" onclick="accCodigo('+id+');return false;">'+(m?'cambiar contraseña':'dar código')+'</a>';}
+function aesc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+async function accMuestra(nombre,cod,pag){
+  const url='https://whoisdaniel96a.github.io/abasha/'+pag+'#codigo='+cod;
+  const tx='Hola, '+nombre+'. Para entrar a la app de Abasha abrí este enlace y creá tu contraseña. Sirve una sola vez y vence en 7 días:\n'+url;
+  let d=document.getElementById('acc-dlg');if(!d){d=document.createElement('dialog');d.id='acc-dlg';d.style.cssText='margin:auto;max-width:360px;width:calc(100% - 36px);border:1px solid rgba(var(--ink),.16);border-radius:16px;background:var(--onyx2);color:var(--white);padding:20px;';document.body.appendChild(d);}
+  d.innerHTML='<div style="font-size:18px;font-weight:700;margin-bottom:6px;">Código para '+aesc2(nombre)+'</div><div style="font-size:14px;color:var(--dim);line-height:1.45;">Mandáselo solo a '+aesc2(nombre)+'. Sirve una vez y vence en 7 días.</div><div style="font:700 23px/1.2 Rajdhani,monospace;letter-spacing:.06em;text-align:center;padding:16px 4px;user-select:all;">'+cod+'</div><div style="display:grid;gap:9px;"><button type="button" class="btn btn-gold btn-full gold full" id="acc-cp">Copiar mensaje para WhatsApp</button><button type="button" class="btn btn-ghost btn-full full" onclick="this.closest(\'dialog\').close()">Cerrar</button></div>';
+  d.querySelector('#acc-cp').onclick=async function(){try{await navigator.clipboard.writeText(tx);this.textContent='Copiado';}catch(e){prompt('Copiá el mensaje:',tx);}};
+  d.showModal();
+}
+async function accCodigo(id){
+  const e=(ACC_EMPS()||[]).find(function(x){return String(x.id)===String(id);});if(!e)return;
+  const m=miemDe(id);if(!confirm(m?'¿Crear un código para que '+e.name+' ponga una contraseña nueva?':'¿Crear un código para que '+e.name+' abra su cuenta?'))return;
+  try{accMuestra(e.name,await rpcJ('seg_codigo',{p_emp:id}),'index.html');}catch(x){toast(x.message||'Sin conexión','error');}
+}
+async function accQuitar(u,n){
+  if(!confirm('¿Quitarle el acceso a '+n+'? No podrá entrar hasta que le des otro código. Sus ventas quedan guardadas.'))return;
+  try{await rpcJ('seg_quitar',{p_user:u});await cargaMiem();renderAll();toast('Acceso quitado');}catch(x){toast(x.message||'Sin conexión','error');}
+}
+async function accEmergencia(){
+  if(!confirm('¿Crear un código de emergencia nuevo? El anterior deja de servir.'))return;
+  try{const c=await rpcJ('seg_codigo_propio');alert('Tu código de emergencia:\n\n'+c+'\n\nAnotalo o tomale captura. Sirve una vez para poner otra contraseña.');}catch(x){toast('Sin conexión','error');}
 }
 async function permitirModo(id,v){
   await mutar(function(D){const x=D.empleados.find(function(y){return y.id===id;});if(!x)return false;x.elegirModo=!!v;},v?'Puede elegir en su app':'Ya no puede elegir en su app');
@@ -706,12 +718,8 @@ async function reiniciarTodo(){
 }
 
 /* ---------- ACCESO E INICIO ---------- */
-function doLogin(){
-  if(gv('lp')!==PASS){document.getElementById('lerr').textContent='Contraseña incorrecta.';return;}
-  localStorage.setItem('ab_socio_sess','1');enter();
-}
-function doLogout(){if(!confirm('¿Cerrar sesión?'))return;localStorage.removeItem('ab_socio_sess');axSalir();location.reload();}
-function enter(){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';initApp();}
+function doLogout(){if(!confirm('¿Cerrar sesión en este teléfono?'))return;axSalir();}
+function enter(){document.getElementById('app').style.display='block';initApp();cargaMiem().then(function(){if(SOC)renderAll();});}
 async function initApp(){
   setSS('syncing');
   const m=await getRow('main'),s=await getRow('socio');
@@ -731,135 +739,166 @@ async function initApp(){
   },20000);
 }
 
-const AX={own:'christian',name:'Christian',
-  lema:'Tu centro de distribución: inventario mayor, tu equipo y los cobros, siempre al día.',
-  feats:[['📦','Inventario mayor','Lo que entra y lo que entregás'],['👥','Tu equipo de ventas','Pablo, Moisés y sus cuentas'],['💵','Cobros claros','Efectivo y SINPE de Joan y tu equipo']],
-  onOk:function(){enter();}};
+const AX={app:'socio',roles:['christian'],emergencia:true,sinRed:true,
+  lema:'Tu inventario, tu equipo y los cobros, siempre al día.',
+  deCodigo:'Es el código de un solo uso que te mandó Joan, o tu código de emergencia.',
+  olvido:'Usá el código de emergencia que guardaste cuando creaste la cuenta. Si no lo encontrás, pedile otro a Joan.',
+  alSalir:[],onOk:function(){enter();}};
 
-/* ===== ABASHA PRO · BIENVENIDA Y CONTRASEÑA PROPIA (fila "acceso" en la nube) ===== */
-var AX_ROW='acceso',AXD=null,AX_ON=true,AX_DONE=false,AX_CODE=null;
-function axLS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
-async function axGet(){
-  try{const r=await fetch(SBU+'/rest/v1/sistema?id=eq.'+AX_ROW,{headers:SBH});if(!r.ok)throw 0;const j=await r.json();AX_ON=true;return (j&&j[0]&&j[0].data)||{};}
-  catch(e){AX_ON=false;return null;}
+/* ===== ENTRADA CON CORREO Y CONTRASEÑA (Supabase Auth) =====
+   Cada persona tiene su cuenta y la base solo le entrega lo suyo. */
+var AUK='ab_s_'+AX.app,AU=null,AURP=null,AX_DONE=false,AX_STEP='',AX_COD='',AX_INV=null,AX_MSG='';
+function auLee(){try{AU=JSON.parse(localStorage.getItem(AUK));}catch(e){AU=null;}return AU;}
+function auPone(s){AU=s;try{if(s)localStorage.setItem(AUK,JSON.stringify(s));else localStorage.removeItem(AUK);}catch(e){}}
+function auDe(j){return {at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};}
+async function auPide(ruta,cuerpo,tok,met){
+  var h={apikey:SBK,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+  var r=await fetch(SBU+ruta,{method:met||'POST',headers:h,body:cuerpo?JSON.stringify(cuerpo):undefined}),j={};
+  try{j=await r.json();}catch(e){}
+  return {ok:r.ok,st:r.status,j:j||{}};
 }
-async function axPut(fn){
-  const d=await axGet();if(d===null)return false;
-  if(fn(d)===false)return false;
-  try{const r=await fetch(SBU+'/rest/v1/sistema',{method:'POST',headers:Object.assign({},SBH,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{id:AX_ROW,data:d,updated_at:new Date().toISOString()}])});
-    if(!r.ok)return false;AXD=d;return true;}catch(e){return false;}
+function auRefresca(){
+  if(AURP)return AURP;
+  var f=async function(){
+    var s=auLee();if(!s)return null;if(s.exp-Date.now()>60000)return s.at;
+    var r=await auPide('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.rt});
+    if(r.ok){auPone(Object.assign({},s,auDe(r.j)));return AU.at;}
+    if(r.st>=400&&r.st<500&&r.st!==429){auFuera('Tu sesión se cerró. Entrá otra vez.');return null;}
+    throw new Error('auth '+r.st);
+  };
+  AURP=(navigator.locks&&navigator.locks.request?navigator.locks.request(AUK,f):f());
+  var fin=function(){AURP=null;};AURP.then(fin,fin);
+  return AURP;
 }
-async function axHash(t){
-  t=AX.own+':'+t+':abasha-pro';
-  try{if(window.crypto&&crypto.subtle&&window.TextEncoder){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}}catch(e){}
-  var h=5381,h2=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);h=((h<<5)+h+c)|0;h2=((h2<<5)+h2^c)|0;}
-  return 'h'+(h>>>0).toString(16)+(h2>>>0).toString(16);
+async function auTok(){var s=AU||auLee();if(!s)return null;return s.exp-Date.now()>60000?s.at:auRefresca();}
+/* fetch con la sesión de la persona */
+async function sfetch(u,o){
+  o=Object.assign({},o||{});
+  var ir=function(t){return fetch(u,Object.assign({},o,{headers:Object.assign({},o.headers||{},{apikey:SBK,Authorization:'Bearer '+t})}));};
+  var t=await auTok();if(!t)throw new Error('sin sesión');
+  var r=await ir(t);
+  if(r.status===401&&AU){auPone(Object.assign({},AU,{exp:0}));t=await auRefresca();if(t)r=await ir(t);}
+  return r;
 }
-function axNorm(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
-function axNewCode(){
-  var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='',r=new Uint8Array(8);
-  try{crypto.getRandomValues(r);}catch(e){for(var i=0;i<8;i++)r[i]=Math.floor(Math.random()*256);}
-  for(var k=0;k<8;k++)o+=a[r[k]%a.length];
-  return o.slice(0,4)+'-'+o.slice(4);
-}
-function axMe(){return AXD&&AXD[AX.own]&&AXD[AX.own].h?AXD[AX.own]:null;}
+async function rpc(n,a){return sfetch(SBU+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a||{})});}
+async function rpcJ(n,a){var r=await rpc(n,a),j=null;try{j=await r.json();}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('Error '+r.status));return j;}
+
 function axEl(id){return document.getElementById(id);}
-function axIn(id,ph,auto){return '<div class="ax-in"><input type="password" id="'+id+'" placeholder="'+(ph||'••••••')+'" autocomplete="'+(auto||'current-password')+'" onkeydown="if(event.key===\'Enter\')axGo()"><button type="button" class="ax-eye" onclick="axVer()">👁</button></div>';}
-function axVer(){document.querySelectorAll('#ax input[type=password],#ax input[data-v]').forEach(function(i){if(i.type==='password'){i.type='text';i.setAttribute('data-v','1');}else{i.type='password';}});}
-var AX_STEP='';
-function axShow(step){
-  AX_STEP=step;var c=axEl('ax-card'),h='',n=AX.name;
-  if(step==='welcome'){
-    h='<div class="ax-hi">👋</div><div class="ax-t">¡Hola, '+n+'!<br>Bienvenido a <span>Abasha Pro</span></div>'+
-      '<div class="ax-p">'+AX.lema+'</div>'+
-      AX.feats.map(function(f){return '<div class="ax-f"><i>'+f[0]+'</i><div>'+f[1]+'<small>'+f[2]+'</small></div></div>';}).join('')+
-      '<button class="ax-btn" onclick="axLS(\'ab_axw_'+AX.own+'\',\'1\');axShow(axMe()?\'login\':\'crear\')">Comenzar →</button>';
-  }else if(step==='crear'){
-    h='<div class="ax-t sm">Por favor, <span>creá tu contraseña</span></div>'+
-      '<div class="ax-p l">Es la llave de tu panel. Solo vos la vas a saber: nadie más puede verla, ni siquiera desde la base de datos.</div>'+
-      '<label class="ax-l">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 6 caracteres','new-password')+
-      '<label class="ax-l">Repetila</label>'+axIn('ax-p2','••••••','new-password')+
-      '<button class="ax-btn" onclick="axGo()">Crear contraseña →</button><div class="ax-err" id="ax-err"></div>';
-  }else if(step==='codigo'){
-    h='<div class="ax-hi">🔐</div><div class="ax-t sm">Tu código de <span>recuperación</span></div>'+
-      '<div class="ax-p l">Si algún día olvidás la contraseña, con este código creás una nueva. <b>Tomale captura o anotalo</b> en un lugar seguro: solo se muestra esta vez.</div>'+
-      '<div class="ax-code" id="ax-code">'+AX_CODE+'</div>'+
-      '<button class="ax-btn" onclick="axOk()">Ya lo guardé · Entrar →</button>';
-  }else if(step==='login'){
-    h='<div class="ax-t sm">Hola de nuevo, <span>'+n+'</span> 👋</div><div class="ax-p l">Ingresá tu contraseña para entrar.</div>'+
-      '<label class="ax-l">Contraseña</label>'+axIn('ax-p1')+
-      '<button class="ax-btn" onclick="axGo()">Entrar →</button><div class="ax-err" id="ax-err"></div>'+
-      '<button class="ax-link" onclick="axShow(\'recuperar\')">¿Olvidaste tu contraseña?</button>';
-  }else if(step==='recuperar'){
-    h='<div class="ax-t sm">Recuperar <span>contraseña</span></div><div class="ax-p l">Poné el código de recuperación que guardaste cuando creaste la contraseña.</div>'+
-      '<label class="ax-l">Código de recuperación</label><input type="text" id="ax-rc" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em;">'+
-      '<label class="ax-l">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 6 caracteres','new-password')+
-      '<label class="ax-l">Repetila</label>'+axIn('ax-p2','••••••','new-password')+
-      '<button class="ax-btn" onclick="axGo()">Guardar y entrar →</button><div class="ax-err" id="ax-err"></div>'+
-      '<button class="ax-link" onclick="axShow(\'login\')">← Volver</button>';
-  }else if(step==='cambiar'){
-    h='<div class="ax-t sm">Cambiar <span>contraseña</span></div>'+
-      '<label class="ax-l">Contraseña actual</label>'+axIn('ax-p0')+
-      '<label class="ax-l">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 6 caracteres','new-password')+
-      '<label class="ax-l">Repetila</label>'+axIn('ax-p2','••••••','new-password')+
-      '<button class="ax-btn" onclick="axGo()">Guardar →</button><div class="ax-err" id="ax-err"></div>'+
-      '<button class="ax-link" onclick="axHide()">Cancelar</button>';
-  }else if(step==='offline'){
-    h='<div class="ax-hi">📡</div><div class="ax-t sm">Sin <span>conexión</span></div><div class="ax-p l">Para entrar la primera vez en este teléfono necesitás internet. Revisá los datos o el wifi.</div>'+
-      '<button class="ax-btn" onclick="axInit()">Reintentar</button>';
-  }
-  c.innerHTML=h;axEl('ax').style.display='flex';
-  setTimeout(function(){var i=axEl('ax-p0')||axEl('ax-rc')||axEl('ax-p1');if(i)i.focus();},80);
-}
-function axHide(){axEl('ax').style.display='none';}
-function axErr(m){var e=axEl('ax-err');if(e)e.textContent=m;}
 function axV(id){var e=axEl(id);return e?e.value:'';}
-async function axGo(){
-  var s=AX_STEP,p1=axV('ax-p1'),p2=axV('ax-p2');axErr('');
-  if(s==='crear'||s==='recuperar'||s==='cambiar'){
-    if(p1.length<6)return axErr('La contraseña necesita al menos 6 caracteres.');
-    if(p1!==p2)return axErr('Las dos contraseñas no coinciden.');
+function axErr(m){var e=axEl('ax-err');if(e)e.textContent=m||'';}
+function axHide(){axEl('ax').style.display='none';}
+function axToast(m){try{toast(m);}catch(e){}}
+function axIn(id,ph,auto){return '<div class="ax-in"><input type="password" id="'+id+'" placeholder="'+(ph||'••••••••')+'" autocomplete="'+(auto||'current-password')+'"><button type="button" class="ax-eye" aria-label="Ver contraseña" onclick="axVer()">👁</button></div>';}
+function axVer(){document.querySelectorAll('#ax input[type=password],#ax input[data-v]').forEach(function(i){if(i.type==='password'){i.type='text';i.setAttribute('data-v','1');}else{i.type='password';}});}
+function axSan(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function axShow(step){
+  AX_STEP=step;var h='',b=function(t){return '<button class="ax-btn" id="ax-b">'+t+'</button><div class="ax-err" id="ax-err" role="alert"></div>';};
+  var link=function(p,t){return '<button type="button" class="ax-link" onclick="axShow(\''+p+'\')">'+t+'</button>';};
+  if(step==='inicio'){
+    h='<div class="ax-hi">👋</div><div class="ax-t">Bienvenido a <span>Abasha Pro</span></div><div class="ax-p">'+AX.lema+'</div>'+
+      '<button type="button" class="ax-btn" onclick="axShow(\'codigo\')">Tengo un código</button><button type="button" class="ax-btn ax-b2" onclick="axShow(\'entrar\')">Ya tengo cuenta</button>';
+  }else if(step==='entrar'){
+    h='<div class="ax-t sm">Entrá a <span>tu cuenta</span></div>'+
+      '<label class="ax-l" for="ax-mail">Correo</label><input type="email" id="ax-mail" autocomplete="username" inputmode="email" autocapitalize="none" placeholder="tucorreo@gmail.com" value="'+axSan(axMail())+'">'+
+      '<label class="ax-l" for="ax-p1">Contraseña</label>'+axIn('ax-p1')+b('Entrar')+link('olvido','Olvidé mi contraseña')+link('codigo','Tengo un código');
+  }else if(step==='codigo'){
+    h='<div class="ax-t sm">Poné tu <span>código</span></div><div class="ax-p l">'+AX.deCodigo+'</div>'+
+      '<label class="ax-l" for="ax-rc">Código</label><input type="text" id="ax-rc" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" style="text-transform:uppercase;letter-spacing:.1em;" value="'+axSan(AX_COD)+'">'+
+      b('Seguir')+link('entrar','Ya tengo cuenta');
+  }else if(step==='crear'){
+    h='<div class="ax-t sm">Hola, '+axSan(AX_INV.nombre)+'.<br><span>Creá tu cuenta</span></div><div class="ax-p l">Solo vos vas a saber la contraseña. Nadie más la puede ver, ni siquiera en la base de datos.</div>'+
+      '<label class="ax-l" for="ax-mail">Tu correo</label><input type="email" id="ax-mail" autocomplete="username" inputmode="email" autocapitalize="none" placeholder="tucorreo@gmail.com">'+
+      '<label class="ax-l" for="ax-p1">Contraseña</label>'+axIn('ax-p1','Mínimo 8 caracteres','new-password')+
+      '<label class="ax-l" for="ax-p2">Repetila</label>'+axIn('ax-p2','','new-password')+b('Crear cuenta');
+  }else if(step==='nueva'){
+    h='<div class="ax-t sm">Hola, '+axSan(AX_INV.nombre)+'.<br><span>Poné una contraseña nueva</span></div>'+
+      '<label class="ax-l" for="ax-p1">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 8 caracteres','new-password')+
+      '<label class="ax-l" for="ax-p2">Repetila</label>'+axIn('ax-p2','','new-password')+b('Guardar y entrar');
+  }else if(step==='emergencia'){
+    h='<div class="ax-t sm">Tu código de <span>emergencia</span></div><div class="ax-p l">Si olvidás la contraseña, con este código ponés otra. <b>Tomale captura o anotalo.</b> Solo se muestra esta vez.</div>'+
+      '<div class="ax-code" id="ax-code">'+axSan(AX_COD)+'</div><button type="button" class="ax-btn" onclick="AX_COD=\'\';axOk()">Ya lo guardé</button>';
+  }else if(step==='olvido'){
+    h='<div class="ax-t sm">¿Olvidaste tu <span>contraseña</span>?</div><div class="ax-p l">'+AX.olvido+'</div>'+
+      '<button type="button" class="ax-btn" onclick="axShow(\'codigo\')">Tengo un código</button>'+link('entrar','Volver');
+  }else if(step==='cambiar'){
+    h='<div class="ax-t sm">Cambiar <span>contraseña</span></div><label class="ax-l" for="ax-p0">Contraseña actual</label>'+axIn('ax-p0')+
+      '<label class="ax-l" for="ax-p1">Contraseña nueva</label>'+axIn('ax-p1','Mínimo 8 caracteres','new-password')+
+      '<label class="ax-l" for="ax-p2">Repetila</label>'+axIn('ax-p2','','new-password')+b('Guardar')+'<button type="button" class="ax-link" onclick="axHide()">Cancelar</button>';
+  }else if(step==='offline'){
+    h='<div class="ax-hi">📡</div><div class="ax-t sm">Sin <span>conexión</span></div><div class="ax-p l">Necesitás internet para entrar. Revisá los datos o el wifi.</div><button type="button" class="ax-btn" onclick="axInit()">Reintentar</button>';
   }
-  if(s==='crear'){
-    var fresh=await axGet();if(fresh===null)return axErr('Sin conexión. Necesitás internet para crearla.');
-    AXD=fresh;if(axMe()){axShow('login');return axErr('Ya hay una contraseña creada. Ingresala.');}
-    var h=await axHash(p1);AX_CODE=axNewCode();var rc=await axHash('rec:'+axNorm(AX_CODE));
-    var ok=await axPut(function(d){if(d[AX.own]&&d[AX.own].h)return false;d[AX.own]={h:h,r:rc,iso:new Date().toISOString()};});
-    if(!ok)return axErr('No se pudo guardar. Revisá la conexión e intentá de nuevo.');
-    axLS('ab_acc_'+AX.own,h);axShow('codigo');
-  }else if(s==='login'){
-    var f2=await axGet();if(f2!==null)AXD=f2;
-    var me=axMe();if(!me)return axShow('crear');
-    var h2=await axHash(p1);if(h2!==me.h)return axErr('Contraseña incorrecta.');
-    axLS('ab_acc_'+AX.own,h2);axOk();
-  }else if(s==='recuperar'){
-    var f3=await axGet();if(f3===null)return axErr('Sin conexión.');AXD=f3;
-    var me3=axMe();if(!me3)return axShow('crear');
-    var r3=await axHash('rec:'+axNorm(axV('ax-rc')));if(r3!==me3.r)return axErr('El código de recuperación no es correcto.');
-    var h3=await axHash(p1);
-    if(!(await axPut(function(d){d[AX.own].h=h3;d[AX.own].iso=new Date().toISOString();})))return axErr('No se pudo guardar. Intentá de nuevo.');
-    axLS('ab_acc_'+AX.own,h3);axOk();axToast('Contraseña nueva guardada. Tu código de recuperación sigue siendo el mismo.');
+  axEl('ax-card').innerHTML='<form id="ax-f" onsubmit="axGo();return false;">'+h+'</form>';axEl('ax').style.display='flex';
+  if(AX_MSG){axErr(AX_MSG);AX_MSG='';}
+}
+function axMail(){try{return localStorage.getItem(AUK+'_m')||'';}catch(e){return '';}}
+function axClaves(){
+  var a=axV('ax-p1'),b=axV('ax-p2');
+  if(a.length<8){axErr('La contraseña necesita al menos 8 caracteres.');return null;}
+  if(a!==b){axErr('Las dos contraseñas no son iguales.');return null;}
+  return a;
+}
+var AX_BUSY=false;
+async function axGo(){
+  if(AX_BUSY)return;AX_BUSY=true;axErr('');var bt=axEl('ax-b'),tx=bt?bt.textContent:'';if(bt){bt.disabled=true;bt.textContent='Un momento…';}
+  try{await axPaso(AX_STEP);}catch(e){axErr('Sin conexión. Revisá la señal e intentá de nuevo.');}
+  AX_BUSY=false;bt=axEl('ax-b');if(bt&&bt.disabled){bt.disabled=false;bt.textContent=tx;}
+}
+async function axPaso(s){
+  var c,r;
+  if(s==='entrar'){
+    var m=axV('ax-mail').trim().toLowerCase();if(!m||!axV('ax-p1'))return axErr('Poné tu correo y tu contraseña.');
+    await axEntrar(m,axV('ax-p1'));
+  }else if(s==='codigo'){
+    c=axV('ax-rc').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==12)return axErr('El código tiene 12 letras y números.');
+    r=await auPide('/functions/v1/activar',{codigo:c,ver:true});
+    if(!r.ok)return axErr(r.j.error||'No se pudo revisar el código.');
+    if(AX.roles.indexOf(r.j.rol)<0)return axErr('Ese código es para otra app de Abasha.');
+    AX_COD=c;AX_INV=r.j;axShow(r.j.tipo==='cuenta'?'crear':'nueva');
+  }else if(s==='crear'||s==='nueva'){
+    var mail=s==='crear'?axV('ax-mail').trim().toLowerCase():'';
+    if(s==='crear'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))return axErr('Revisá el correo.');
+    c=axClaves();if(c===null)return;
+    r=await auPide('/functions/v1/activar',{codigo:AX_COD,correo:mail,clave:c});
+    if(!r.ok)return axErr(r.j.error||'No se pudo guardar. Intentá de nuevo.');
+    AX_COD='';await axEntrar(r.j.correo,c,AX.emergencia);
   }else if(s==='cambiar'){
-    var f4=await axGet();if(f4===null)return axErr('Sin conexión.');AXD=f4;
-    var me4=axMe();var h0=await axHash(axV('ax-p0'));
-    if(!me4||h0!==me4.h)return axErr('La contraseña actual no es correcta.');
-    var h4=await axHash(p1);
-    if(!(await axPut(function(d){d[AX.own].h=h4;d[AX.own].iso=new Date().toISOString();})))return axErr('No se pudo guardar. Intentá de nuevo.');
-    axLS('ab_acc_'+AX.own,h4);axHide();axToast('Contraseña cambiada ✓');
+    c=axClaves();if(c===null)return;
+    r=await auPide('/auth/v1/token?grant_type=password',{email:AU.yo.correo,password:axV('ax-p0')});
+    if(!r.ok)return axErr('La contraseña actual no es correcta.');
+    auPone(Object.assign({},AU,auDe(r.j)));
+    r=await auPide('/auth/v1/user',{password:c},AU.at,'PUT');
+    if(!r.ok)return axErr(/different|same/i.test(r.j.msg||r.j.message||'')?'Poné una distinta a la actual.':'No se pudo cambiar. Probá con otra contraseña.');
+    axHide();axToast('Contraseña cambiada');
   }
 }
-function axToast(m){try{toast(m);}catch(e){}}
-function axOk(){axHide();if(AX_DONE)return;AX_DONE=true;AX.onOk();}
+async function axEntrar(mail,clave,conCodigo){
+  var r=await auPide('/auth/v1/token?grant_type=password',{email:mail,password:clave});
+  if(!r.ok){if(AX_STEP!=='entrar')axShow('entrar');return axErr(r.st===429?'Muchos intentos seguidos. Esperá un minuto.':'El correo o la contraseña no son correctos.');}
+  AU=auDe(r.j);var yo=await rpcJ('seg_yo');
+  if(!yo){AU=null;return axErr('Esa cuenta ya no tiene acceso.');}
+  if(AX.roles.indexOf(yo.rol)<0){AU=null;return axErr('Esa cuenta es de otra app de Abasha.');}
+  auPone(Object.assign({},AU,{yo:yo}));try{localStorage.setItem(AUK+'_m',mail);}catch(e){}
+  if(conCodigo){try{AX_COD=await rpcJ('seg_codigo_propio');axShow('emergencia');return;}catch(e){}}
+  axOk();
+}
+function axOk(){if(AX_DONE){location.reload();return;}AX_DONE=true;axHide();AX.onOk(AU.yo);}
 function axCambiar(){axShow('cambiar');}
-function axSalir(){axLS('ab_acc_'+AX.own,null);}
+function auFuera(msg){auPone(null);AX_MSG=msg||'';axShow('entrar');}
+async function axSalir(){var t=AU&&AU.at;auPone(null);AX.alSalir.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});try{if(t)await auPide('/auth/v1/logout?scope=local',null,t);}catch(e){}location.reload();}
 async function axInit(){
+  /* 2027: se empieza de cero; lo guardado en el teléfono ya no sirve */
+  try{if(localStorage.getItem('ab_2027')!=='1'){['ab_v4','ab_fin_v1','ab_fab_v1','ab_emp_v3','ab_caja_out','ab_vcaja','ab_users','ab_sess','ab_socio_sess','ab_vpass','ab_welcomed','ab_my_id','ab_my_team','ab_acc_joan','ab_acc_christian','ab_axw_joan','ab_axw_christian'].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem('ab_2027','1');}}catch(e){}
   axEl('ax').style.display='flex';axEl('ax-card').innerHTML='<div class="ax-p">Cargando…</div>';
-  AXD=await axGet();
-  var loc=axLS('ab_acc_'+AX.own),me=axMe();
-  if(AXD===null){if(loc){axOk();return;}axShow('offline');return;}
-  if(me&&loc&&loc===me.h){axOk();return;}
-  if(!me||!axLS('ab_axw_'+AX.own)){axShow('welcome');return;}
-  axShow('login');
+  var m=/[#&]codigo=([A-Za-z0-9-]+)/.exec(location.hash);if(m){AX_COD=m[1].toUpperCase();try{history.replaceState(null,'',location.pathname);}catch(e){}}
+  var s=auLee();
+  if(!s||!s.yo){axShow(AX_COD?'codigo':axMail()?'entrar':'inicio');return;}
+  try{
+    var yo=await rpcJ('seg_yo');
+    if(!AU)return;
+    if(!yo){auFuera('Esa cuenta ya no tiene acceso.');return;}
+    auPone(Object.assign({},AU,{yo:yo}));
+  }catch(e){if(!AU)return;if(!AX.sinRed){axShow('offline');return;}}
+  axOk();
 }
 
 axInit();
